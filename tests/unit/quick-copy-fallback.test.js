@@ -10,6 +10,7 @@ test('clipboard fallback cleans up and preserves focus on success and failure', 
     assert.equal(await copyToClipboard('code'), false);
     for (const outcome of ['throw', false, true]) {
       const attached = new Set();
+      let focusedWith;
       let restoredWith;
       class Trigger {
         focus(options) {
@@ -21,7 +22,8 @@ test('clipboard fallback cleans up and preserves focus on success and failure', 
       const trigger = new Trigger();
       const textArea = {
         style: {},
-        focus: () => {
+        focus: options => {
+          focusedWith = options;
           document.activeElement = textArea;
         },
         select() {},
@@ -42,6 +44,7 @@ test('clipboard fallback cleans up and preserves focus on success and failure', 
       assert.equal(await copyToClipboard('code'), outcome === true);
       assert.equal(attached.size, 0);
       assert.equal(document.activeElement, trigger);
+      assert.deepEqual(focusedWith, { preventScroll: true });
       assert.deepEqual(restoredWith, { preventScroll: true });
     }
   } finally {

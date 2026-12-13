@@ -72,7 +72,7 @@ export async function copyToClipboard(text) {
     textArea.style.top = '-999999px';
     textArea.style.opacity = '0';
     document.body.appendChild(textArea);
-    textArea.focus();
+    textArea.focus({ preventScroll: true });
     textArea.select();
     return document.execCommand('copy');
   } catch {
