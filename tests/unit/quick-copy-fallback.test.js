@@ -7,7 +7,8 @@ test('clipboard fallback cleans up and preserves focus on success and failure', 
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
   globalThis.window = { isSecureContext: false };
   try {
-    for (const failure of [true, false]) {
+    assert.equal(await copyToClipboard('code'), false);
+    for (const outcome of ['throw', false, true]) {
       const attached = new Set();
       class Trigger {
         focus() {
@@ -32,11 +33,11 @@ test('clipboard fallback cleans up and preserves focus on success and failure', 
           removeChild: () => attached.delete(textArea),
         },
         execCommand: () => {
-          if (failure) throw new Error('Clipboard not available');
-          return true;
+          if (outcome === 'throw') throw new Error('Clipboard not available');
+          return outcome;
         },
       };
-      assert.equal(await copyToClipboard('code'), !failure);
+      assert.equal(await copyToClipboard('code'), outcome === true);
       assert.equal(attached.size, 0);
       assert.equal(document.activeElement, trigger);
     }
