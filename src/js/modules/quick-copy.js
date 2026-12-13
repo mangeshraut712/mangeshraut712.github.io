@@ -79,7 +79,8 @@ export async function copyToClipboard(text) {
     return false;
   } finally {
     textArea?.remove();
-    if (previousFocus && previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+    if (previousFocus && previousFocus instanceof HTMLElement)
+      previousFocus.focus({ preventScroll: true });
   }
 }
 

@@ -10,8 +10,10 @@ test('clipboard fallback cleans up and preserves focus on success and failure', 
     assert.equal(await copyToClipboard('code'), false);
     for (const outcome of ['throw', false, true]) {
       const attached = new Set();
+      let restoredWith;
       class Trigger {
-        focus() {
+        focus(options) {
+          restoredWith = options;
           document.activeElement = this;
         }
       }
@@ -40,6 +42,7 @@ test('clipboard fallback cleans up and preserves focus on success and failure', 
       assert.equal(await copyToClipboard('code'), outcome === true);
       assert.equal(attached.size, 0);
       assert.equal(document.activeElement, trigger);
+      assert.deepEqual(restoredWith, { preventScroll: true });
     }
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
