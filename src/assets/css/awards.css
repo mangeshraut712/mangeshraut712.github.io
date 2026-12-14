@@ -46,7 +46,7 @@ html.dark #awards {
   background: #fff !important;
   border-radius: 22px;
   padding: 1.75rem 1.75rem 1.5rem;
-  border: 1px solid var(--card-border-rest, rgb(0 0 0 / 8%));
+  border: 1px solid var(--card-border-rest, var(--ui-border));
   box-shadow: none;
   transition:
     transform 0.3s ease,
@@ -61,7 +61,7 @@ html.dark #awards {
 
 html.dark .award-card {
   background: #000 !important;
-  border-color: rgb(255 255 255 / 10%);
+  border-color: var(--ui-border);
   box-shadow: none;
 }
 

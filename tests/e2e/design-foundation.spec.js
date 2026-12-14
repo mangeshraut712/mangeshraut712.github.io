@@ -16,9 +16,9 @@ const routes = [
   '/offline.html',
 ];
 
-for (const width of [390, 768, 1440]) {
+for (const width of [375, 768, 1440]) {
   for (const theme of ['light', 'dark']) {
-    test(`shared presentation at ${width}px in ${theme}`, async ({ page, browserName }) => {
+    test(`shared presentation at ${width}px in ${theme}`, async ({ page }) => {
       test.setTimeout(180000);
       await page.setViewportSize({ width, height: 1000 });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
@@ -48,9 +48,59 @@ for (const width of [390, 768, 1440]) {
           };
         });
         expect(result, route).toEqual({ overflow: false, gradients: [], heavyHeadings: [] });
+        const colors = await page.evaluate(() => {
+          const probe = document.createElement('span');
+          document.body.append(probe);
+          probe.style.setProperty('transition', 'none', 'important');
+          const resolve = token => {
+            probe.style.setProperty('color', 'var(' + token + ')', 'important');
+            return getComputedStyle(probe).color;
+          };
+          const borders = [];
+          for (const selector of [
+            '.work-impact',
+            '.systems-section-rail',
+            '.monitor-segmented-tabs',
+            '.travel-search',
+            '.uses-search',
+            '#changelog-search',
+            '.blog-featured',
+          ]) {
+            const element = document.querySelector(selector);
+            if (!element || !element.getBoundingClientRect().height) continue;
+            const token = /search/.test(selector) ? '--ui-control-border' : '--ui-border';
+            borders.push([selector, getComputedStyle(element).borderTopColor, resolve(token)]);
+          }
+          const fields = [
+            ...document.querySelectorAll('input[type="search"], input[type="email"], textarea'),
+          ]
+            .filter(element => element.getBoundingClientRect().height)
+            .map(element => [
+              element.id,
+              getComputedStyle(element).color,
+              resolve('--ui-text'),
+              getComputedStyle(element).backgroundColor,
+              resolve('--ui-surface'),
+            ]);
+          probe.remove();
+          return { borders, fields };
+        });
+        for (const [selector, actual, expected] of colors.borders)
+          expect(actual, route + selector).toBe(expected);
+        for (const [id, text, expectedText, background, expectedBackground] of colors.fields) {
+          expect(text, route + id).toBe(expectedText);
+          expect(background, route + id).toBe(expectedBackground);
+        }
         await page.bringToFront();
-        // WebKit on macOS uses Option-Tab to include links in keyboard navigation.
-        await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+
+        await page.evaluate(() => {
+          const target = [...document.querySelectorAll('a[href], button, input')].find(element => {
+            const bounds = element.getBoundingClientRect();
+            return bounds.width >= 20 && bounds.height >= 20 && !element.disabled;
+          });
+          target?.focus({ preventScroll: true });
+        });
+        await page.keyboard.press('ArrowRight');
         const focus = page.locator(':focus-visible');
         await expect(focus, route).toHaveCount(1);
         await expect(focus.first()).not.toHaveCSS('outline-style', 'none');

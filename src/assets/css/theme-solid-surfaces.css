@@ -17,9 +17,9 @@
   --apple-gray-6: #ffffff;
   --apple-gray-5: #ffffff;
   --apple-bg: #ffffff;
-  --uses-surface-muted: #ffffff;
-  --travel-surface-muted: #ffffff;
-  --systems-diagram-bg: #ffffff;
+  --uses-surface-muted: var(--ui-surface);
+  --travel-surface-muted: var(--ui-surface);
+  --systems-diagram-bg: var(--ui-surface);
   --ag-surface: #ffffff;
   --ag-elevated: #ffffff;
   --lg-panel-surface-light: #ffffff;
@@ -77,9 +77,9 @@ html[data-theme='dark'] {
   --apple-gray-6: #000000;
   --apple-gray-5: #000000;
   --apple-bg: #000000;
-  --uses-surface-muted: #000000;
-  --travel-surface-muted: #000000;
-  --systems-diagram-bg: #000000;
+  --uses-surface-muted: var(--ui-surface);
+  --travel-surface-muted: var(--ui-surface);
+  --systems-diagram-bg: var(--ui-surface);
   --ag-surface: #000000;
   --ag-elevated: #000000;
   --lg-panel-surface-dark: #000000;
@@ -463,7 +463,7 @@ html.dark .a11y-toolbar.is-open .a11y-toolbar__panel {
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -535,19 +535,19 @@ html.dark
 html:not(.dark) body.systems-page :is(.systems-section-rail, .systems-flow-rail) {
   background: var(--bg-primary) !important;
   background-color: var(--bg-primary) !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html:not(.dark) body.systems-page .systems-arch-tabs {
   background: var(--bg-primary) !important;
   background-color: var(--bg-primary) !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html.dark body.systems-page :is(.systems-section-rail, .systems-arch-tabs, .systems-flow-rail) {
   background: var(--bg-primary) !important;
   background-color: var(--bg-primary) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html:root body.systems-page .systems-arch-tab.is-active {
@@ -556,7 +556,7 @@ html:root body.systems-page .systems-arch-tab.is-active {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   box-shadow: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 /* ─── Card hover: blue border, no blue glow ─── */
@@ -1914,7 +1914,7 @@ html
 html:not(.dark) body .a11y-toolbar__panel button {
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid #d2d2d7 !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #0071e3 !important;
   -webkit-text-fill-color: #0071e3 !important;
   box-shadow: none !important;
@@ -1923,7 +1923,7 @@ html:not(.dark) body .a11y-toolbar__panel button {
 html.dark body .a11y-toolbar__panel button {
   background: #000000 !important;
   background-color: #000000 !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #0a84ff !important;
   -webkit-text-fill-color: #0a84ff !important;
   box-shadow: none !important;
@@ -2206,7 +2206,7 @@ html[data-theme='light'] #projects #github-projects-container .showcase-project-
 html[data-theme='light'] #projects #github-projects-container article.showcase-project-card {
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid #c7c7cc !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
@@ -2249,7 +2249,7 @@ html[data-theme='light']
   ) {
   background: #f5f5f7 !important;
   background-color: #f5f5f7 !important;
-  border: 1px solid rgb(0 0 0 / 12%) !important;
+  border: 1px solid var(--ui-border) !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
 }
@@ -2823,14 +2823,13 @@ html.dark body.travel-body .travel-timeline__country-header {
   background-color: transparent !important;
   background-image: none !important;
   border: none !important;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--separator, rgba(0, 0, 0, 0.12)) 40%, transparent) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--separator, var(--ui-border)) 40%, transparent) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
 
 html.dark body.travel-body .travel-timeline__country-header {
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: var(--ui-border) !important;
 }
 
 html body.travel-body .travel-timeline__country-header h2 {
@@ -2856,7 +2855,7 @@ html[data-lg-mode] body.travel-body .travel-stop {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid color-mix(in srgb, var(--separator, #e5e5ea) 85%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--separator, var(--ui-border)) 85%, transparent) !important;
   border-radius: 16px !important;
   box-shadow: none !important;
   transition:
@@ -2878,7 +2877,7 @@ html[data-lg-mode] body.travel-body .travel-stop:hover {
 html.dark body.travel-body .travel-stop {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--ui-border) !important;
   border-radius: 16px !important;
 }
 

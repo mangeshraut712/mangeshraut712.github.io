@@ -6,7 +6,7 @@
   padding: clamp(1.25rem, 3vw, 2.25rem);
   border-radius: 20px;
   background: var(--glass-bg, rgba(255, 255, 255, 0.75));
-  border: 1px solid var(--card-border-rest, rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--card-border-rest, var(--ui-border));
   box-shadow: none;
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -18,7 +18,7 @@
 
 html.dark .arch-tree-wrapper {
   background: var(--glass-bg-dark, rgba(22, 22, 24, 0.75));
-  border-color: var(--card-border-rest-dark, rgba(255, 255, 255, 0.1));
+  border-color: var(--card-border-rest-dark, var(--ui-border));
   box-shadow: none;
 }
 
@@ -240,7 +240,7 @@ html.dark .arch-node-subtext {
   padding: 1.25rem;
   border-radius: 14px;
   background: rgba(0, 0, 0, 0.03);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--ui-border);
   min-height: 90px;
   display: flex;
   align-items: center;
@@ -249,7 +249,7 @@ html.dark .arch-node-subtext {
 
 html.dark .arch-details-drawer {
   background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--ui-border);
 }
 
 .arch-drawer-prompt {
@@ -338,12 +338,12 @@ html.dark .arch-drawer-desc {
   padding: 0.65rem 0.85rem;
   border-radius: 10px;
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--ui-border);
 }
 
 html.dark .arch-metric-tile {
   background: #000000;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--ui-border);
 }
 
 .arch-metric-key {

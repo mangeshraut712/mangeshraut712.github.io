@@ -235,7 +235,14 @@ html.high-contrast {
     .contact-channel-copy-btn,
     .world-clocks-toggle,
     .newsletter-form input[type='email'],
-    .uses-search
+    .uses-search,
+    #work-merge-search,
+    #changelog-search,
+    .travel-search,
+    .newsletter-email-input,
+    .newsletter-input,
+    .contact-input,
+    .contact-textarea
   ):where(
     :not(
       :disabled,
@@ -254,7 +261,22 @@ html.high-contrast {
     }
   }
 
-  :where(.uses-search > input) {
+  :where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='hidden']),
+    textarea,
+    select
+  ) {
+    color: var(--ui-text) !important;
+    background-color: var(--ui-surface) !important;
+    caret-color: var(--ui-accent) !important;
+  }
+
+  :where(input, textarea)::placeholder {
+    color: var(--ui-text-secondary) !important;
+    opacity: 1 !important;
+  }
+
+  :where(.uses-search > input, .travel-search > input, #search-input) {
     border: 0 !important;
   }
 

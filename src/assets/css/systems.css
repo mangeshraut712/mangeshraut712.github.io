@@ -3,11 +3,11 @@
  */
 
 :root {
-  --systems-bg: #ffffff;
-  --systems-bg-elevated: #ffffff;
-  --systems-text: #1d1d1f;
-  --systems-muted: #6e6e73;
-  --systems-accent: #0071e3;
+  --systems-bg: var(--ui-surface);
+  --systems-bg-elevated: var(--ui-surface);
+  --systems-text: var(--ui-text);
+  --systems-muted: var(--ui-text-secondary);
+  --systems-accent: var(--ui-accent);
   --systems-accent-soft: rgb(0 113 227 / 12%);
   --systems-radius: 20px;
   --systems-radius-sm: 14px;
@@ -19,25 +19,25 @@
     env(safe-area-inset-right, 0px)
   );
   --systems-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --systems-card-bg: #ffffff;
-  --systems-card-border: #e5e5ea;
+  --systems-card-bg: var(--ui-surface);
+  --systems-card-border: var(--ui-border);
   --systems-card-shadow: 0 4px 12px rgb(0 0 0 / 4%);
-  --systems-diagram-bg: #ffffff;
-  --systems-diagram-border: rgb(0 0 0 / 6%);
+  --systems-diagram-bg: var(--ui-surface);
+  --systems-diagram-border: var(--ui-border);
 }
 
 html.dark {
-  --systems-bg: #000000;
-  --systems-bg-elevated: #000000;
-  --systems-text: #f5f5f7;
-  --systems-muted: #a1a1a6;
-  --systems-accent: #2997ff;
+  --systems-bg: var(--ui-surface);
+  --systems-bg-elevated: var(--ui-surface);
+  --systems-text: var(--ui-text);
+  --systems-muted: var(--ui-text-secondary);
+  --systems-accent: var(--ui-accent);
   --systems-accent-soft: rgb(41 151 255 / 16%);
-  --systems-card-bg: #000000;
-  --systems-card-border: #2c2c2e;
+  --systems-card-bg: var(--ui-surface);
+  --systems-card-border: var(--ui-border);
   --systems-card-shadow: 0 4px 12px rgb(0 0 0 / 60%);
-  --systems-diagram-bg: #000000;
-  --systems-diagram-border: rgb(255 255 255 / 10%);
+  --systems-diagram-bg: var(--ui-surface);
+  --systems-diagram-border: var(--ui-border);
 }
 
 body.systems-page {
@@ -312,7 +312,7 @@ html.dark .systems-hero-action--primary:hover {
   max-width: 100%;
   min-width: 0;
   border-radius: 999px;
-  border: 1px solid rgb(0 0 0 / 6%);
+  border: 1px solid var(--ui-border);
   background: #ffffff;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -330,7 +330,7 @@ html.dark .systems-hero-action--primary:hover {
 }
 
 html.dark .systems-section-rail {
-  border-color: rgb(255 255 255 / 10%);
+  border-color: var(--ui-border);
   background: #000000;
 }
 
@@ -1015,11 +1015,11 @@ html.dark .systems-metric-panel-title {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.35rem 0;
-  border-bottom: 1px solid rgb(0 0 0 / 5%);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 html.dark .systems-metric-row {
-  border-bottom-color: rgb(255 255 255 / 8%);
+  border-bottom-color: var(--ui-border);
 }
 
 .systems-metric-row:last-child {
@@ -1510,7 +1510,7 @@ button.uses-control-tile[type='button'] {
   margin: 0 !important;
   padding: 0.85rem 0.5rem !important;
   border-radius: 16px !important;
-  border: 1px solid var(--systems-card-border, rgb(0 0 0 / 10%)) !important;
+  border: 1px solid var(--systems-card-border, var(--ui-control-border)) !important;
   background: #ffffff !important;
   box-shadow: none !important;
   color: var(--systems-text, #1d1d1f) !important;
@@ -1560,7 +1560,7 @@ html.dark button.uses-control-tile[type='button'] {
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
   background: #000000 !important;
-  border-color: rgb(255 255 255 / 14%) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -1627,7 +1627,7 @@ html.dark button.uses-control-tile[type='button'] {
   line-height: 1.45;
   color: var(--systems-muted);
   padding: 0.45rem 0;
-  border-bottom: 1px solid rgb(0 0 0 / 5%);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 .uses-section li:last-child {
@@ -1640,7 +1640,7 @@ html.dark button.uses-control-tile[type='button'] {
 }
 
 html.dark .uses-section li {
-  border-bottom-color: rgb(255 255 255 / 8%);
+  border-bottom-color: var(--ui-border);
 }
 
 @media (width <= 640px) {
@@ -1750,13 +1750,13 @@ html.dark .systems-bench-bar-track {
   padding: 3px;
   border-radius: 9999px;
   background: rgba(120, 120, 128, 0.12);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ui-border);
   box-sizing: border-box;
 }
 
 html.dark .systems-arch-tabs {
   background: rgba(118, 118, 128, 0.24);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--ui-border);
 }
 
 .systems-arch-tab {
@@ -2188,14 +2188,14 @@ body.systems-page .eng-learned-lesson {
   justify-content: center;
   gap: 0.4rem;
   padding: 2.5rem 0 calc(3.5rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid rgb(0 0 0 / 6%);
+  border-top: 1px solid var(--ui-border);
   color: var(--systems-muted);
   font-size: 0.8rem;
   text-align: center;
 }
 
 html.dark .systems-footer {
-  border-top-color: rgb(255 255 255 / 10%);
+  border-top-color: var(--ui-border);
 }
 
 .systems-footer .footer-copy {
@@ -2315,11 +2315,11 @@ html.dark .case-study-stack span {
   justify-content: center;
   gap: 1rem 1.75rem;
   padding-top: 1rem;
-  border-top: 1px solid rgb(0 0 0 / 6%);
+  border-top: 1px solid var(--ui-border);
 }
 
 html.dark .systems-footer-links {
-  border-top-color: rgb(255 255 255 / 10%);
+  border-top-color: var(--ui-border);
 }
 
 .systems-footer-links a {
@@ -4330,12 +4330,12 @@ html.dark .systems-token-verified-chip {
   padding: 14px 16px;
   border-radius: 14px;
   background: rgb(0 0 0 / 3%);
-  border: 1px solid var(--systems-border, rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--systems-border, var(--ui-border));
 }
 
 html.dark .github-lang-dist-container {
   background: rgb(255 255 255 / 4%);
-  border-color: rgb(255 255 255 / 10%);
+  border-color: var(--ui-border);
 }
 
 .github-lang-dist-header {
@@ -4408,7 +4408,7 @@ html.dark .github-lang-bar-track {
 .systems-recent-commits-feed {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid var(--systems-border, rgba(0, 0, 0, 0.08));
+  border-top: 1px solid var(--systems-border, var(--ui-border));
 }
 
 .systems-recent-commits-title {
@@ -4431,12 +4431,12 @@ html.dark .github-lang-bar-track {
   padding: 10px 12px;
   border-radius: 10px;
   background: rgb(0 0 0 / 2%);
-  border: 1px solid var(--systems-border, rgba(0, 0, 0, 0.06));
+  border: 1px solid var(--systems-border, var(--ui-border));
 }
 
 html.dark .systems-commit-item {
   background: rgb(255 255 255 / 3%);
-  border-color: rgb(255 255 255 / 8%);
+  border-color: var(--ui-border);
 }
 
 .systems-commit-head {

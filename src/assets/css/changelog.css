@@ -4,14 +4,14 @@
  */
 
 body.changelog-page {
-  --cl-bg: #ffffff;
-  --cl-text: #1d1d1f;
-  --cl-secondary: #6e6e73;
-  --cl-muted: #6e6e73;
+  --cl-bg: var(--ui-surface);
+  --cl-text: var(--ui-text);
+  --cl-secondary: var(--ui-text-secondary);
+  --cl-muted: var(--ui-text-secondary);
   --cl-border: var(--ui-border);
-  --cl-surface: #ffffff;
+  --cl-surface: var(--ui-surface);
   --cl-chip-active: #0071e3;
-  --cl-blue: #0071e3;
+  --cl-blue: var(--ui-accent);
   --cl-release: #34c759;
   --cl-improvement: #0071e3;
   --cl-fix: #ff9500;
@@ -21,19 +21,19 @@ body.changelog-page {
   --cl-fix-text: #8a4b00;
   --cl-retired-text: #c5221f;
   --cl-badge-bg: #ffffff;
-  --cl-badge-text: #6e6e73;
+  --cl-badge-text: var(--ui-text-secondary);
   color: var(--cl-text);
   background: #ffffff !important;
 }
 
 html.dark body.changelog-page {
-  --cl-bg: #000000;
-  --cl-text: #f5f5f7;
-  --cl-secondary: #a1a1a6;
-  --cl-muted: #98989d;
-  --cl-surface: #000000;
+  --cl-bg: var(--ui-surface);
+  --cl-text: var(--ui-text);
+  --cl-secondary: var(--ui-text-secondary);
+  --cl-muted: var(--ui-text-secondary);
+  --cl-surface: var(--ui-surface);
   --cl-chip-active: #0071e3;
-  --cl-blue: #2997ff;
+  --cl-blue: var(--ui-accent);
   --cl-release: #30d158;
   --cl-improvement: #2997ff;
   --cl-fix: #ff9f0a;
@@ -43,7 +43,7 @@ html.dark body.changelog-page {
   --cl-fix-text: #ffb340;
   --cl-retired-text: #ff6961;
   --cl-badge-bg: #000000;
-  --cl-badge-text: #a1a1a6;
+  --cl-badge-text: var(--ui-text-secondary);
   color: var(--cl-text);
   background: #000000 !important;
 }
@@ -149,7 +149,7 @@ body.changelog-page .changelog-toolbar {
   margin: 0.5rem auto 1.5rem !important;
   padding: 0.35rem 0.55rem !important;
   border-radius: 9999px !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
   background: var(--bg-primary) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
@@ -164,7 +164,7 @@ body.changelog-page .changelog-toolbar {
 
 html.dark body.changelog-page .changelog-toolbar {
   background: var(--bg-primary) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -205,7 +205,7 @@ body.changelog-page .changelog-chip {
   background-image: none !important;
   color: var(--cl-secondary, #6e6e73) !important;
   -webkit-text-fill-color: var(--cl-secondary, #6e6e73) !important;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   transition: all 0.2s ease;
 }
@@ -216,8 +216,8 @@ html.dark body.changelog-page .changelog-chip {
   background-image: none !important;
   color: var(--cl-secondary, #a1a1a6) !important;
   -webkit-text-fill-color: var(--cl-secondary, #a1a1a6) !important;
-  border: 1px solid #2c2c2e !important;
-  border-color: #2c2c2e !important;
+  border: 1px solid var(--ui-border) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -254,7 +254,7 @@ body.changelog-page .changelog-chip.active {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -358,7 +358,7 @@ body.changelog-page .changelog-filters-toggle {
   background-image: none !important;
   color: var(--cl-secondary, #6e6e73) !important;
   -webkit-text-fill-color: var(--cl-secondary, #6e6e73) !important;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
@@ -369,8 +369,8 @@ html.dark body.changelog-page .changelog-filters-toggle {
   background-image: none !important;
   color: var(--cl-secondary, #a1a1a6) !important;
   -webkit-text-fill-color: var(--cl-secondary, #a1a1a6) !important;
-  border: 1px solid #2c2c2e !important;
-  border-color: #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -434,7 +434,7 @@ body.changelog-page .changelog-filters-toggle:is([aria-expanded='true'], .is-act
   -webkit-text-fill-color: #ffffff !important;
   background-color: #0071e3 !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -459,7 +459,7 @@ html.dark body.changelog-page .changelog-filters-toggle:is([aria-expanded='true'
   -webkit-text-fill-color: #ffffff !important;
   background-color: #0071e3 !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -481,7 +481,7 @@ body.changelog-page .changelog-filter-panel {
   width: 250px !important;
   max-width: calc(100vw - 32px) !important;
   background: var(--ui-surface) !important;
-  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 16px !important;
   padding: 0.4rem !important;
   box-shadow: none !important;
@@ -497,7 +497,7 @@ body.changelog-page .changelog-filter-panel {
 }
 
 html.dark body.changelog-page .changelog-filter-panel {
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -514,12 +514,12 @@ body.changelog-page .changelog-menu-header {
   align-items: center !important;
   justify-content: space-between !important;
   padding: 0.35rem 0.65rem 0.35rem !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
   margin-bottom: 0.25rem !important;
 }
 
 html.dark body.changelog-page .changelog-menu-header {
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: var(--ui-border) !important;
 }
 
 body.changelog-page .changelog-toolbar__label {
@@ -1125,14 +1125,14 @@ body.changelog-page .changelog-empty {
 }
 
 html.high-contrast body.changelog-page {
-  --cl-bg: Canvas;
-  --cl-text: CanvasText;
-  --cl-secondary: CanvasText;
-  --cl-muted: CanvasText;
-  --cl-border: CanvasText;
-  --cl-surface: Canvas;
+  --cl-bg: var(--ui-surface);
+  --cl-text: var(--ui-text);
+  --cl-secondary: var(--ui-text-secondary);
+  --cl-muted: var(--ui-text-secondary);
+  --cl-border: var(--ui-border);
+  --cl-surface: var(--ui-surface);
   --cl-badge-bg: Canvas;
-  --cl-badge-text: CanvasText;
+  --cl-badge-text: var(--ui-text-secondary);
   --cl-release-text: CanvasText;
   --cl-improvement-text: CanvasText;
   --cl-fix-text: CanvasText;

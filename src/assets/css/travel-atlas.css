@@ -114,7 +114,7 @@ html.dark .travel-map-layer::after {
   gap: 0.55rem;
   min-height: 48px;
   padding: 0.75rem 1rem;
-  border: 1px solid rgb(0 0 0 / 12%);
+  border: 1px solid var(--ui-border);
   border-radius: 999px;
   background: #ffffff;
   color: #1d1d1f;
@@ -135,7 +135,7 @@ html.dark .travel-map-layer::after {
 }
 
 html.dark .travel-map-load {
-  border-color: rgb(255 255 255 / 18%);
+  border-color: var(--ui-border);
   background: #000000;
   color: #f5f5f7;
 }
@@ -182,7 +182,7 @@ html.dark .travel-map-load {
   min-height: 52px;
   padding: 8px 16px;
   border-radius: 9999px;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   background: #ffffff !important;
   background-color: #ffffff !important;
   box-shadow: var(--ui-shadow-floating);
@@ -192,7 +192,7 @@ html.dark .travel-map-load {
 html.dark .travel-nav {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating);
 }
 
@@ -339,7 +339,7 @@ html.dark .travel-nav {
   height: 44px;
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid rgb(0 0 0 / 12%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   border-radius: 999px;
   background: #ffffff !important;
   color: #1d1d1f !important;
@@ -357,7 +357,7 @@ html.dark .travel-nav__projection,
 html.dark .travel-nav__theme,
 html.dark .travel-nav__panel {
   background: #000000 !important;
-  border-color: rgb(255 255 255 / 16%) !important;
+  border-color: var(--ui-control-border) !important;
   color: #f5f5f7 !important;
   box-shadow: var(--ui-shadow-floating);
 }
@@ -468,7 +468,7 @@ html.dark .travel-map {
 
 html.dark .travel-sidebar {
   background: #000000;
-  border-color: var(--theme-card-border, rgba(255, 255, 255, 0.12));
+  border-color: var(--theme-card-border, var(--ui-border));
   box-shadow: none;
 }
 
@@ -515,7 +515,7 @@ html.dark .travel-sidebar {
     height: 40px;
     padding: 0 16px;
     border-radius: 9999px;
-    border: 1px solid rgba(0, 0, 0, 0.12);
+    border: 1px solid var(--ui-border);
     background: rgba(255, 255, 255, 0.92);
     -webkit-backdrop-filter: blur(25px) saturate(190%);
     backdrop-filter: blur(25px) saturate(190%);
@@ -539,7 +539,7 @@ html.dark .travel-sidebar {
   }
 
   html.dark .travel-sidebar-expand-tab {
-    border-color: rgba(255, 255, 255, 0.16);
+    border-color: var(--ui-border);
     background: rgba(28, 28, 30, 0.92);
     color: #f5f5f7;
     -webkit-text-fill-color: #f5f5f7;
@@ -635,7 +635,7 @@ html.dark .travel-sidebar {
   padding: 0.65rem 0.5rem;
   border-radius: 12px;
   background: color-mix(in srgb, var(--fill-secondary, #f5f5f7) 70%, transparent);
-  border: 1px solid color-mix(in srgb, var(--separator, #e5e5ea) 60%, transparent);
+  border: 1px solid var(--ui-border);
   min-width: 0;
 }
 
@@ -723,7 +723,7 @@ html.dark .travel-sidebar {
   min-height: 38px;
   margin-top: 0.55rem;
   padding: 0 var(--space-2) 0 var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--separator) 78%, transparent);
+  border: 1px solid var(--ui-border);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--fill-secondary) 80%, transparent);
   box-sizing: border-box;
@@ -791,7 +791,7 @@ html.dark .travel-sidebar {
   margin-top: 0.45rem;
   border-radius: var(--radius-lg);
   background: var(--fill-tertiary);
-  border: 1px solid color-mix(in srgb, var(--separator) 78%, transparent);
+  border: 1px solid var(--ui-border);
   overflow: hidden;
 }
 
@@ -841,7 +841,7 @@ html.dark .travel-sidebar {
 
 .travel-filter-group {
   padding: var(--space-3);
-  border-top: 1px solid color-mix(in srgb, var(--separator) 78%, transparent);
+  border-top: 1px solid var(--ui-border);
 }
 
 .travel-filter-label {
@@ -869,7 +869,7 @@ html.dark .travel-sidebar {
   padding: 8px 14px;
   border-radius: 980px;
   background: var(--fill-secondary, #f5f5f7);
-  border: 1px solid var(--separator, #d2d2d7);
+  border: 1px solid var(--separator, var(--ui-control-border));
   color: var(--text-secondary, #6e6e73);
   font-size: 0.8125rem;
   font-weight: var(--ui-weight-medium);
@@ -883,7 +883,7 @@ html.dark .travel-sidebar {
 
 html.dark .travel-filter-chip {
   background: #000000;
-  border-color: #2c2c2e;
+  border-color: var(--ui-control-border);
   color: #a1a1a6;
 }
 
@@ -922,7 +922,7 @@ html.dark .travel-filter-chip[aria-pressed='true'] {
   min-width: 0;
   min-height: 40px;
   padding: 0.4rem 0.55rem;
-  border: 1px solid color-mix(in srgb, var(--separator) 78%, transparent);
+  border: 1px solid var(--ui-border);
   border-radius: var(--radius-full);
   background: var(--fill-secondary);
   color: var(--text-secondary);
@@ -975,7 +975,7 @@ html.dark .travel-filter-chip[aria-pressed='true'] {
 .travel-results-summary {
   margin-top: 0.45rem;
   padding: 0.4rem 0.65rem;
-  border: 1px solid color-mix(in srgb, var(--separator) 70%, transparent);
+  border: 1px solid var(--ui-border);
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--fill-secondary) 60%, transparent);
   color: var(--text-secondary);
@@ -1010,7 +1010,7 @@ html.dark .travel-filter-chip[aria-pressed='true'] {
   content-visibility: auto;
   contain-intrinsic-size: 160px;
   background: #ffffff;
-  border: 1px solid color-mix(in srgb, var(--separator) 85%, transparent);
+  border: 1px solid var(--ui-border);
   transition:
     transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
     border-color 0.18s ease,
@@ -1020,7 +1020,7 @@ html.dark .travel-filter-chip[aria-pressed='true'] {
 
 html.dark .travel-stop {
   background: #000000;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--ui-border);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1116,7 +1116,7 @@ html.dark .travel-stop {
   margin-bottom: 5px;
   padding: 3px 8px;
   border-radius: var(--radius-full);
-  border: 1px solid color-mix(in srgb, var(--separator) 72%, transparent);
+  border: 1px solid var(--ui-border);
   background: color-mix(in srgb, var(--fill-secondary) 80%, transparent);
   color: var(--text-secondary);
   font-size: 12px;
@@ -1196,7 +1196,7 @@ html.dark .travel-stop {
 }
 
 html.dark .travel-action-link {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-border);
   background: rgba(255, 255, 255, 0.06);
   color: #f5f5f7;
 }
@@ -1251,7 +1251,7 @@ html.dark .travel-action-link:hover {
   overflow: hidden;
   background: #ffffff;
   box-shadow: none;
-  border: 1px solid color-mix(in srgb, var(--separator) 80%, transparent);
+  border: 1px solid var(--ui-border);
   position: relative;
 }
 
@@ -1428,14 +1428,14 @@ html.dark .place-guide__chips span {
   min-width: 0;
   overflow: hidden;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--separator) 85%, transparent);
+  border: 1px solid var(--ui-border);
   background: #ffffff;
   box-sizing: border-box;
 }
 
 html.dark .place-guide-card {
   background: #000000;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--ui-border);
 }
 
 .place-guide-card--image-missing {
@@ -1531,7 +1531,7 @@ html.dark .place-guide-card img {
   gap: var(--space-2);
   margin: var(--space-8) var(--space-5);
   padding: var(--space-8) var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--separator) 78%, transparent);
+  border: 1px solid var(--ui-border);
   border-radius: var(--radius-xl);
   background: var(--fill-tertiary);
   color: var(--text-tertiary);
@@ -1620,7 +1620,7 @@ html.dark .place-guide-card img {
 
 html.dark .travel-map-status {
   background: #000000;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-border);
   color: #f5f5f7;
 }
 
@@ -1810,7 +1810,7 @@ html.dark .travel-map-status span {
     max-height: none !important;
     overflow: visible !important;
     padding: 0.15rem 0.85rem 0.55rem !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--separator) 90%, transparent);
+    border-bottom: 1px solid var(--ui-border);
   }
 
   .travel-sidebar__header h1,
@@ -2122,7 +2122,7 @@ html.dark .travel-map-status span {
   background: rgba(255, 255, 255, 0.92) !important;
   -webkit-backdrop-filter: blur(25px) saturate(190%) !important;
   backdrop-filter: blur(25px) saturate(190%) !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 9999px !important;
   box-shadow: none !important;
   overflow: hidden !important;
@@ -2132,7 +2132,7 @@ html.dark .travel-map-status span {
 
 html.dark .travel-map-layer .maplibregl-ctrl-group {
   background: rgba(28, 28, 30, 0.92) !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -2180,11 +2180,11 @@ html.dark .travel-map-layer .maplibregl-ctrl-group button:focus-visible {
 }
 
 .travel-map-layer .maplibregl-ctrl-group button + button {
-  border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-top: 1px solid var(--ui-control-border) !important;
 }
 
 html.dark .travel-map-layer .maplibregl-ctrl-group button + button {
-  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top: 1px solid var(--ui-control-border) !important;
 }
 
 .travel-map-layer .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
@@ -2216,7 +2216,7 @@ html.dark .travel-map-layer .maplibregl-ctrl-group button .maplibregl-ctrl-icon 
 
 html.dark .travel-timeline__country-header {
   background: #000000;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--ui-border);
 }
 
 .travel-timeline__country-header h2 {
@@ -2388,26 +2388,26 @@ button.photo-gallery-close:hover,
    Wins over sitewide button white-text leaks and soft tertiary greys.
 */
 body.travel-body {
-  --travel-text: #1d1d1f;
+  --travel-text: var(--ui-text);
   --travel-text-secondary: #515154;
-  --travel-text-muted: #6e6e73;
-  --travel-surface: #ffffff;
-  --travel-surface-muted: #ffffff;
-  --travel-border: #e5e5ea;
-  --travel-blue: #0071e3;
+  --travel-text-muted: var(--ui-text-secondary);
+  --travel-surface: var(--ui-surface);
+  --travel-surface-muted: var(--ui-surface);
+  --travel-border: var(--ui-border);
+  --travel-blue: var(--ui-accent);
   --travel-link: #0071e3;
   --travel-danger: #b00020;
   color: var(--travel-text);
 }
 
 html.dark body.travel-body {
-  --travel-text: #f5f5f7;
+  --travel-text: var(--ui-text);
   --travel-text-secondary: #c7c7cc;
-  --travel-text-muted: #a1a1a6;
-  --travel-surface: #000000;
-  --travel-surface-muted: #000000;
-  --travel-border: #2c2c2e;
-  --travel-blue: #0a84ff;
+  --travel-text-muted: var(--ui-text-secondary);
+  --travel-surface: var(--ui-surface);
+  --travel-surface-muted: var(--ui-surface);
+  --travel-border: var(--ui-border);
+  --travel-blue: var(--ui-accent);
   --travel-link: #64d2ff;
   --travel-danger: #ff8a80;
   color: var(--travel-text);
@@ -2448,7 +2448,7 @@ body.travel-body .place-guide__chips span {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: var(--travel-text-secondary, #6e6e73) !important;
   -webkit-text-fill-color: var(--travel-text-secondary, #6e6e73) !important;
   box-shadow: none !important;
@@ -2460,8 +2460,8 @@ html.dark body.travel-body .place-guide__chips span {
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
-  border: 1px solid #2c2c2e !important;
-  border-color: #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
+  border-color: var(--ui-control-border) !important;
   color: var(--travel-text-secondary, #a1a1a6) !important;
   -webkit-text-fill-color: var(--travel-text-secondary, #a1a1a6) !important;
   box-shadow: none !important;
@@ -2619,7 +2619,7 @@ body.travel-body .country-pill.is-active,
 body.travel-body .travel-filter-chip.is-active {
   background-color: #0071e3 !important;
   background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   box-shadow: none !important;

@@ -63,7 +63,7 @@ body.changelog-page .monitor-page-nav {
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html.dark body.systems-page .monitor-page-nav,
@@ -76,7 +76,7 @@ html[data-theme='dark'] body.uses-page .monitor-page-nav,
 html[data-theme='dark'] body.changelog-page .monitor-page-nav {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 /*
@@ -127,7 +127,7 @@ html[data-theme='dark'] body.systems-page .systems-section-rail,
 html[data-theme='dark'] body.monitor-page .monitor-section-rail {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 /* Main shells solid */
@@ -504,14 +504,14 @@ body.travel-body .travel-nav {
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html.dark body.travel-body .travel-nav,
 html[data-theme='dark'] body.travel-body .travel-nav {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 /*
@@ -552,11 +552,11 @@ body.travel-body .travel-sidebar__header {
   max-height: none !important;
   overflow: visible !important;
   padding: 0.85rem 1rem 0.6rem !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
 }
 
 html.dark body.travel-body .travel-sidebar__header {
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  border-bottom-color: var(--ui-border) !important;
 }
 
 body.travel-body .travel-sidebar__header h1 {
@@ -589,7 +589,7 @@ body.travel-body .travel-stats {
   padding: 5px 3px !important;
   border-radius: 12px !important;
   background: rgba(0, 0, 0, 0.035) !important;
-  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid var(--ui-border) !important;
   margin-top: 0 !important;
   margin-bottom: 0.55rem !important;
   box-shadow: none !important;
@@ -597,7 +597,7 @@ body.travel-body .travel-stats {
 
 html.dark body.travel-body .travel-stats {
   background: var(--bg-primary) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--ui-border) !important;
 }
 
 body.travel-body .travel-stat {
@@ -657,7 +657,7 @@ body.travel-body .travel-search {
   padding: 0 2px 0 10px !important;
   border-radius: 10px !important;
   background: var(--bg-primary) !important;
-  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-sizing: border-box !important;
   margin-top: 0 !important;
   margin-bottom: 0.5rem !important;
@@ -666,7 +666,7 @@ body.travel-body .travel-search {
 
 html.dark body.travel-body .travel-search {
   background: var(--bg-primary) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
 body.travel-body .travel-search:focus-within {
@@ -754,7 +754,7 @@ body.travel-body .country-pill {
   white-space: nowrap !important;
   flex-shrink: 0 !important;
   background: var(--bg-primary) !important;
-  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid var(--ui-border) !important;
   color: var(--travel-text, #1d1d1f) !important;
   -webkit-text-fill-color: var(--travel-text, #1d1d1f) !important;
   box-shadow: none !important;
@@ -796,7 +796,7 @@ body.travel-body .travel-action {
   font-size: 12px !important;
   font-weight: var(--ui-weight-medium) !important;
   background: var(--bg-primary) !important;
-  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid var(--ui-border) !important;
   color: var(--travel-text-secondary, #6e6e73) !important;
   -webkit-text-fill-color: var(--travel-text-secondary, #6e6e73) !important;
   box-shadow: none !important;
@@ -815,7 +815,7 @@ body.travel-body .travel-action.active,
 body.travel-body .travel-action[aria-pressed='true'] {
   background-image: none !important;
   background-color: #0071e3 !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: var(--ui-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   box-shadow: none !important;
@@ -826,7 +826,7 @@ body.travel-body #featured-toggle.active {
   background-color: #ff9500 !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -850,12 +850,12 @@ body.travel-body .travel-advanced-search {
   margin-top: 0 !important;
   margin-bottom: 0.4rem !important;
   border-radius: 9px !important;
-  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid var(--ui-control-border) !important;
   background: rgba(0, 0, 0, 0.02) !important;
 }
 
 html.dark body.travel-body .travel-advanced-search {
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--ui-control-border) !important;
   background: rgba(255, 255, 255, 0.03) !important;
 }
 
@@ -876,8 +876,7 @@ body.travel-body .travel-timeline__country-header {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--separator, rgba(0, 0, 0, 0.12)) 40%, transparent) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--separator, var(--ui-border)) 40%, transparent) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
@@ -885,7 +884,7 @@ body.travel-body .travel-timeline__country-header {
 html.dark body.travel-body .travel-timeline__country-header {
   background: transparent !important;
   background-color: transparent !important;
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: var(--ui-border) !important;
 }
 
 body.travel-body .travel-timeline__country-header h2 {
@@ -911,7 +910,7 @@ html.dark body.travel-body .travel-stop {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid color-mix(in srgb, var(--separator, #e5e5ea) 85%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--separator, var(--ui-border)) 85%, transparent) !important;
   border-radius: 16px !important;
   box-shadow: none !important;
   transition:
@@ -933,7 +932,7 @@ html[data-lg-mode] body.travel-body .travel-stop:hover {
 html.dark body.travel-body .travel-stop {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--ui-border) !important;
   border-radius: 16px !important;
 }
 
@@ -1074,7 +1073,7 @@ body.travel-body .a11y-toolbar.is-open .a11y-toolbar__panel {
   display: flex !important;
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 999px !important;
   box-shadow: none !important;
 }
@@ -1083,7 +1082,7 @@ html.dark body.travel-body .a11y-toolbar.is-open .a11y-toolbar__panel,
 html[data-theme='dark'] body.travel-body .a11y-toolbar.is-open .a11y-toolbar__panel {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 body.travel-body #website-share-toggle.website-share-fab,
@@ -1122,7 +1121,7 @@ html[data-theme='dark'] body.travel-body #website-share-toggle.website-share-fab
 html[data-theme='dark'] body.travel-body .website-share-fab {
   background: #0a84ff !important;
   background-color: #0a84ff !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-control-border) !important;
 }
 
 /* Mobile travel — bottom sheet; polish only positions FABs + locks chrome */
@@ -1382,7 +1381,7 @@ body.offline-page .offline-card {
   box-sizing: border-box;
   padding: 1.75rem 1.5rem;
   border-radius: 22px;
-  border: 1px solid #e5e5ea;
+  border: 1px solid var(--ui-border);
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
@@ -1394,7 +1393,7 @@ html.dark body.offline-page .offline-card,
 html[data-theme='dark'] body.offline-page .offline-card {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e;
+  border-color: var(--ui-border);
   box-shadow: none;
 }
 
@@ -1402,7 +1401,7 @@ html[data-theme='dark'] body.offline-page .offline-card {
   html:not(.light):not([data-theme='light']) body.offline-page .offline-card {
     background: #000000 !important;
     background-color: #000000 !important;
-    border-color: #2c2c2e;
+    border-color: var(--ui-border);
   }
 }
 
@@ -1639,13 +1638,13 @@ html:not([data-lg-mode]) body.monitor-page main#main-content .doc-card:focus-wit
 
 /* ─── Travel theme contrast lock (loads last) ─── */
 body.travel-body {
-  --travel-text: #1d1d1f;
+  --travel-text: var(--ui-text);
   --travel-text-secondary: #515154;
-  --travel-text-muted: #6e6e73;
-  --travel-surface: #ffffff;
-  --travel-surface-muted: #ffffff;
-  --travel-border: #e5e5ea;
-  --travel-blue: #0071e3;
+  --travel-text-muted: var(--ui-text-secondary);
+  --travel-surface: var(--ui-surface);
+  --travel-surface-muted: var(--ui-surface);
+  --travel-border: var(--ui-border);
+  --travel-blue: var(--ui-accent);
   --travel-link: #0071e3;
   --travel-danger: #b00020;
   color: var(--travel-text) !important;
@@ -1653,13 +1652,13 @@ body.travel-body {
 
 html.dark body.travel-body,
 html[data-theme='dark'] body.travel-body {
-  --travel-text: #f5f5f7;
+  --travel-text: var(--ui-text);
   --travel-text-secondary: #c7c7cc;
-  --travel-text-muted: #a1a1a6;
-  --travel-surface: #000000;
-  --travel-surface-muted: #000000;
-  --travel-border: #2c2c2e;
-  --travel-blue: #0a84ff;
+  --travel-text-muted: var(--ui-text-secondary);
+  --travel-surface: var(--ui-surface);
+  --travel-surface-muted: var(--ui-surface);
+  --travel-border: var(--ui-border);
+  --travel-blue: var(--ui-accent);
   --travel-link: #64d2ff;
   --travel-danger: #ff8a80;
   color: var(--travel-text) !important;
@@ -1848,7 +1847,7 @@ body.travel-body .travel-filter-chips {
   gap: 0.35rem !important;
   padding: 0.35rem 0.55rem !important;
   border-radius: 9999px !important;
-  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid var(--ui-control-border) !important;
   background: var(--bg-primary) !important;
   background-color: var(--bg-primary) !important;
   backdrop-filter: blur(20px) !important;
@@ -1873,7 +1872,7 @@ html.dark body.uses-page .keynote-deck-nav,
 html.dark body.travel-body .travel-filter-chips {
   background: var(--bg-primary) !important;
   background-color: var(--bg-primary) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
 }
 
@@ -2057,7 +2056,7 @@ html.dark body.error-page .error-container,
 html.dark body.error-page .error-dest-item {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 

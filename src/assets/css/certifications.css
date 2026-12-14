@@ -51,7 +51,7 @@ html.dark #certifications {
 /* Dark Mode */
 html.dark .certification-card {
   background: #000 !important;
-  border-color: rgb(255 255 255 / 8%) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -184,14 +184,14 @@ html.dark .certification-issuer {
 .certification-details {
   margin-top: auto !important;
   padding-top: 1rem !important;
-  border-top: 1px solid rgb(0 0 0 / 6%) !important;
+  border-top: 1px solid var(--ui-border) !important;
   display: flex !important;
   align-items: center !important;
   gap: 0.5rem !important;
 }
 
 html.dark .certification-details {
-  border-top-color: rgb(255 255 255 / 8%) !important;
+  border-top-color: var(--ui-border) !important;
 }
 
 .certification-date {

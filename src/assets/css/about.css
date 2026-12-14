@@ -66,7 +66,7 @@ html:not(.dark) #about {
   min-height: var(--about-pair-height, clamp(520px, 58vh, 640px)) !important;
   max-height: var(--about-pair-height, clamp(520px, 58vh, 640px)) !important;
   border-radius: 24px;
-  border: 1px solid var(--card-border-rest, #e5e5ea);
+  border: 1px solid var(--card-border-rest, var(--ui-border));
   overflow: hidden;
   box-sizing: border-box;
   align-self: stretch;
@@ -74,7 +74,7 @@ html:not(.dark) #about {
 
 html.dark .about-image-wrapper,
 html.dark #about .about-image-wrapper {
-  border-color: var(--card-border-rest, #2c2c2e);
+  border-color: var(--card-border-rest, var(--ui-border));
 }
 
 .about-image-wrapper picture,
@@ -616,7 +616,7 @@ html:not(.dark) .about-highlight-text {
   border-radius: 9999px !important;
   padding: 3px !important;
   position: relative;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
   user-select: none;
   min-width: 240px;
   max-width: 300px;
@@ -625,7 +625,7 @@ html:not(.dark) .about-highlight-text {
 
 html.dark .about-segmented-control {
   background: rgba(118, 118, 128, 0.24) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 .about-tab-btn {
@@ -709,11 +709,11 @@ html.dark .about-tab-btn.active {
   justify-content: flex-start !important;
   margin-bottom: 1.15rem !important;
   padding-bottom: 0.85rem !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
 }
 
 html.dark .about-card-header {
-  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+  border-bottom-color: var(--ui-border) !important;
 }
 
 /* Tab Panels & Fade Animation */
@@ -885,7 +885,7 @@ html.dark .about-milestone-badge:hover {
   align-items: flex-start;
   gap: 0.85rem;
   background: rgba(0, 0, 0, 0.02);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--ui-control-border);
   border-radius: 16px;
   padding: 1.1rem 1.25rem;
   transition:
@@ -899,7 +899,7 @@ html.dark .about-milestone-badge:hover {
 html.dark .about-summary-item,
 html.dark .summary-item {
   background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--ui-control-border);
 }
 
 .about-summary-item:hover,

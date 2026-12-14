@@ -19,7 +19,7 @@ html:not(.dark):not([data-theme='dark']) body #contact {
   --contact-solid-blue-hover: #0077ed;
   --card-border-rest: var(--ui-border, #e5e5ea);
   --card-border-hover: var(--ui-accent, #0071e3);
-  --theme-card-border: #e5e5ea;
+  --theme-card-border: var(--ui-border);
   --theme-card-border-hover: #0071e3;
   --contact-border-light: #e5e5ea;
   --contact-border-dark: #2c2c2e;
@@ -36,7 +36,7 @@ html.dark:not(.light) body #contact {
   --contact-solid-blue-hover: #409cff;
   --card-border-rest: var(--ui-border, #2c2c2e);
   --card-border-hover: var(--ui-accent, #0a84ff);
-  --theme-card-border: #2c2c2e;
+  --theme-card-border: var(--ui-border);
   --theme-card-border-hover: #0a84ff;
 }
 

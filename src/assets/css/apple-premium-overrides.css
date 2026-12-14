@@ -286,7 +286,7 @@ footer {
   background: #ffffff !important;
   background-image: none !important;
   background-color: #ffffff !important;
-  border-top: 1px solid rgb(0 0 0 / 8%) !important;
+  border-top: 1px solid var(--ui-border) !important;
 }
 
 /* All sections are pure black in Dark Mode */
@@ -313,7 +313,7 @@ html.dark footer {
   background: #000000 !important;
   background-image: none !important;
   background-color: #000000 !important;
-  border-top-color: rgb(255 255 255 / 10%) !important;
+  border-top-color: var(--ui-border) !important;
 }
 
 /* 4. Buttons - Apple Style */
@@ -339,7 +339,7 @@ button,
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
   font-weight: var(--ui-weight-medium) !important;
   border-radius: 12px !important;
@@ -350,7 +350,7 @@ button,
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   transform: translateY(-2px) scale(1.02) !important;
   box-shadow: none !important;
 }
@@ -360,14 +360,14 @@ html.dark .projects-view-all-btn {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
 html.dark .projects-view-all-btn:hover {
   background-color: #0077ed !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -376,7 +376,7 @@ html.dark .projects-view-all-btn:hover {
   background: #ffffff !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
-  border: 1px solid rgb(0 0 0 / 14%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
   font-weight: var(--ui-weight-medium) !important;
   border-radius: 10px !important;
@@ -395,7 +395,7 @@ html.dark .project-action-btn.btn-demo {
   background: #000000 !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
-  border-color: rgb(255 255 255 / 18%) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -422,7 +422,7 @@ html.dark .project-action-btn.btn-demo:hover:not(:disabled):not(.is-disabled) {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border: 1px solid rgb(0 0 0 / 8%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   cursor: pointer !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -469,7 +469,7 @@ html.dark .premium-close-btn {
   background: #2c2c2e !important;
   color: #a1a1a6 !important;
   -webkit-text-fill-color: #a1a1a6 !important;
-  border-color: rgb(255 255 255 / 12%) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
 html.dark .premium-close-btn:hover {
@@ -550,7 +550,7 @@ html.dark .menu-section-title {
   text-decoration: none !important;
   transition: opacity 0.2s !important;
   border: none !important;
-  border-bottom: 0.5px solid rgb(0 0 0 / 8%) !important;
+  border-bottom: 0.5px solid var(--ui-border) !important;
   -webkit-tap-highlight-color: transparent;
   min-height: 28px !important;
 
@@ -561,7 +561,7 @@ html.dark .menu-section-title {
 html.dark .menu-item {
   color: #f5f5f7;
   background: transparent !important;
-  border-bottom: 0.5px solid rgb(255 255 255 / 10%) !important;
+  border-bottom: 0.5px solid var(--ui-border) !important;
 }
 
 .menu-item:hover {
@@ -637,13 +637,13 @@ html.dark .menu-item:hover {
     background: transparent;
 
     /* Cleaner on mobile */
-    border-bottom: 1px solid rgb(0 0 0 / 5%);
+    border-bottom: 1px solid var(--ui-border);
     border-radius: 0;
   }
 
   html.dark .menu-item {
     background: transparent;
-    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    border-bottom: 1px solid var(--ui-border);
   }
 
   .menu-item:hover {
@@ -792,7 +792,7 @@ html.dark .menu-item span {
 
 .calendar-card {
   background: #fff !important;
-  border: 1px solid rgb(0 0 0 / 10%) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   border-radius: 20px !important;
   overflow: hidden !important;
@@ -803,7 +803,7 @@ html.dark .menu-item span {
 
 html.dark .calendar-card {
   background: #000 !important;
-  border: 1px solid rgb(255 255 255 / 15%) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -913,7 +913,7 @@ html.dark .schedule-text {
   /* Natural height — calendar, reminders, Calendly fully visible */
   overflow: visible;
   max-height: none;
-  border: 1px solid rgb(0 0 0 / 10%) !important;
+  border: 1px solid var(--ui-border) !important;
 
   /* Match Contact Card Border */
   box-shadow: none !important;
@@ -926,7 +926,7 @@ html.dark .ios-widget-wrapper {
   background: #000 !important;
 
   /* Solid Black */
-  border: 1px solid rgb(255 255 255 / 15%) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -952,7 +952,7 @@ html.dark .ios-widget-wrapper {
 .contact-or-divider::after {
   content: '' !important;
   flex: 1 !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
 }
 
 .contact-or-divider span {
@@ -965,7 +965,7 @@ html.dark .contact-or-divider {
 
 html.dark .contact-or-divider::before,
 html.dark .contact-or-divider::after {
-  border-bottom-color: rgba(255, 255, 255, 0.16) !important;
+  border-bottom-color: var(--ui-border) !important;
 }
 
 html.high-contrast .contact-or-divider {
@@ -1061,7 +1061,7 @@ html.dark .calendly-panel h4 {
 .calendly-panel-button:hover {
   background-color: #0077ed !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   transform: translateY(-2px) scale(1.01) !important;
@@ -1084,7 +1084,7 @@ html.dark .calendly-panel-button {
 html.dark .calendly-panel-button:hover {
   background-color: #0077ed !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   box-shadow: none !important;
@@ -1094,11 +1094,11 @@ html.dark .calendly-panel-button:hover {
 
 .ios-calendar-section {
   padding: 24px !important;
-  border-bottom: 1px solid rgb(0 0 0 / 5%);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 html.dark .ios-calendar-section {
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 .ios-header {
@@ -1134,7 +1134,7 @@ html.dark .month-title {
 
 .ios-btn {
   background: #fff !important;
-  border: 1px solid rgb(0 0 0 / 10%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #1d1d1f;
   cursor: pointer;
   width: 32px;
@@ -1155,19 +1155,19 @@ html.dark .month-title {
 
 html.dark .ios-btn {
   background: #000 !important;
-  border-color: rgb(255 255 255 / 14%) !important;
+  border-color: var(--ui-control-border) !important;
   color: #f5f5f7;
 }
 
 .ios-btn:hover {
   background: #ffffff !important;
-  border-color: rgba(0, 0, 0, 0.4) !important;
+  border-color: var(--ui-control-border) !important;
   transform: scale(1.05);
 }
 
 html.dark .ios-btn:hover {
   background: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
 .today-btn {
@@ -1181,7 +1181,7 @@ html.dark .ios-btn:hover {
 
 .today-btn:hover {
   background: #ffffff !important;
-  border-color: rgba(0, 0, 0, 0.4) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
 .ios-weekdays {
@@ -1345,7 +1345,7 @@ html.dark .day-cell.today.selected {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
   cursor: pointer !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -1399,11 +1399,11 @@ html.dark .day-cell:nth-child(7n + 1):not(.today):not(.selected) {
 .ios-reminders-section {
   padding: 16px 20px !important;
   background: transparent !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-top: 1px solid var(--ui-border) !important;
 }
 
 html.dark .ios-reminders-section {
-  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-top: 1px solid var(--ui-border) !important;
 }
 
 .reminders-header {
@@ -1498,7 +1498,7 @@ html.dark .edit-btn {
   align-items: center;
   justify-content: space-between;
   box-shadow: none !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
   overflow: hidden;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
@@ -1507,7 +1507,7 @@ html.dark .edit-btn {
 
 html.dark .reminder-card {
   background: #000000 !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -1628,7 +1628,7 @@ html.dark .reminder-card.accent-indigo .card-tag {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid var(--ui-border) !important;
   color: #1d1d1f !important;
   box-shadow: none !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -1643,7 +1643,7 @@ html.dark .filter-tab {
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-border) !important;
   color: #f5f5f7 !important;
   box-shadow: none !important;
 }
@@ -1669,7 +1669,7 @@ html.dark .filter-tab:hover {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -1680,7 +1680,7 @@ html.dark .filter-tab:hover {
 
 html.dark .filter-tab.active {
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -1796,7 +1796,7 @@ html.dark .reminders-list::-webkit-scrollbar-thumb {
   height: 30px !important;
   border-radius: 50% !important;
   background: #ffffff !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid var(--ui-control-border) !important;
   cursor: pointer !important;
   font-size: 0.74rem !important;
   color: #1d1d1f !important;
@@ -1817,7 +1817,7 @@ html.dark .reminders-list::-webkit-scrollbar-thumb {
 
 html.dark .card-action-btn {
   background: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-control-border) !important;
   color: #f5f5f7 !important;
 }
 
@@ -1868,7 +1868,7 @@ html.dark .card-action-btn:hover {
   text-align: center;
   padding: 32px 16px;
   background: rgba(0, 0, 0, 0.02);
-  border: 1px dashed rgba(0, 0, 0, 0.12);
+  border: 1px dashed var(--ui-border);
   border-radius: 16px;
   margin-top: 8px;
   animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1876,7 +1876,7 @@ html.dark .card-action-btn:hover {
 
 html.dark .day-empty-state {
   background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--ui-border);
 }
 
 .empty-state-icon {
@@ -1983,13 +1983,13 @@ html.dark .card-location {
 .reminder-card.completed {
   opacity: 0.7;
   background: #ffffff !important;
-  border: 1px dashed rgba(0, 0, 0, 0.2) !important;
+  border: 1px dashed var(--ui-border) !important;
   box-shadow: none !important;
 }
 
 html.dark .reminder-card.completed {
   background: #000000 !important;
-  border: 1px dashed rgba(255, 255, 255, 0.2) !important;
+  border: 1px dashed var(--ui-border) !important;
 }
 
 .reminder-card.completed .card-title {
@@ -2170,7 +2170,7 @@ html.dark .ai-suggestion {
 
 .project-footer {
   background: transparent !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-top: 1px solid var(--ui-border) !important;
   display: flex !important;
   align-items: center !important;
   gap: 0.5rem !important;
@@ -2178,7 +2178,7 @@ html.dark .ai-suggestion {
 }
 
 html.dark .project-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-top: 1px solid var(--ui-border) !important;
 }
 
 .project-action-btn {
@@ -2287,18 +2287,18 @@ html.dark .skill-name {
   background: #ffffff !important;
   backdrop-filter: none !important;
   border-radius: 24px !important;
-  border: 1px solid rgb(0 0 0 / 8%) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html.dark .contact-form-container {
   background: #000000 !important;
-  border: 1px solid rgb(255 255 255 / 12%) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 input:not(#search-input),
 textarea {
   background: #ffffff !important;
-  border: 1px solid rgb(0 0 0 / 10%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   border-radius: 12px !important;
   transition:
     color 0.3s ease,
@@ -2312,7 +2312,7 @@ textarea {
 html.dark input:not(#search-input),
 html.dark textarea {
   background: #000000 !important;
-  border: 1px solid rgb(255 255 255 / 12%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #fff !important;
 }
 
@@ -2678,13 +2678,13 @@ html.dark .profile-image-wrapper {
   height: 100% !important;
   object-fit: cover !important;
   border-radius: 50% !important;
-  border: 1px solid rgb(0 0 0 / 8%) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   display: block !important;
 }
 
 html.dark .profile-image {
-  border-color: rgb(255 255 255 / 12%) !important;
+  border-color: var(--ui-border) !important;
 }
 
 /* Subtle Spatial Glow instead of the simple ring */
@@ -3504,7 +3504,7 @@ html.dark #theme-toggle-icon .auto-icon {
 #theme-toggle,
 .theme-toggle {
   background: rgba(0, 0, 0, 0.03) !important;
-  border: 1px solid rgba(0, 0, 0, 0.16) !important;
+  border: 1px solid var(--ui-control-border) !important;
   border-radius: 50% !important;
   width: 34px !important;
   height: 34px !important;
@@ -3536,7 +3536,7 @@ html.dark #search-toggle,
 html.dark #theme-toggle,
 html.dark .theme-toggle {
   background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
 html.dark #search-toggle:hover,
@@ -4026,7 +4026,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   background-image: none !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 9999px !important;
   padding: 0.8rem 1.8rem !important;
   box-shadow: none !important;
@@ -4051,7 +4051,7 @@ html.dark #home .hero-actions .hero-cta-secondary {
   background-image: none !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
@@ -4116,7 +4116,7 @@ html.dark #home .portfolio-reach-badge:hover {
 /* Pronouns badge frosted glassmorphism styling */
 #home .hero-identity-item {
   background: #ffffff !important;
-  border: 1px solid rgb(0 0 0 / 8%) !important;
+  border: 1px solid var(--ui-border) !important;
   color: #424245 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -4124,7 +4124,7 @@ html.dark #home .portfolio-reach-badge:hover {
 }
 html.dark #home .hero-identity-item {
   background: #000000 !important;
-  border: 1px solid rgb(255 255 255 / 12%) !important;
+  border: 1px solid var(--ui-border) !important;
   color: #d2d2d7 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

@@ -68,7 +68,7 @@
   background: var(--ui-surface);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgb(0 0 0 / 6%);
+  border: 1px solid var(--ui-border);
   border-radius: 24px;
   padding: 2rem;
   margin: 2rem 0;
@@ -77,7 +77,7 @@
 
 html.dark .showcase-container {
   background: var(--ui-surface);
-  border-color: rgb(255 255 255 / 8%);
+  border-color: var(--ui-border);
 }
 
 html.dark .home-hero {
@@ -459,7 +459,7 @@ html.dark .hero-description-line {
 
 html.dark .hero-social-link {
   background: #000000;
-  border-color: rgb(255 255 255 / 10%);
+  border-color: var(--ui-border);
   color: #f5f5f7;
 }
 
@@ -856,7 +856,7 @@ html.dark .profile-image-wrapper {
 html.dark .vibe-tool-chip {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgb(255 255 255 / 14%);
+  border-color: var(--ui-border);
   color: #f5f5f7;
   box-shadow: none !important;
 }
@@ -1029,7 +1029,7 @@ html.dark .portfolio-reach-badge i {
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   transition:
     border-color 0.2s ease,
@@ -1117,7 +1117,7 @@ html.dark .portfolio-reach-badge i {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 0.75rem;
-  border: 1px solid rgb(0 0 0 / 8%);
+  border: 1px solid var(--ui-border);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -1125,7 +1125,7 @@ html.dark .portfolio-reach-badge i {
 .reach-panel-metric {
   min-width: 0;
   padding: 0.5rem 0.6rem;
-  border-right: 1px solid rgb(0 0 0 / 8%);
+  border-right: 1px solid var(--ui-border);
   text-align: left;
 }
 
@@ -1242,7 +1242,7 @@ html.dark .portfolio-reach-panel {
   color: #f5f5f7;
   background: #000000 !important;
   background-color: #000000 !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -1253,7 +1253,7 @@ html.dark .portfolio-reach-panel:hover {
 
 html.dark .reach-panel-metrics,
 html.dark .reach-panel-metric {
-  border-color: rgb(255 255 255 / 14%);
+  border-color: var(--ui-border);
 }
 
 html.dark .reach-panel-eyebrow,
@@ -1292,14 +1292,14 @@ html.dark .portfolio-reach-badge .reach-count.is-updating {
   margin-top: 0.45rem;
   padding: 0.55rem 0.7rem;
   background: #ffffff;
-  border: 1px solid rgb(0 0 0 / 8%);
+  border: 1px solid var(--ui-border);
   border-radius: 16px;
   text-align: left;
 }
 
 html.dark .reach-realtime-section {
   background: #000000;
-  border-color: rgb(255 255 255 / 12%);
+  border-color: var(--ui-border);
 }
 
 .reach-realtime-header {
@@ -1473,12 +1473,12 @@ html.dark .reach-realtime-chart-bars span {
 .reach-realtime-countries-block {
   margin-top: 0.4rem;
   padding-top: 0.35rem;
-  border-top: 1px solid rgb(0 0 0 / 5%);
+  border-top: 1px solid var(--ui-border);
   text-align: left;
 }
 
 html.dark .reach-realtime-countries-block {
-  border-top-color: rgb(255 255 255 / 8%);
+  border-top-color: var(--ui-border);
 }
 
 .reach-realtime-countries-block .reach-realtime-chart-label {
@@ -1635,7 +1635,7 @@ html.dark .reach-countries-header {
   justify-content: space-between;
   margin-top: 0.75rem;
   padding-top: 0.65rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--ui-border);
   font-size: 0.75rem;
   color: #86868b;
   gap: 0.5rem;
@@ -1643,7 +1643,7 @@ html.dark .reach-countries-header {
 }
 
 html.dark .reach-crosscheck-footer {
-  border-top-color: rgba(255, 255, 255, 0.1);
+  border-top-color: var(--ui-border);
   color: #a1a1a6;
 }
 
@@ -1694,12 +1694,12 @@ html.dark .reach-ga-link {
 
 .reach-countries-section {
   margin-top: 0.85rem;
-  border-top: 1px solid rgb(0 0 0 / 6%);
+  border-top: 1px solid var(--ui-border);
   padding-top: 0.75rem;
 }
 
 html.dark .reach-countries-section {
-  border-top-color: rgb(255 255 255 / 10%);
+  border-top-color: var(--ui-border);
 }
 
 .reach-countries-list {
@@ -1927,7 +1927,7 @@ html.dark .reach-countries-list::-webkit-scrollbar-thumb {
   }
 
   .hero-flyout--music-slot .reach-panel-metric {
-    border-right: 1px solid rgb(0 0 0 / 8%);
+    border-right: 1px solid var(--ui-border);
     border-bottom: 0;
   }
 
@@ -1936,7 +1936,7 @@ html.dark .reach-countries-list::-webkit-scrollbar-thumb {
   }
 
   html.dark .hero-flyout--music-slot .reach-panel-metric {
-    border-right-color: rgb(255 255 255 / 12%);
+    border-right-color: var(--ui-border);
   }
 }
 
@@ -2005,7 +2005,7 @@ html.dark .hero-role-flip strong {
   gap: 0.4rem;
   min-height: 34px;
   padding: 0.42rem 0.8rem;
-  border: 1px solid rgb(0 0 0 / 15%) !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 999px;
   background: #ffffff !important;
   color: #424245;
@@ -2025,7 +2025,7 @@ html.dark .hero-role-flip strong {
 }
 
 html.dark .hero-identity-item {
-  border-color: rgb(255 255 255 / 20%) !important;
+  border-color: var(--ui-border) !important;
   background: #000000 !important;
   color: #d2d2d7;
   box-shadow: none !important;
@@ -2477,7 +2477,7 @@ html.dark #name-pronounce-btn.name-pronounce-btn.is-playing {
   align-items: center;
   min-height: 34px;
   padding: 0.46rem 0.82rem;
-  border: 1px solid rgb(0 0 0 / 10%);
+  border: 1px solid var(--ui-border);
   border-radius: 999px;
   background: rgb(255 255 255 / 72%);
   color: #1d1d1f;
@@ -2498,7 +2498,7 @@ html.dark #name-pronounce-btn.name-pronounce-btn.is-playing {
 }
 
 html.dark .hero-2026-item {
-  border-color: rgb(255 255 255 / 12%);
+  border-color: var(--ui-border);
   background: #000000;
   color: #f5f5f7;
   box-shadow: none;
@@ -3150,7 +3150,7 @@ html.dark .marquee-item .fa-css3-alt {
 }
 
 html.dark .hero-stats {
-  border-top-color: rgb(255 255 255 / 10%);
+  border-top-color: var(--ui-border);
 }
 
 .hero-stat {
@@ -3450,7 +3450,7 @@ html:not(.dark) .hero-stat-label {
 }
 
 .section-faq .faq-item {
-  border: 1px solid #e5e5ea;
+  border: 1px solid var(--ui-border);
   border-radius: 18px;
   background: #ffffff !important;
   background-color: #ffffff !important;
@@ -3465,7 +3465,7 @@ html:not(.dark) .hero-stat-label {
 }
 
 html.dark .section-faq .faq-item {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-border);
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
@@ -3551,11 +3551,11 @@ html.dark .section-faq .faq-item summary {
 
 .section-faq .faq-answer {
   padding: 0 0 1.15rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--ui-border);
 }
 
 html.dark .section-faq .faq-answer {
-  border-top-color: rgba(255, 255, 255, 0.12);
+  border-top-color: var(--ui-border);
 }
 
 .section-faq .faq-item p {
@@ -3606,7 +3606,7 @@ html.dark .section-faq .faq-item p {
   gap: 0.5rem;
   padding: 0.35rem 0.5rem;
   background: rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.09);
+  border: 1px solid var(--ui-border);
   border-radius: 9999px;
   max-width: 100%;
   overflow-x: auto;
@@ -3620,7 +3620,7 @@ html.dark .section-faq .faq-item p {
 
 html.dark .persona-lens-selector {
   background: #000000;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-border);
 }
 
 .persona-lens-pill {

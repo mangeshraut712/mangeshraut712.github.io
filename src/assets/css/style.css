@@ -71,7 +71,7 @@
   --text-accent: var(--text-accent-light);
   --bg-primary: var(--bg-surface-light);
   --bg-secondary: var(--bg-secondary-light);
-  --border-color: var(--border-light);
+  --border-color: var(--ui-border);
 
   /* Component-specific color tokens */
   --nav-bg: hsl(0deg 0% 100% / 85%);
@@ -190,7 +190,7 @@ html.dark {
   --text-accent: var(--text-accent-dark);
   --bg-primary: var(--color-dark-bg-primary);
   --bg-secondary: var(--color-dark-bg-secondary);
-  --border-color: var(--border-dark-primary);
+  --border-color: var(--ui-border);
 
   /* Component-Level Dark Mode Variables */
   --nav-bg: rgb(0 0 0 / 80%);
@@ -527,7 +527,7 @@ html.dark .apple-btn-secondary {
   background: #000000;
   color: #f5f5f7;
   -webkit-text-fill-color: #f5f5f7;
-  border: 1px solid #2c2c2e;
+  border: 1px solid var(--ui-control-border);
   box-shadow: none;
 }
 
@@ -556,7 +556,7 @@ html.dark .button-primary:hover {
 html.dark .button-secondary {
   background-color: transparent;
   color: #2997ff;
-  border-color: #3a3a3c;
+  border-color: var(--ui-control-border);
 }
 
 html.dark .button-secondary:hover {
@@ -1040,7 +1040,7 @@ section#game {
   height: 52px;
   padding: 0 48px;
   background: #ffffff;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid var(--ui-border);
   color: #1d1d1f;
   z-index: 1000;
   transition:
@@ -1056,7 +1056,7 @@ section#game {
 /* Dark Mode - Solid Black */
 html.dark .global-nav {
   background: #000000;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--ui-border);
   color: #f5f5f7;
 }
 
@@ -1907,7 +1907,7 @@ html.dark .global-nav .nav-link:focus-visible {
 }
 
 html.dark .global-nav .theme-toggle-nav {
-  border-color: rgb(255 255 255 / 20%);
+  border-color: var(--ui-control-border);
   color: #fff;
 }
 
@@ -2088,7 +2088,7 @@ footer {
   font-size: 12px;
   font-family: var(--font-text);
   background-color: #ffffff !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.05) !important;
+  border-top: 1px solid var(--ui-border) !important;
   padding: 0.75rem 0 0.625rem !important;
 }
 
@@ -2113,7 +2113,7 @@ html.dark footer {
   background: #000;
   color: #86868b;
   background-color: #000000 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-top: 1px solid var(--ui-border) !important;
 }
 
 footer a {
@@ -2513,7 +2513,7 @@ html.dark .project-card p {
 
 html.dark .project-card .project-tags .tag {
   background: rgb(255 255 255 / 8%);
-  border-color: rgb(255 255 255 / 16%);
+  border-color: var(--ui-border);
 }
 
 html.dark .project-card .project-tags .tag:hover {
@@ -4118,7 +4118,7 @@ html.dark .education-card .date-badge {
 .dark .button-secondary {
   background-color: transparent;
   color: #2997ff;
-  border-color: #3a3a3c;
+  border-color: var(--ui-control-border);
 }
 
 .dark .button-secondary:hover {
@@ -4169,7 +4169,7 @@ html.dark .education-card .date-badge {
   box-shadow: none;
   background: #ffffff;
   background-color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--ui-border);
 
   transition:
     transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -4187,7 +4187,7 @@ html:not(.dark) .wrapper .icon:not(:hover):not(:focus-within) {
 html.dark .wrapper .icon:not(:hover):not(:focus-within) {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-border) !important;
 }
 
 /* Brand social tiles — solid glyphs inherit platform color */
@@ -5052,7 +5052,7 @@ footer .footer-wrapper {
   padding: 18px 25px !important;
   background: rgba(255, 255, 255, 0.9) !important;
   backdrop-filter: blur(20px) !important;
-  border: 2px solid rgba(0, 0, 0, 0.1) !important;
+  border: 2px solid var(--ui-border) !important;
   border-radius: 20px !important;
   box-shadow: none !important;
   transition:
@@ -5066,7 +5066,7 @@ footer .footer-wrapper {
 
 html.dark .debug-instruction-card {
   background: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -5299,7 +5299,7 @@ html.dark .author-title {
 .experience-tag {
   color: #1d1d1f !important;
   background: #ffffff !important;
-  border: 1px solid rgb(0 0 0 / 10%) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html.dark .experience-content h3,
@@ -5397,11 +5397,11 @@ html.dark [contenteditable] {
 .footer-info-container {
   text-align: center;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--footer-border, rgba(0, 0, 0, 0.05));
+  border-top: 1px solid var(--footer-border, var(--ui-border));
 }
 
 html.dark .footer-info-container {
-  border-top-color: var(--footer-border, rgba(255, 255, 255, 0.05));
+  border-top-color: var(--footer-border, var(--ui-border));
 }
 
 .footer-tagline {

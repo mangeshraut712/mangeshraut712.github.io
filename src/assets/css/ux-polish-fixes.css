@@ -355,7 +355,7 @@ body .a11y-toolbar.is-open .a11y-toolbar__panel,
   border-radius: 22px !important;
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -363,7 +363,7 @@ html.dark body .a11y-toolbar.is-open .a11y-toolbar__panel,
 html.dark .a11y-toolbar.is-open .a11y-toolbar__panel {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -379,7 +379,7 @@ body .a11y-toolbar__panel button,
   min-width: 44px !important;
   min-height: 44px !important;
   border-radius: 999px !important;
-  border: 1px solid #d2d2d7 !important;
+  border: 1px solid var(--ui-control-border) !important;
   background: #ffffff !important;
   background-color: #ffffff !important;
   color: #0071e3 !important;
@@ -389,7 +389,7 @@ body .a11y-toolbar__panel button,
 
 html.dark body .a11y-toolbar__panel button,
 html.dark .a11y-toolbar__panel button {
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
   background: #000000 !important;
   background-color: #000000 !important;
   color: #0a84ff !important;
@@ -626,14 +626,14 @@ html.dark
 #debug-runner-section .debug-runner-disclosure {
   max-width: 980px;
   margin: 0 auto;
-  border: 1px solid var(--card-border-rest, #e5e5ea);
+  border: 1px solid var(--card-border-rest, var(--ui-border));
   border-radius: 20px;
   padding: 0.25rem 1rem 1rem;
   background: var(--bg-primary, #fff);
 }
 
 html.dark #debug-runner-section .debug-runner-disclosure {
-  border-color: var(--card-border-rest, #2c2c2e);
+  border-color: var(--card-border-rest, var(--ui-border));
   background: #000;
 }
 
@@ -780,9 +780,9 @@ html.dark #search-overlay .search-overlay-backdrop {
   margin: 0 auto !important;
   padding: 0.5rem !important;
   border-radius: 18px !important;
-  border: 1px solid rgb(0 0 0 / 8%) !important;
-  background: rgb(255 255 255 / 92%) !important;
-  background-color: rgb(255 255 255 / 92%) !important;
+  border: 1px solid var(--ui-control-border) !important;
+  background: var(--ui-surface) !important;
+  background-color: var(--ui-surface) !important;
   backdrop-filter: saturate(180%) blur(40px) !important;
   -webkit-backdrop-filter: saturate(180%) blur(40px) !important;
   box-shadow: none !important;
@@ -790,9 +790,9 @@ html.dark #search-overlay .search-overlay-backdrop {
 }
 
 html.dark #search-overlay .search-panel {
-  border-color: rgb(255 255 255 / 12%) !important;
-  background: rgb(28 28 30 / 88%) !important;
-  background-color: rgb(28 28 30 / 88%) !important;
+  border-color: var(--ui-control-border) !important;
+  background: var(--ui-surface) !important;
+  background-color: var(--ui-surface) !important;
   box-shadow: none !important;
 }
 
@@ -805,13 +805,13 @@ html.dark #search-overlay .search-panel {
   margin: 0 0 0.35rem !important;
   padding: 0.55rem 0.65rem 0.7rem !important;
   border: none !important;
-  border-bottom: 1px solid rgb(0 0 0 / 7%) !important;
+  border-bottom: 1px solid var(--ui-control-border) !important;
   background: transparent !important;
   box-sizing: border-box !important;
 }
 
 html.dark #search-overlay .search-header {
-  border-bottom-color: rgb(255 255 255 / 10%) !important;
+  border-bottom-color: var(--ui-control-border) !important;
 }
 
 #search-overlay .search-header > i.fas,
@@ -992,7 +992,7 @@ html.dark #search-overlay .search-result-item:hover {
   height: 2rem !important;
   border-radius: 10px !important;
   background: #ffffff !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #0071e3 !important;
   font-size: 0.85rem !important;
   flex-shrink: 0 !important;
@@ -1001,7 +1001,7 @@ html.dark #search-overlay .search-result-item:hover {
 html.dark #search-overlay .search-result-icon {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-control-border) !important;
   color: #0a84ff !important;
 }
 
@@ -1367,13 +1367,13 @@ html body #contact .currently-tabs {
   padding: 4px !important;
   border-radius: 999px !important;
   background: rgba(120, 120, 128, 0.12) !important;
-  border: 1px solid rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
 }
 
 html.dark body #contact .currently-tabs {
   background: rgba(118, 118, 128, 0.24) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -1698,7 +1698,7 @@ html.dark body #contact .media-info .book-btn:hover {
   background-color: #ffffff !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 24px !important;
   box-shadow: none !important;
   transition:
@@ -1713,7 +1713,7 @@ html.dark #chatbot-widget.visible {
   background-color: #000000 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 24px !important;
   box-shadow: none !important;
 }
@@ -1721,12 +1721,12 @@ html.dark #chatbot-widget.visible {
 /* 2. Header & Action Buttons */
 #chatbot-widget .chatbot-header {
   padding: 1rem 1.15rem 0.85rem 1.15rem !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
   background: transparent !important;
 }
 
 html.dark #chatbot-widget .chatbot-header {
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: var(--ui-border) !important;
 }
 
 #chatbot-widget .chatbot-header-main {
@@ -1766,7 +1766,7 @@ html.dark #chatbot-widget .chatbot-title {
   border-radius: 999px !important;
   background: rgba(120, 120, 128, 0.12) !important;
   background-color: rgba(120, 120, 128, 0.12) !important;
-  border: 1px solid rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #636366 !important;
   -webkit-text-fill-color: #636366 !important;
   box-shadow: none !important;
@@ -1785,7 +1785,7 @@ html.dark #chatbot-widget .chatbot-title {
 html.dark #chatbot-widget .chatbot-settings-btn {
   background: rgba(255, 255, 255, 0.12) !important;
   background-color: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--ui-control-border) !important;
   color: #a1a1a6 !important;
   -webkit-text-fill-color: #a1a1a6 !important;
 }
@@ -1921,17 +1921,17 @@ html.dark .chatbot-context-chip {
 
 #chatbot-widget .chatbot-input-container {
   padding: 0.85rem 1.15rem 1.15rem 1.15rem !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-top: 1px solid var(--ui-control-border) !important;
   background: transparent !important;
 }
 
 html.dark #chatbot-widget .chatbot-input-container {
-  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  border-top-color: var(--ui-control-border) !important;
 }
 
 #chatbot-widget .input-wrapper {
   background: #ffffff !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid var(--ui-control-border) !important;
   border-radius: 999px !important;
   box-shadow: none !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -1939,7 +1939,7 @@ html.dark #chatbot-widget .chatbot-input-container {
 
 html.dark #chatbot-widget .input-wrapper {
   background: rgba(44, 44, 46, 0.8) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 

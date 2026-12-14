@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-14-sitewide-color-cascade',
+    date: '2026-12-14',
+    type: 'improvement',
+    title: 'Consistent colors and borders across the site',
+    summary:
+      'Cards, separators and controls now share theme colors across the portfolio, journal, case studies and companion pages. Search and contact fields follow light and dark mode, and publication preview text has stronger contrast.',
+    tags: ['design'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'gpt-6.1-sol',
+    ide: 'Codex',
+    purpose: 'Audit and unify the color cascade and neutral borders across pages and screen sizes.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-14-home-and-runner',
     date: '2026-12-14',
     type: 'improvement',

@@ -7,11 +7,11 @@
 :root {
   --error-blue: #0071e3;
   --error-blue-deep: #0051d5;
-  --error-text: #1d1d1f;
-  --error-muted: #6e6e73;
+  --error-text: var(--ui-text);
+  --error-muted: var(--ui-text-secondary);
   --error-page: #ffffff;
-  --error-surface: #ffffff;
-  --error-border: #e5e5ea;
+  --error-surface: var(--ui-surface);
+  --error-border: var(--ui-border);
   --error-shadow: 0 2px 8px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 6%);
   --error-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --font-family-display:
@@ -29,11 +29,11 @@ html.dark,
 html[data-theme='dark'] {
   --error-blue: #0a84ff;
   --error-blue-deep: #2997ff;
-  --error-text: #f5f5f7;
-  --error-muted: #a1a1a6;
+  --error-text: var(--ui-text);
+  --error-muted: var(--ui-text-secondary);
   --error-page: #000000;
-  --error-surface: #000000;
-  --error-border: #2c2c2e;
+  --error-surface: var(--ui-surface);
+  --error-border: var(--ui-border);
   --error-shadow: 0 2px 8px rgb(0 0 0 / 40%), 0 12px 32px rgb(0 0 0 / 45%);
   background: #000000 !important;
   background-color: #000000 !important;
@@ -166,7 +166,7 @@ html[data-theme='dark'] .error-shell,
 html[data-theme='dark'] .error-container {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e;
+  border-color: var(--ui-border);
 }
 
 .error-kicker {
@@ -234,7 +234,7 @@ html.dark .error-path,
 html[data-theme='dark'] .error-path {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e;
+  border-color: var(--ui-border);
 }
 
 .error-path.is-visible {

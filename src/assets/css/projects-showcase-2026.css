@@ -4,35 +4,35 @@
 */
 
 :root {
-  --project-bg-light: #ffffff;
-  --project-surface-light: #ffffff;
-  --project-text-light: #1d1d1f;
-  --project-muted-light: #6e6e73;
-  --project-border-light: #d2d2d7;
+  --project-bg-light: var(--ui-surface);
+  --project-surface-light: var(--ui-surface);
+  --project-text-light: var(--ui-text);
+  --project-muted-light: var(--ui-text-secondary);
+  --project-border-light: var(--ui-border);
   --project-shadow-light: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(15 23 42 / 6%);
   --project-shadow-light-hover: 0 2px 6px rgb(0 113 227 / 8%), 0 14px 36px rgb(15 23 42 / 8%);
 
-  --project-bg-dark: #000;
-  --project-surface-dark: #000;
-  --project-text-dark: #f5f5f7;
-  --project-muted-dark: #a1a1a6;
-  --project-border-dark: #2c2c2e;
+  --project-bg-dark: var(--ui-surface);
+  --project-surface-dark: var(--ui-surface);
+  --project-text-dark: var(--ui-text);
+  --project-muted-dark: var(--ui-text-secondary);
+  --project-border-dark: var(--ui-border);
   --project-shadow-dark: none;
   --project-shadow-dark-hover: 0 18px 36px rgb(0 0 0 / 45%);
 
-  --project-accent: #0071e3;
+  --project-accent: var(--ui-accent);
   --project-accent-strong: #0077ed;
   --project-accent-soft: rgb(0 113 227 / 10%);
   --project-accent-soft-border: rgb(0 113 227 / 18%);
 
   --github-graph-canvas: #ffffff;
-  --github-graph-canvas-border: #d2d2d7;
+  --github-graph-canvas-border: var(--ui-border);
   --github-graph-label: #6e6e73;
 }
 
 html.dark {
   --github-graph-canvas: #000000;
-  --github-graph-canvas-border: #30363d;
+  --github-graph-canvas-border: var(--ui-border);
   --github-graph-label: #8b949e;
 }
 
@@ -71,14 +71,14 @@ html.dark .project-evidence-row {
   color: #6e6e73 !important;
   -webkit-text-fill-color: #6e6e73 !important;
   background: #f5f5f7 !important;
-  border-color: rgb(0 0 0 / 10%) !important;
+  border-color: var(--ui-border) !important;
 }
 
 html.dark #projects #github-projects-container .project-evidence-link {
   color: #a1a1a6 !important;
   -webkit-text-fill-color: #a1a1a6 !important;
   background: rgb(255 255 255 / 6%) !important;
-  border-color: rgb(255 255 255 / 12%) !important;
+  border-color: var(--ui-border) !important;
 }
 
 .project-evidence-link:hover,
@@ -265,11 +265,11 @@ html.dark #projects #projects-stats .stat-label {
 #projects .projects-page--repos {
   padding-top: clamp(2.5rem, 5vw, 4rem);
   margin-top: clamp(2rem, 4vw, 3.5rem);
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--ui-border);
 }
 
 html.dark #projects .projects-page--repos {
-  border-top-color: rgba(255, 255, 255, 0.1);
+  border-top-color: var(--ui-border);
 }
 
 #projects .projects-showcase-shell > * {
@@ -365,7 +365,7 @@ html.dark #projects .projects-page--repos {
   height: 48px;
   padding: 0 2.4rem 0 1rem;
   border-radius: 999px;
-  border: 1px solid rgb(0 0 0 / 10%);
+  border: 1px solid var(--ui-border);
   background-color: #fff;
   color: var(--project-text-light);
   box-shadow: none;
@@ -1144,7 +1144,7 @@ html.dark #projects .project-lens-count {
 }
 
 html.dark #projects .project-lens-chip {
-  border-color: #2c2c2e;
+  border-color: var(--ui-border);
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
@@ -1162,7 +1162,7 @@ html.dark #projects .project-lens-chip:hover {
 }
 
 html.dark #projects .project-lens-chip.active {
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: var(--ui-border);
   background: #0071e3 !important;
   background-image: none !important;
   color: #ffffff;
@@ -1387,7 +1387,7 @@ html.dark #projects #github-projects-container .showcase-project-card:hover .pro
   gap: 0.28rem !important;
   flex-shrink: 0 !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
   background: #f5f5f7 !important;
   color: #6e6e73 !important;
   -webkit-text-fill-color: #6e6e73 !important;
@@ -1401,7 +1401,7 @@ html.dark #projects #github-projects-container .showcase-project-card:hover .pro
 html.dark #projects #github-projects-container .project-repo-updated {
   color: #a1a1a6 !important;
   -webkit-text-fill-color: #a1a1a6 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--ui-border) !important;
   background: rgba(255, 255, 255, 0.06) !important;
 }
 
@@ -1682,7 +1682,7 @@ html.dark #projects #github-projects-container .project-signal-score {
   align-items: center !important;
   gap: 0.3rem !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid var(--ui-border) !important;
   background: #f5f5f7 !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
@@ -1706,7 +1706,7 @@ html.dark #projects #github-projects-container .project-language,
 html.dark #projects #github-projects-container .project-tag {
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-border) !important;
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -1745,7 +1745,7 @@ html.dark #projects #github-projects-container .project-stats-pills {
   align-items: center !important;
   gap: 0.45rem !important;
   padding: 0.75rem var(--project-card-pad-x, 1.15rem) 0.95rem !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-top: 1px solid var(--ui-border) !important;
   background: #ffffff !important;
   flex: 0 0 auto !important;
   width: 100% !important;
@@ -1753,7 +1753,7 @@ html.dark #projects #github-projects-container .project-stats-pills {
 }
 
 html.dark #projects #github-projects-container .project-footer {
-  border-top-color: rgba(255, 255, 255, 0.1) !important;
+  border-top-color: var(--ui-border) !important;
   background: #000000 !important;
 }
 
@@ -1798,7 +1798,7 @@ html.dark #projects #github-projects-container .project-footer {
 html:not(.dark) #projects #github-projects-container .project-action-btn:not(.btn-demo) {
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
   box-shadow: none !important;
@@ -1814,7 +1814,7 @@ html:not(.dark) #projects #github-projects-container .project-action-btn:not(.bt
 html.dark #projects #github-projects-container .project-action-btn:not(.btn-demo) {
   background: #000000 !important;
   background-color: #000000 !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
   box-shadow: none !important;
@@ -1833,7 +1833,7 @@ html.dark #projects #github-projects-container .project-action-btn:not(.btn-demo
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -2847,8 +2847,8 @@ html.dark .project-xr-status {
   --gh-wd: 30px;
   --gh-accent-num: #1a7f37;
   --gh-year-active: #0071e3;
-  --gh-surface: #ffffff;
-  --gh-border: var(--project-border-light);
+  --gh-surface: var(--ui-surface);
+  --gh-border: var(--ui-border);
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--project-border-light);
@@ -2862,8 +2862,8 @@ html.dark #projects .gh-contrib {
   --gh-l4: #39d353;
   --gh-accent-num: #3fb950;
   --gh-year-active: #388bfd;
-  --gh-surface: #000000;
-  --gh-border: var(--project-border-dark);
+  --gh-surface: var(--ui-surface);
+  --gh-border: var(--ui-border);
   border-top-color: var(--project-border-dark);
 }
 
@@ -3007,7 +3007,7 @@ html.dark #projects .gh-contrib__settings-btn {
 
 html.dark #projects .gh-contrib__settings-menu {
   background: #000000;
-  border-color: #2c2c2e;
+  border-color: var(--ui-border);
   box-shadow: var(--ui-shadow-floating);
 }
 
@@ -3864,7 +3864,7 @@ html:not(.dark) section#projects #github-projects-container .project-action-btn.
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
 }
@@ -3874,7 +3874,7 @@ html.dark section#projects #github-projects-container .project-action-btn.btn-ar
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
   box-shadow: none !important;
@@ -3918,7 +3918,7 @@ section#projects #github-projects-container .project-action-btn.btn-demo {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
   position: relative !important;
   overflow: hidden !important;
@@ -4062,7 +4062,7 @@ section#projects .projects-expand-btn {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
   transform: translateZ(0) !important;
   transition:
@@ -4083,7 +4083,7 @@ html:not(.dark) section#projects .projects-expand-btn {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -4093,7 +4093,7 @@ html.dark section#projects .projects-expand-btn {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -4103,7 +4103,7 @@ html.dark section#projects .projects-expand-btn {
     background-image: none !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.5) !important;
+    border-color: var(--ui-control-border) !important;
     box-shadow: none !important;
     transform: translateY(-2.5px) scale(1.02) translateZ(0) !important;
   }
@@ -4371,7 +4371,7 @@ html.dark .gh-contrib-tooltip::after {
 /* 2. Activity Overview Card */
 .gh-activity {
   margin-top: 1.25rem;
-  border-top: 1px solid var(--gh-border, #30363d);
+  border-top: 1px solid var(--gh-border, var(--ui-border));
   padding-top: 1.25rem;
 }
 
@@ -4525,7 +4525,7 @@ html[data-theme='light'] section#projects #github-projects-container .showcase-p
 html[data-theme='light'] section#projects #github-projects-container article.showcase-project-card {
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
@@ -4607,7 +4607,7 @@ html[data-theme='light']
   ) {
   background: #f5f5f7 !important;
   background-color: #f5f5f7 !important;
-  border: 1px solid rgb(0 0 0 / 12%) !important;
+  border: 1px solid var(--ui-border) !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
 }
@@ -4634,7 +4634,7 @@ html[data-theme='dark']
   ) {
   background: rgb(255 255 255 / 8%) !important;
   background-color: rgb(255 255 255 / 8%) !important;
-  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border: 1px solid var(--ui-border) !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
 }
@@ -4674,7 +4674,7 @@ html[data-theme='light']
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -4690,7 +4690,7 @@ html[data-theme='dark']
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -4711,7 +4711,7 @@ html[data-theme='light'] section#projects .projects-repos-toolbar {
   background-color: rgba(255, 255, 255, 0.85) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 20px !important;
   box-shadow: none !important;
 }
@@ -4721,7 +4721,7 @@ html.dark section#projects .projects-repos-toolbar {
   background-color: rgba(20, 20, 22, 0.8) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 20px !important;
   box-shadow: none !important;
 }
@@ -4732,7 +4732,7 @@ html[data-theme='light'] section#projects .proj-input-group,
 html[data-theme='light'] section#projects .proj-sort-native {
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border-color: #d2d2d7 !important;
+  border-color: var(--ui-control-border) !important;
   color: #1d1d1f !important;
 }
 
@@ -4898,7 +4898,7 @@ html[data-theme='dark'] section#projects #github-projects-container .project-rep
   letter-spacing: -0.01em;
   background: rgba(0, 0, 0, 0.04);
   color: #1d1d1f;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ui-border);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
@@ -4906,7 +4906,7 @@ html[data-theme='dark'] section#projects #github-projects-container .project-rep
 
 .project-tech-chip:hover {
   background: rgba(0, 0, 0, 0.08);
-  border-color: rgba(0, 0, 0, 0.15);
+  border-color: var(--ui-border);
   transform: translateY(-1px);
 }
 
@@ -4952,12 +4952,12 @@ html[data-theme='dark'] section#projects #github-projects-container .project-rep
 html.dark .project-tech-chip {
   background: rgba(255, 255, 255, 0.06);
   color: #f5f5f7;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--ui-border);
 }
 
 html.dark .project-tech-chip:hover {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--ui-border);
 }
 
 html.dark .project-tech-chip.active {
@@ -4990,7 +4990,7 @@ html.dark .project-tech-chip.active {
   font-weight: var(--ui-weight-medium);
   color: #6e6e73;
   background: rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--ui-control-border);
   border-radius: 6px;
   pointer-events: none;
 }
@@ -4998,7 +4998,7 @@ html.dark .project-tech-chip.active {
 html.dark .search-kbd-hint {
   color: #a1a1a6;
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-control-border);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -5511,7 +5511,7 @@ html.dark
   .btn-github {
   background-image: none !important;
   background-color: var(--apple-blue) !important;
-  border-color: rgb(255 255 255 / 24%) !important;
+  border-color: var(--ui-control-border) !important;
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }
@@ -5543,7 +5543,7 @@ section#projects.projects-editorial #github-projects-container .project-more sum
   width: 44px;
   height: 44px;
   place-items: center;
-  border: 1px solid rgb(0 0 0 / 14%);
+  border: 1px solid var(--ui-control-border);
   border-radius: 12px;
   background: rgb(0 113 227 / 5%);
   color: var(--apple-blue);
@@ -5564,7 +5564,7 @@ section#projects.projects-editorial #github-projects-container .project-more sum
 }
 
 html.dark section#projects.projects-editorial #github-projects-container .project-more summary {
-  border-color: rgb(255 255 255 / 18%);
+  border-color: var(--ui-control-border);
   background: rgb(41 151 255 / 11%);
   color: #2997ff;
 }
@@ -5577,7 +5577,7 @@ section#projects.projects-editorial #github-projects-container .project-more-men
   display: grid;
   gap: 0.35rem;
   padding: 0.45rem;
-  border: 1px solid rgb(0 0 0 / 10%);
+  border: 1px solid var(--ui-border);
   border-radius: 14px;
   background: rgb(255 255 255 / 96%);
   box-shadow: var(--ui-shadow-floating);
@@ -5585,7 +5585,7 @@ section#projects.projects-editorial #github-projects-container .project-more-men
 }
 
 html.dark section#projects.projects-editorial #github-projects-container .project-more-menu {
-  border-color: rgb(255 255 255 / 16%);
+  border-color: var(--ui-border);
   background: rgb(28 28 30 / 96%);
   box-shadow: var(--ui-shadow-floating);
 }
@@ -5755,7 +5755,7 @@ html.dark .project-lang-bar {
   padding: 0.35rem 0.55rem;
   border-radius: 8px;
   background: #f5f5f7;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--ui-border);
   font-size: 0.72rem;
   min-width: 0;
 }
@@ -5785,7 +5785,7 @@ html.dark .project-lang-bar {
 
 html.dark .project-kpi-chip {
   background: #1c1c1e;
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--ui-border);
 }
 
 html.dark .project-kpi-chip i {
@@ -5805,7 +5805,7 @@ html:not(.dark) section#projects #github-projects-container .project-action-btn.
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
 }
@@ -5814,7 +5814,7 @@ html.dark section#projects #github-projects-container .project-action-btn.btn-pr
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
   box-shadow: none !important;
@@ -5986,14 +5986,14 @@ html.dark .project-preview .blog-preview__eyebrow,
   font-weight: var(--ui-weight-medium);
   background: rgba(0, 0, 0, 0.05);
   color: #1d1d1f;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ui-border);
 }
 
 html.dark .project-preview .blog-topic-pill,
 [data-theme='dark'] .project-preview .blog-topic-pill {
   background: rgba(255, 255, 255, 0.08);
   color: #f5f5f7;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--ui-border);
 }
 
 .project-preview .blog-read-btn {
@@ -6046,7 +6046,7 @@ html.dark .project-preview .blog-topic-pill,
   font-weight: var(--ui-weight-medium);
   color: #515154;
   background: rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--ui-control-border);
   cursor: pointer;
   transition:
     background 0.2s ease,
@@ -6090,7 +6090,7 @@ html.dark .project-preview .article-byline__meta,
 html.dark .project-preview__highlights,
 [data-theme='dark'] .project-preview__highlights {
   background: #1c1c1e;
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--ui-border);
 }
 
 html.dark .project-preview__highlights h3,
@@ -6107,7 +6107,7 @@ html.dark .project-preview__clone-btn,
 [data-theme='dark'] .project-preview__clone-btn {
   color: #a1a1a6;
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--ui-control-border);
 }
 
 html.dark .project-preview__clone-btn:hover,
@@ -6198,7 +6198,7 @@ html.dark .project-lang-legend-name,
   padding: 0.85rem 1rem;
   border-radius: 12px;
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ui-border);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -6207,7 +6207,7 @@ html.dark .project-lang-legend-name,
 html.dark .project-kpi-card-modal,
 [data-theme='dark'] .project-kpi-card-modal {
   background: #18202c;
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--ui-border);
 }
 
 .project-kpi-card-modal-head {
@@ -6282,7 +6282,7 @@ html.dark .project-kpi-card-modal-value,
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   box-shadow: var(--ui-shadow-floating);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ui-border);
   z-index: 1;
   transform: scale(0.95) translateY(10px);
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -6307,7 +6307,7 @@ html.dark .project-kpi-card-modal-value,
 html.dark #repo-preview-modal .blog-modal-container,
 [data-theme='dark'] #repo-preview-modal .blog-modal-container {
   background: #000000;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-border);
   box-shadow: var(--ui-shadow-floating);
 }
 
@@ -6322,13 +6322,13 @@ html.dark #repo-preview-modal .blog-modal-container,
   gap: 0.85rem;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--ui-border);
 }
 
 #repo-preview-modal .blog-preview__close-action-btn {
   min-height: 44px;
   padding: 0.65rem 1rem;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--ui-control-border);
   border-radius: 999px;
   background: #ffffff;
   color: #1d1d1f;
@@ -6340,7 +6340,7 @@ html.dark #repo-preview-modal .blog-modal-container,
 html.dark #repo-preview-modal .blog-preview__close-action-btn,
 [data-theme='dark'] #repo-preview-modal .blog-preview__close-action-btn {
   background: #1c1c1e;
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--ui-control-border);
   color: #f5f5f7;
 }
 

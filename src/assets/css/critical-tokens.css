@@ -73,7 +73,7 @@
   --text-accent: var(--text-accent-light);
   --bg-primary: var(--bg-surface-light);
   --bg-secondary: var(--bg-secondary-light);
-  --border-color: var(--border-light);
+  --border-color: var(--ui-border);
   --nav-bg: hsl(0deg 0% 100% / 85%);
   --nav-text: #1d1d1f;
   --nav-border: hsl(240deg 8% 85% / 55%);
@@ -109,7 +109,7 @@ html.dark {
   --text-accent: var(--text-accent-dark);
   --bg-primary: #000;
   --bg-secondary: #000;
-  --border-color: rgb(255 255 255 / 10%);
+  --border-color: var(--ui-border);
   --nav-bg: rgb(0 0 0 / 80%);
   --nav-text: #f5f5f7;
   --nav-border: rgb(255 255 255 / 10%);

@@ -4,13 +4,13 @@
  */
 
 body.uses-page {
-  --uses-text: #1d1d1f;
-  --uses-text-secondary: #6e6e73;
-  --uses-text-muted: #6e6e73;
-  --uses-surface: #ffffff;
-  --uses-surface-muted: #ffffff;
-  --uses-border: #e5e5ea;
-  --uses-blue: #0071e3;
+  --uses-text: var(--ui-text);
+  --uses-text-secondary: var(--ui-text-secondary);
+  --uses-text-muted: var(--ui-text-secondary);
+  --uses-surface: var(--ui-surface);
+  --uses-surface-muted: var(--ui-surface);
+  --uses-border: var(--ui-border);
+  --uses-blue: var(--ui-accent);
   --uses-blue-soft: rgb(0 113 227 / 10%);
   /* Soft/accent pills must stay AA on their chip fills (axe color-contrast). */
   --uses-pill-soft-fg: #0058b0;
@@ -23,13 +23,13 @@ body.uses-page {
 }
 
 html.dark body.uses-page {
-  --uses-text: #f5f5f7;
-  --uses-text-secondary: #a1a1a6;
-  --uses-text-muted: #86868b;
-  --uses-surface: #000000;
-  --uses-surface-muted: #000000;
-  --uses-border: #2c2c2e;
-  --uses-blue: #2997ff;
+  --uses-text: var(--ui-text);
+  --uses-text-secondary: var(--ui-text-secondary);
+  --uses-text-muted: var(--ui-text-secondary);
+  --uses-surface: var(--ui-surface);
+  --uses-surface-muted: var(--ui-surface);
+  --uses-border: var(--ui-border);
+  --uses-blue: var(--ui-accent);
   --uses-blue-soft: rgb(41 151 255 / 16%);
   --uses-pill-soft-fg: #58a6ff;
   --uses-pill-accent-bg: #0071e3;
@@ -202,7 +202,7 @@ body.uses-page .keynote-deck-nav {
 
 html.dark body.uses-page .keynote-deck-nav {
   background: var(--bg-primary) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating);
 }
 
@@ -250,7 +250,7 @@ body.uses-page .keynote-chapter-pill.is-active {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgb(255 255 255 / 25%) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -608,7 +608,7 @@ body.uses-page .keynote-tool-card__icon-wrap {
 
 html.dark body.uses-page .keynote-tool-card__icon-wrap {
   background: rgb(255 255 255 / 6%);
-  border-color: rgb(255 255 255 / 12%);
+  border-color: var(--ui-border);
 }
 
 body.uses-page .keynote-tool-card__icon-wrap img {
@@ -1036,7 +1036,7 @@ body.uses-page .uses-filter-chip {
   min-height: 44px;
   padding: 0.4rem 0.95rem;
   border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.14);
+  border: 1px solid var(--ui-control-border);
   background: #ffffff;
   background-color: #ffffff;
   background-image: none;
@@ -1059,8 +1059,8 @@ html.dark body.uses-page .uses-filter-chip {
   background-image: none !important;
   color: var(--uses-text-secondary, #a1a1a6) !important;
   -webkit-text-fill-color: var(--uses-text-secondary, #a1a1a6) !important;
-  border: 1px solid #2c2c2e !important;
-  border-color: #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -1219,7 +1219,7 @@ body.uses-page .uses-filter-chip.is-active,
 body.uses-page .uses-filter-chip[aria-pressed='true'] {
   background-color: #0071e3 !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   box-shadow: none !important;

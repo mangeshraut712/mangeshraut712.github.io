@@ -337,7 +337,7 @@ html body #home.hero-section .hero-actions .resume-dropdown-toggle {
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -389,7 +389,7 @@ html body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary {
   background-image: none !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
@@ -410,7 +410,7 @@ html.dark body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary {
   background-image: none !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
@@ -754,7 +754,7 @@ html.dark body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary:hov
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-color: rgb(0 0 0 / 14%) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
 }
 
@@ -762,7 +762,7 @@ html.dark .resume-dropdown-menu {
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
-  border-color: rgb(255 255 255 / 18%) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
 }
 

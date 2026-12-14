@@ -68,7 +68,7 @@ html.dark .publications-divider {
 
 html.dark .publication-card {
   background: #000 !important;
-  border-color: var(--card-border-rest, #2c2c2e) !important;
+  border-color: var(--card-border-rest, var(--ui-border)) !important;
   box-shadow: none !important;
 }
 
@@ -140,7 +140,7 @@ html.dark .publication-journal {
 }
 
 html.dark .publication-details {
-  color: #86868b !important;
+  color: var(--ui-text-secondary) !important;
 }
 
 /* ========================================
@@ -221,14 +221,14 @@ html.dark .publication-details {
   gap: 0.55rem;
   padding: 1rem 1rem 0.9rem;
   border-radius: 16px;
-  border: 1px solid rgb(0 0 0 / 8%);
+  border: 1px solid var(--ui-border);
   background: var(--ui-surface);
   box-shadow: none;
   min-height: 220px;
 }
 
 html.dark .publication-preview-sheet {
-  border-color: rgb(255 255 255 / 10%);
+  border-color: var(--ui-border);
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
@@ -239,8 +239,8 @@ html.dark .publication-preview-sheet {
   align-self: flex-start;
   padding: 0.22rem 0.55rem;
   border-radius: 999px;
-  background: rgb(0 113 227 / 10%);
-  color: #0071e3;
+  background: var(--ui-surface);
+  color: var(--ui-accent);
   font-size: 0.62rem;
   font-weight: var(--ui-weight-medium);
   letter-spacing: 0.04em;
@@ -248,8 +248,8 @@ html.dark .publication-preview-sheet {
 }
 
 html.dark .publication-preview-badge {
-  background: rgb(88 166 255 / 14%);
-  color: #58a6ff;
+  background: var(--ui-surface);
+  color: var(--ui-accent);
 }
 
 .publication-preview-kicker {
@@ -258,7 +258,7 @@ html.dark .publication-preview-badge {
   font-weight: var(--ui-weight-medium);
   letter-spacing: 0.06em;
   text-transform: none;
-  color: #86868b !important;
+  color: var(--ui-text-secondary) !important;
 }
 
 .publication-preview-title {
@@ -301,7 +301,7 @@ html.dark .publication-preview-abstract {
   gap: 0.5rem;
   font-size: 0.64rem;
   font-weight: var(--ui-weight-medium);
-  color: #86868b !important;
+  color: var(--ui-text-secondary) !important;
 }
 
 .publication-preview-cta {
@@ -431,14 +431,14 @@ html.publication-modal-open body {
   max-height: min(88vh, 920px);
   overflow: hidden;
   border-radius: 22px;
-  border: 1px solid rgb(0 0 0 / 8%);
+  border: 1px solid var(--ui-border);
   background: #ffffff;
   box-shadow: var(--ui-shadow-floating);
 }
 
 html.dark .publication-modal-container {
   background: #000000;
-  border-color: rgb(255 255 255 / 12%);
+  border-color: var(--ui-border);
 }
 
 .publication-modal-close {
@@ -482,11 +482,11 @@ html.dark .publication-modal-container {
 
 .publication-modal-header {
   padding: 1.35rem 4.5rem 1rem 1.35rem;
-  border-bottom: 1px solid rgb(0 0 0 / 8%);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 html.dark .publication-modal-header {
-  border-bottom-color: rgb(255 255 255 / 10%);
+  border-bottom-color: var(--ui-border);
 }
 
 .publication-modal-kicker {

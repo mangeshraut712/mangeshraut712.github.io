@@ -1,9 +1,9 @@
 /* Above-the-fold critical styles for /systems — keeps LCP/CLS stable while full CSS loads async */
 :root {
-  --systems-bg: #ffffff;
-  --systems-text: #1d1d1f;
-  --systems-muted: #6e6e73;
-  --systems-accent: #0071e3;
+  --systems-bg: var(--ui-surface);
+  --systems-text: var(--ui-text);
+  --systems-muted: var(--ui-text-secondary);
+  --systems-accent: var(--ui-accent);
   --systems-section-gap: clamp(3rem, 6vw, 4.5rem);
   --systems-shell-max: 1120px;
   --systems-shell-gutter: max(
@@ -19,7 +19,7 @@
     var(--subpage-nav-top) + var(--subpage-nav-height) + var(--subpage-nav-gap)
   );
   --subpage-sticky-top: calc(var(--subpage-nav-top) + var(--subpage-nav-height) + 16px);
-  --border-color: rgb(0 0 0 / 10%);
+  --border-color: var(--ui-border);
   --bg-secondary: #ffffff;
   --text-primary: #1d1d1f;
   --accent-blue: #0071e3;
@@ -27,10 +27,10 @@
 }
 
 html.dark {
-  --systems-bg: #000000;
-  --systems-text: #f5f5f7;
-  --systems-muted: #a1a1a6;
-  --border-color: rgb(255 255 255 / 14%);
+  --systems-bg: var(--ui-surface);
+  --systems-text: var(--ui-text);
+  --systems-muted: var(--ui-text-secondary);
+  --border-color: var(--ui-border);
   --bg-secondary: #000000;
   --text-primary: #f5f5f7;
 }
@@ -70,7 +70,7 @@ body.monitor-page .metric-card,
 body.monitor-page .status-card {
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid rgb(0 0 0 / 10%) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -86,7 +86,7 @@ html.dark body.monitor-page .metric-card,
 html.dark body.monitor-page .status-card {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgb(255 255 255 / 14%) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -201,13 +201,13 @@ html[data-lg-mode='tinted'] .monitor-page-nav {
   background: #ffffff !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid rgb(0 0 0 / 10%) !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
 }
 
 html.dark[data-lg-mode='tinted'] .monitor-page-nav {
   background: #000000 !important;
-  border-color: rgb(255 255 255 / 14%) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
 }
 
@@ -229,7 +229,7 @@ html.dark[data-lg-mode='tinted'] .monitor-page-nav {
   min-width: 44px;
   min-height: 44px;
   box-sizing: border-box;
-  border: 1px solid rgb(0 0 0 / 12%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   border-radius: 999px;
   background: #ffffff !important;
   background-color: #ffffff !important;
@@ -246,7 +246,7 @@ html.dark .monitor-page-nav .monitor-page-nav__theme.lg-webgl-host,
 html.dark .monitor-page-nav button.monitor-page-nav__theme {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgb(255 255 255 / 16%) !important;
+  border-color: var(--ui-control-border) !important;
   color: #f5f5f7 !important;
 }
 
@@ -329,7 +329,7 @@ html.dark .monitor-page-nav__back {
   width: fit-content;
   max-width: 100%;
   border-radius: 999px;
-  border: 1px solid rgb(0 0 0 / 10%);
+  border: 1px solid var(--ui-border);
   background: #ffffff !important;
   background-color: #ffffff !important;
   backdrop-filter: none !important;
@@ -351,7 +351,7 @@ html.dark .monitor-page-nav__back {
 }
 
 html.dark .systems-section-rail {
-  border-color: rgb(255 255 255 / 14%);
+  border-color: var(--ui-border);
   background: #000000 !important;
   background-color: #000000 !important;
   box-shadow: none;
@@ -472,12 +472,12 @@ html.dark .systems-eyebrow {
   text-align: center;
   text-decoration: none;
   color: inherit;
-  border: 1px solid #e5e5ea;
+  border: 1px solid var(--ui-border);
   background: #ffffff;
 }
 
 html.dark .systems-hero-stat {
-  border-color: #2c2c2e;
+  border-color: var(--ui-border);
   background: #000000;
 }
 

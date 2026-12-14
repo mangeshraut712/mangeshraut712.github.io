@@ -12,9 +12,9 @@ body.monitor-page {
   --mon-card-pad: clamp(1.15rem, 2vw, 1.5rem);
   --mon-gap: clamp(1rem, 1.8vw, 1.35rem);
   --mon-section-gap: clamp(1.75rem, 3.2vw, 2.75rem);
-  --mon-surface: #ffffff;
-  --mon-card: #ffffff;
-  --mon-hairline: #d2d2d7;
+  --mon-surface: var(--ui-surface);
+  --mon-card: var(--ui-surface);
+  --mon-hairline: var(--ui-border);
   --mon-shadow: 0 1px 3px rgb(0 0 0 / 4%), 0 10px 26px rgb(0 0 0 / 6%);
   overflow-x: clip;
   background: #ffffff !important;
@@ -26,9 +26,9 @@ body.monitor-page {
 
 html.dark body.monitor-page,
 [data-theme='dark'] body.monitor-page {
-  --mon-surface: #000000;
-  --mon-card: #000000;
-  --mon-hairline: #2c2c2e;
+  --mon-surface: var(--ui-surface);
+  --mon-card: var(--ui-surface);
+  --mon-hairline: var(--ui-border);
   --mon-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px rgb(0 0 0 / 30%);
   background: #000000 !important;
   background-color: #000000 !important;
@@ -76,7 +76,7 @@ body.monitor-page .monitor-edge-banner p {
   margin: 0 auto 1.25rem;
   padding: 0.3rem 0.4rem;
   border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--ui-border);
   background: var(--bg-primary) !important;
   background-color: var(--bg-primary) !important;
   backdrop-filter: blur(20px) !important;
@@ -96,7 +96,7 @@ body.monitor-page .monitor-edge-banner p {
 
 html.dark .monitor-section-rail {
   background: var(--bg-primary) !important;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-border);
   box-shadow: none;
 }
 
@@ -277,7 +277,7 @@ body.monitor-page .control-center-statusbar {
   padding: 0.65rem 1.25rem;
   border-radius: 9999px;
   background: var(--bg-primary);
-  border: 1px solid var(--mon-hairline, rgba(0, 0, 0, 0.1));
+  border: 1px solid var(--mon-hairline, var(--ui-border));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: none;
@@ -287,7 +287,7 @@ body.monitor-page .control-center-statusbar {
 
 html.dark body.monitor-page .control-center-statusbar {
   background: var(--bg-primary);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-border);
   box-shadow: none;
 }
 
@@ -321,7 +321,7 @@ body.monitor-page .btn.btn-secondary {
   cursor: pointer;
   background-image: none;
   color: #1d1d1f !important;
-  border: 1px solid rgba(0, 0, 0, 0.14);
+  border: 1px solid var(--ui-control-border);
   box-shadow: none;
   font-family: inherit;
 }
@@ -331,7 +331,7 @@ html.dark body.monitor-page .section-actions .btn.btn-secondary,
 html.dark body.monitor-page .btn.btn-secondary {
   background-image: none;
   color: #f5f5f7 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--ui-control-border);
   box-shadow: none;
 }
 
@@ -390,7 +390,7 @@ body.monitor-page .monitor-kpi-card {
   justify-content: space-between;
   padding: clamp(1.15rem, 1.8vw, 1.45rem);
   background: var(--mon-card, #ffffff);
-  border: 1px solid var(--mon-hairline, #e5e5ea);
+  border: 1px solid var(--mon-hairline, var(--ui-border));
   border-radius: 18px;
   box-shadow: none;
   box-sizing: border-box;
@@ -399,7 +399,7 @@ body.monitor-page .monitor-kpi-card {
 
 html.dark body.monitor-page .monitor-kpi-card {
   background: var(--bg-primary);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--ui-border);
   box-shadow: none;
 }
 
@@ -472,7 +472,7 @@ body.monitor-page .monitor-segmented-tabs {
   background: var(--bg-primary);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--ui-border);
   box-shadow: none;
   margin: 0 auto 2rem;
   width: fit-content;
@@ -489,7 +489,7 @@ body.monitor-page .monitor-segmented-tabs::-webkit-scrollbar {
 
 html.dark body.monitor-page .monitor-segmented-tabs {
   background: var(--bg-primary);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--ui-border);
   box-shadow: none;
 }
 
@@ -517,7 +517,7 @@ body.monitor-page .monitor-tab-btn {
 body.monitor-page .monitor-tab-btn:hover {
   background: rgba(0, 0, 0, 0.05);
   color: #1d1d1f;
-  border-color: rgba(0, 0, 0, 0.06);
+  border-color: var(--ui-control-border);
 }
 
 html.dark body.monitor-page .monitor-tab-btn {
@@ -527,7 +527,7 @@ html.dark body.monitor-page .monitor-tab-btn {
 html.dark body.monitor-page .monitor-tab-btn:hover {
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--ui-control-border);
 }
 
 body.monitor-page .monitor-tab-btn.is-active,

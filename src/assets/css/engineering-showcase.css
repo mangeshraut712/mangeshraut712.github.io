@@ -4,17 +4,17 @@
 */
 
 :root {
-  --eng-bg-light: #fff;
+  --eng-bg-light: var(--ui-surface);
   --eng-text-light: var(--text-primary-light, #1d1d1f);
   --eng-muted-light: var(--text-secondary-light, #424245);
-  --eng-border-light: rgb(0 0 0 / 12%);
+  --eng-border-light: var(--ui-border);
   --eng-shadow-light: 0 14px 30px rgb(0 0 0 / 4%);
   --eng-shadow-light-hover: 0 18px 38px rgb(0 0 0 / 8%);
 
-  --eng-bg-dark: #000;
+  --eng-bg-dark: var(--ui-surface);
   --eng-text-dark: var(--text-primary-dark, #f5f5f7);
   --eng-muted-dark: var(--text-secondary-dark, #a1a1a6);
-  --eng-border-dark: rgb(255 255 255 / 14%);
+  --eng-border-dark: var(--ui-border);
   --eng-shadow-dark: 0 18px 34px rgb(0 0 0 / 60%);
   --eng-shadow-dark-hover: 0 22px 46px rgb(0 0 0 / 70%);
 
@@ -66,13 +66,13 @@ html.dark #engineering {
 .engineering-static-shell {
   padding: clamp(1rem, 2.5vw, 1.5rem);
   border-radius: var(--systems-radius, 20px);
-  border: 1px solid var(--eng-border-light, rgb(0 0 0 / 12%));
+  border: 1px solid var(--eng-border-light, var(--ui-border));
   background: #ffffff;
   box-shadow: none;
 }
 
 html.dark .engineering-static-shell {
-  border-color: var(--eng-border-dark, rgb(255 255 255 / 14%));
+  border-color: var(--eng-border-dark, var(--ui-border));
   background: #000000;
   box-shadow: none;
 }

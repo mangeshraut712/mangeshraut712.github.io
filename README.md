@@ -127,6 +127,8 @@ For owner updates, run the release checks and push directly to `main`. The weekl
 
 ### 5.1 Coding agent and purpose
 
+On 2026-12-14, GPT-6 / Codex unified neutral borders and page color aliases across the portfolio, journal, case studies, Travel, Systems, Monitor, Uses and Changelog. Shared fields now follow the current theme, including placeholders and focus. The exposed runtime model is gpt-6.1-sol. Reasoning mode and token usage are unavailable. AssistMe retains its separate runtime model.
+
 On 2026-12-14, GPT-6 / Codex restored the centered home profile, refreshed public projects and hackathon records, added the $300 Bugcrowd award, unified Spotify colors and improved Debug Runner timing and controls. The exact model variant, reasoning mode and token usage are unavailable. AssistMe uses its own runtime model.
 
 On 2026-12-14, GPT-6 / Codex updated both public data jobs to use the default branch and tested file isolation and concurrent changes. The exact model variant, reasoning mode and token usage are unavailable.

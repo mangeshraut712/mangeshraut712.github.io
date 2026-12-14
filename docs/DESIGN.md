@@ -1,6 +1,6 @@
 # Portfolio design system
 
-Updated November 24, 2026. This replaces the former gradient, glow, metallic-shine,
+Updated December 14, 2026. This replaces the former gradient, glow, metallic-shine,
 and heavy-display styling. The user-approved reference is the clean design-rules
 image supplied in this conversation. Apple-style clarity, system typography, and
 functional continuity remain the goal.
@@ -44,7 +44,7 @@ border, weights, motion, and floating shadow. Literal colors belong in token
 definitions; components consume semantic variables. Existing system/status and
 brand tokens retain their meaning. Page and card headings use the theme accent (Apple blue), while body copy keeps neutral text colors. Social glyphs preserve their brand color on hover/focus; monochrome marks adapt to the theme. Light surfaces, including formerly muted surfaces, are solid white and dark surfaces solid black. Borders and spacing distinguish groups.
 
-Use `--ui-border` for separators and informational cards. Use `--ui-control-border` for controls identified by their outline, including grouped search fields. Draw the boundary around the group once. Fine pointers can bring an actionable edge to `--ui-accent` without moving its target. Keep the keyboard focus ring visible independently of hover.
+Use `--ui-border` for separators and informational cards. Use `--ui-control-border` for controls identified by their outline, including grouped search fields. Draw the boundary around the group once. Page-specific surface, text and neutral border aliases reference the shared `--ui-*` tokens. Form fields and placeholders follow those tokens across theme changes, including focused fields. Fine pointers can bring an actionable edge to `--ui-accent` without moving its target. Keep the keyboard focus ring visible independently of hover.
 
 Keep the existing SF Pro/system font stack and fluid sizes. Establish hierarchy
 through size, spacing, and medium weight, not bold text. Body text must retain

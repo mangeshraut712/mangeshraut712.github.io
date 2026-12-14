@@ -141,12 +141,12 @@ html.dark .education-icon {
 .education-content,
 .education-card {
   background: #fff !important;
-  border: 1px solid #e5e5ea !important;
-  border-color: #e5e5ea !important;
-  border-top-color: #e5e5ea !important;
-  border-right-color: #e5e5ea !important;
-  border-bottom-color: #e5e5ea !important;
-  border-left-color: #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
+  border-color: var(--ui-border) !important;
+  border-top-color: var(--ui-border) !important;
+  border-right-color: var(--ui-border) !important;
+  border-bottom-color: var(--ui-border) !important;
+  border-left-color: var(--ui-border) !important;
   border-radius: 22px !important;
   padding: 2rem !important;
   box-shadow: none !important;
@@ -318,7 +318,7 @@ html.dark .education-map-link i {
   margin-top: 1.25rem;
   padding: 0.9rem 1rem;
   min-height: 3.25rem;
-  border: 1px solid var(--card-border-rest, #e5e5ea);
+  border: 1px solid var(--card-border-rest, var(--ui-border));
   border-radius: 14px;
   background: #ffffff;
   color: inherit;
@@ -380,7 +380,7 @@ html.dark .education-map-link i {
 
 html.dark .education-proof {
   background: #000000;
-  border-color: #2c2c2e;
+  border-color: var(--ui-border);
 }
 
 html.dark .education-proof:hover {
@@ -452,11 +452,11 @@ html.dark .education-badge.completed {
   gap: 1.5rem !important;
   margin-bottom: 0 !important;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--card-border-rest, #e5e5ea);
+  border-bottom: 1px solid var(--card-border-rest, var(--ui-border));
 }
 
 html.dark .education-header {
-  border-bottom-color: var(--card-border-rest, #2c2c2e);
+  border-bottom-color: var(--card-border-rest, var(--ui-border));
 }
 
 .education-title-group {

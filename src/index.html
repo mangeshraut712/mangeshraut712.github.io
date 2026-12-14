@@ -233,8 +233,8 @@
       margin: 0 auto;
       padding: 0.5rem;
       border-radius: 18px;
-      border: 1px solid rgb(0 0 0 / 8%);
-      background: rgb(255 255 255 / 92%);
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
       backdrop-filter: saturate(180%) blur(40px);
       -webkit-backdrop-filter: saturate(180%) blur(40px);
       box-shadow: 0 28px 80px rgb(0 0 0 / 22%);
@@ -242,8 +242,8 @@
     }
 
     html.dark #search-overlay .search-panel {
-      border-color: rgb(255 255 255 / 12%);
-      background: rgb(28 28 30 / 88%);
+      border-color: var(--ui-border);
+      background: var(--ui-surface);
       box-shadow: 0 32px 90px rgb(0 0 0 / 65%);
     }
 
@@ -255,12 +255,12 @@
       width: 100%;
       margin: 0 0 0.35rem;
       padding: 0.55rem 0.65rem 0.7rem;
-      border-bottom: 1px solid rgb(0 0 0 / 7%);
+      border-bottom: 1px solid var(--ui-border);
       box-sizing: border-box;
     }
 
     html.dark #search-overlay .search-header {
-      border-bottom-color: rgb(255 255 255 / 10%);
+      border-bottom-color: var(--ui-border);
     }
 
     #search-overlay .search-header > i {

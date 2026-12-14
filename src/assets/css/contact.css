@@ -123,14 +123,14 @@ html.dark #contact {
   padding: 0 !important;
   overflow: hidden;
   border-radius: 24px !important;
-  border: 1px solid var(--contact-border-light, #e5e5ea) !important;
+  border: 1px solid var(--contact-border-light, var(--ui-border)) !important;
   background: #ffffff !important;
   box-shadow: none !important;
   box-sizing: border-box;
 }
 
 html.dark .calendar-wrapper-clean {
-  border-color: var(--contact-border-dark, #2c2c2e) !important;
+  border-color: var(--contact-border-dark, var(--ui-border)) !important;
   background: #000000 !important;
   box-shadow: none !important;
 }
@@ -162,7 +162,7 @@ html.dark .calendar-wrapper-clean {
   gap: 4px;
   padding: 4px;
   margin: 0.9rem 0;
-  border: 1px solid #d2d2d7;
+  border: 1px solid var(--ui-border);
   border-radius: 13px;
   background: var(--bg-primary, #ffffff);
 }
@@ -218,7 +218,7 @@ html.dark .calendar-wrapper-clean {
   gap: 0.25rem;
   min-height: 64px;
   padding: 0.65rem;
-  border: 1px solid #d2d2d7;
+  border: 1px solid var(--ui-border);
   border-radius: 12px;
   background: #fff;
   color: #1d1d1f;
@@ -236,7 +236,7 @@ html.dark .calendar-wrapper-clean {
   display: grid;
   gap: 0.3rem;
   padding: 1rem;
-  border: 1px solid #d2d2d7;
+  border: 1px solid var(--ui-border);
   border-radius: 13px;
 }
 
@@ -277,7 +277,7 @@ html.dark .calendar-wrapper-clean {
 html.dark #contact .calendar-view-switch,
 html.dark #contact .calendar-year-month,
 html.dark #contact .calendar-day-view {
-  border-color: #3a3a3c;
+  border-color: var(--ui-border);
   background: var(--bg-primary, #000000);
   color: var(--text-primary, #f5f5f7);
 }
@@ -309,7 +309,7 @@ html.dark #contact :is(.calendar-marathi-link, .card-event-link, .card-notes sum
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 16px !important;
   padding: 12px 18px 12px !important;
   margin-bottom: 1rem !important;
@@ -324,7 +324,7 @@ html.dark .year-progress-widget {
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -446,7 +446,7 @@ html.dark .year-progress-sub-right {
 .contact-card-apple,
 .contact-card.contact-card-apple {
   background: #ffffff !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 22px !important;
   padding: clamp(1.25rem, 2.5vw, 1.75rem) !important;
   box-shadow: none !important;
@@ -464,7 +464,7 @@ html.dark .contact-card-apple,
 html.dark .contact-card.contact-card-apple {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -530,7 +530,7 @@ html.dark .contact-card-subtitle {
   padding: 0.75rem 0.9rem;
   border-radius: 14px;
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ui-border);
   box-shadow: none;
   text-decoration: none;
   color: inherit;
@@ -542,7 +542,7 @@ html.dark .contact-card-subtitle {
 html.dark .contact-channel-item {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -631,7 +631,7 @@ html.dark .contact-channel-val {
   padding: 0.6rem 0.85rem;
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.025);
-  border: 1px solid rgba(0, 0, 0, 0.07);
+  border: 1px solid var(--ui-border);
   color: var(--apple-text, #1d1d1f);
   text-decoration: none;
   font-size: 0.8125rem;
@@ -644,7 +644,7 @@ html.dark .contact-channel-val {
 html.dark .contact-social-pill {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--ui-border) !important;
   color: #f5f5f7;
 }
 
@@ -1091,12 +1091,12 @@ html.dark .crypto-badge-btn {
   border-radius: 14px;
   padding: 0.5rem 0.25rem;
   background: rgba(0, 0, 0, 0.015);
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--ui-border);
 }
 
 html.dark .marquee-surface-apple {
   background: rgba(255, 255, 255, 0.02);
-  border-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--ui-border);
 }
 
 /* Contact card customizations (base styles in sitewide-design-system.css) */
@@ -1322,7 +1322,7 @@ html.dark .icon-box.location {
 .calendar-wrapper-clean .contact-assistme-card {
   background: transparent !important;
   border: none !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-top: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   min-height: auto;
   border-radius: 0 !important;
@@ -1331,7 +1331,7 @@ html.dark .icon-box.location {
 }
 
 html.dark .calendar-wrapper-clean .contact-assistme-card {
-  border-top-color: rgba(255, 255, 255, 0.1) !important;
+  border-top-color: var(--ui-border) !important;
   background: transparent !important;
 }
 
@@ -1460,7 +1460,7 @@ html.dark .contact-assistme-note {
   padding: 0.75rem 0.9rem !important;
   background: #fff !important;
   /* solid white */
-  border: 1px solid rgb(0 0 0 / 6%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   /* slightly stronger border for visibility */
   border-radius: 12px !important;
   font-size: 0.9rem !important;
@@ -1493,7 +1493,7 @@ html.dark .contact-assistme-note {
 html.dark .contact-input {
   background: #000 !important;
   /* solid black */
-  border-color: rgb(255 255 255 / 8%) !important;
+  border-color: var(--ui-control-border) !important;
   /* stronger border for dark mode */
   color: #fff !important;
 }
@@ -1611,7 +1611,7 @@ html.dark .contact-form button[type='submit']:hover {
 
 #contact .contact-manual-details {
   margin-top: 0.5rem;
-  border-top: 1px solid #d2d2d7;
+  border-top: 1px solid var(--ui-border);
 }
 
 #contact .contact-manual-details > summary {
@@ -1622,7 +1622,7 @@ html.dark .contact-form button[type='submit']:hover {
 }
 
 html.dark #contact .contact-manual-details {
-  border-color: #3a3a3c;
+  border-color: var(--ui-border);
 }
 
 html.dark #contact .contact-manual-details > summary {
@@ -1676,7 +1676,7 @@ html.dark .form-group-apple label {
   padding: 0.8rem 1.05rem;
   border-radius: 14px;
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--ui-control-border);
   color: #1d1d1f;
   -webkit-text-fill-color: #1d1d1f;
   font-size: 0.9375rem;
@@ -1691,7 +1691,7 @@ html.dark .form-group-apple label {
 html.dark .apple-input {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-control-border) !important;
   color: #f5f5f7;
   -webkit-text-fill-color: #f5f5f7;
   box-shadow: none;
@@ -1794,7 +1794,7 @@ html.dark .calendly-panel-button:hover {
 .social-section {
   margin-top: 1rem !important;
   padding-top: 1.25rem !important;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--ui-border);
 }
 
 .social-section .contact-description,
@@ -1810,7 +1810,7 @@ html.dark .follow-section .contact-description {
 }
 
 html.dark .social-section {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--ui-border);
 }
 
 .social-section h3,
@@ -2568,13 +2568,13 @@ html.dark .blessing-lyric-line {
 .support-quote {
   text-align: center;
   padding: 0.75rem 0;
-  border-top: 1px solid rgb(0 0 0 / 6%);
-  border-bottom: 1px solid rgb(0 0 0 / 6%);
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 html.dark .support-quote {
-  border-top-color: rgb(255 255 255 / 8%);
-  border-bottom-color: rgb(255 255 255 / 8%);
+  border-top-color: var(--ui-border);
+  border-bottom-color: var(--ui-border);
 }
 
 .support-quote blockquote {
@@ -2626,7 +2626,7 @@ html.dark .support-description {
   justify-content: center;
   gap: 0.35rem;
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--ui-control-border);
   border-radius: 9999px;
   padding: 0.25rem;
   margin: 0 0 1rem 0;
@@ -2638,7 +2638,7 @@ html.dark .support-description {
 html.dark .support-mode-toggle {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none;
 }
 
@@ -2904,7 +2904,7 @@ html.dark .support-mode-pill {
   gap: 0.45rem;
   padding: 1rem;
   border-radius: 18px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ui-border);
   background: #ffffff;
   box-shadow: none;
   position: relative;
@@ -2915,7 +2915,7 @@ html.dark .support-mode-pill {
 }
 
 html.dark .sponsorship-tier-card {
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-border) !important;
   background: #000000 !important;
   background-color: #000000 !important;
   box-shadow: none !important;
@@ -3090,7 +3090,7 @@ html.dark .tier-perks-list li {
 
 .github-sponsor-btn {
   background: #000000;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   box-shadow: none;
@@ -3098,7 +3098,7 @@ html.dark .tier-perks-list li {
 
 .github-sponsor-btn:hover {
   background: #111111 !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -3393,14 +3393,14 @@ html.dark .support-donation-card cite {
   padding: 0.9rem 1rem;
   border-radius: 16px;
   background: #ffffff;
-  border: 1px solid #e5e5ea;
+  border: 1px solid var(--ui-border);
   box-shadow: none;
 }
 
 html.dark #music-content .listen-now-mini,
 html[data-theme='dark'] #music-content .listen-now-mini {
   background: #000000;
-  border-color: #2c2c2e;
+  border-color: var(--ui-border);
   box-shadow: none;
 }
 
@@ -3531,7 +3531,7 @@ html[data-theme='dark'] #music-content .listen-now-mini__bar-label {
   -webkit-text-fill-color: #1d1d1f;
   text-decoration: none !important;
   background: #f5f5f7;
-  border: 1px solid #e5e5ea;
+  border: 1px solid var(--ui-border);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3543,7 +3543,7 @@ html[data-theme='dark'] #music-content .listen-now-mini__artist {
   -webkit-text-fill-color: #f5f5f7;
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--ui-border) !important;
 }
 
 #music-content .listen-now-mini__artist:hover {
@@ -3612,7 +3612,7 @@ html[data-theme='dark'] #music-content .listen-now-meta {
   overflow: hidden;
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -3625,7 +3625,7 @@ html[data-theme='dark'] #music-content .listen-now-meta {
 html.dark #music-content .currently-music-card {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
@@ -4083,11 +4083,11 @@ html.dark .support-coffee-btn.premium span {
   justify-content: center;
   gap: 2rem;
   padding-top: 0.5rem;
-  border-top: 1px solid rgb(0 0 0 / 5%);
+  border-top: 1px solid var(--ui-border);
 }
 
 html.dark .support-stats {
-  border-top-color: rgb(255 255 255 / 8%);
+  border-top-color: var(--ui-border);
 }
 
 .stat-item {
@@ -4160,7 +4160,7 @@ html.dark .stat-item {
 
 .compact-calendar {
   margin-top: 1rem !important;
-  border: 1px solid rgb(0 0 0 / 5%);
+  border: 1px solid var(--ui-border);
   padding: 1.25rem !important;
   border-radius: 16px !important;
   box-sizing: border-box !important;
@@ -4168,7 +4168,7 @@ html.dark .stat-item {
 }
 
 html.dark .compact-calendar {
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 1px solid var(--ui-border);
 }
 
 .compact-calendar .calendar-title h3 {
@@ -4247,11 +4247,11 @@ html.dark .compact-calendar {
 .contact-info-all .contact-section {
   padding-bottom: 1rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid rgb(0 0 0 / 6%);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 html.dark .contact-info-all .contact-section {
-  border-bottom-color: rgb(255 255 255 / 10%);
+  border-bottom-color: var(--ui-border);
 }
 
 .contact-info-all .contact-section:last-child {
@@ -4275,14 +4275,14 @@ html.dark .contact-info-all .contact-section {
 .follow-section {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--ui-border);
   overflow: visible;
   position: relative;
   z-index: 2;
 }
 
 html.dark .follow-section {
-  border-top-color: rgba(255, 255, 255, 0.1);
+  border-top-color: var(--ui-border);
 }
 
 /* Social layout — 6 top + 6 bottom grid layout with generous vertical clearance */
@@ -4418,7 +4418,7 @@ html.dark .currently-card {
 html.dark .currently-tabs {
   background: #000000 !important;
   background-color: #000000 !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 .currently-tab {
@@ -4878,7 +4878,7 @@ html:not(.dark) .dream-car-item:hover .car-logo {
 
 html.dark .currently-card {
   background: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--ui-border);
   box-shadow: none;
 }
 
@@ -5344,7 +5344,7 @@ html:not(.dark) .watch-btn:hover,
 html:not(.dark) .book-btn:hover {
   background-color: #0077ed !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   transform: translateY(-1px) scale(1.02) !important;
@@ -5375,7 +5375,7 @@ html.dark .watch-btn:hover,
 html.dark .book-btn:hover {
   background-color: #0077ed !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   transform: translateY(-1px) scale(1.02) !important;
@@ -5650,7 +5650,7 @@ html.dark #blog .newsletter-card p {
   color: #1d1d1f !important;
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border-color: rgba(0, 0, 0, 0.12) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -5658,14 +5658,14 @@ html.dark #blog .newsletter-form .apple-input {
   color: #f5f5f7 !important;
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
 html.dark body #blog .newsletter-card .newsletter-form input.apple-input {
   color: #f5f5f7 !important;
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -5806,7 +5806,7 @@ html.dark .loading-spinner {
   gap: 1.15rem !important;
   padding: 1.35rem 1.4rem !important;
   border-radius: 22px !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   overflow: visible !important;
 }
 
@@ -5818,12 +5818,12 @@ html[data-lg-mode='tinted']:not(.dark) #contact .contact-card.contact-info-all {
 
 html.dark[data-lg-mode='tinted'] #contact .contact-card.contact-info-all {
   background: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
   box-shadow: none !important;
 }
 
 html.dark #contact .contact-card.contact-info-all {
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 #contact .contact-section h3 {
@@ -5864,7 +5864,7 @@ html.dark #contact .contact-label {
   display: flex !important;
   align-items: center !important;
   border-radius: 14px !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   background: #ffffff !important;
   background-color: #ffffff !important;
   min-height: 48px !important;
@@ -5875,7 +5875,7 @@ html.dark #contact .contact-label {
 html.dark #contact .contact-link-item {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 #contact .contact-link-item .link-text {
@@ -5896,7 +5896,7 @@ html.dark #contact .contact-link-item .link-text {
   margin-top: 0 !important;
   padding: 1.15rem 1.2rem 1.25rem !important;
   border-radius: 22px !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   overflow: hidden !important;
 }
 
@@ -5908,7 +5908,7 @@ html[data-lg-mode='tinted']:not(.dark) #contact .merged-health-currently-card {
 
 html.dark #contact .currently-card,
 html.dark #contact .merged-health-currently-card {
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 html.dark[data-lg-mode='tinted'] #contact .currently-card,
@@ -6055,7 +6055,7 @@ html.dark #contact .media-info h4 {
 #contact .calendar-wrapper-clean {
   border-radius: 22px !important;
   overflow: visible !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html[data-lg-mode='tinted']:not(.dark) #contact .calendar-wrapper-clean {
@@ -6063,7 +6063,7 @@ html[data-lg-mode='tinted']:not(.dark) #contact .calendar-wrapper-clean {
 }
 
 html.dark #contact .calendar-wrapper-clean {
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 html.dark[data-lg-mode='tinted'] #contact .calendar-wrapper-clean {
@@ -6084,12 +6084,12 @@ html.dark[data-lg-mode='tinted'] #contact .calendar-wrapper-clean {
   padding: 1.15rem 1.25rem 1.35rem !important;
   background: transparent !important;
   border: none !important;
-  border-top: 1px solid #e5e5ea !important;
+  border-top: 1px solid var(--ui-border) !important;
   border-radius: 0 !important;
 }
 
 html.dark #contact .contact-assistme-card {
-  border-top-color: #2c2c2e !important;
+  border-top-color: var(--ui-border) !important;
 }
 
 #contact .contact-assistme-btn {
@@ -6224,7 +6224,7 @@ html.dark #contact .crypto-mini-btn span {
 
 /* Support card compact */
 #contact .support-donation-card {
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 20px !important;
   padding: 1.15rem 1.2rem !important;
 }
@@ -6236,7 +6236,7 @@ html[data-lg-mode='tinted']:not(.dark) #contact .support-donation-card {
 }
 
 html.dark #contact .support-donation-card {
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 html.dark[data-lg-mode='tinted'] #contact .support-donation-card {
@@ -6294,7 +6294,7 @@ html.dark[data-lg-mode='tinted'] #contact .support-donation-card {
 #contact .calendar-wrapper-clean,
 #contact .ios-widget-wrapper,
 #contact .reminder-card {
-  border-color: #e5e5ea !important;
+  border-color: var(--ui-border) !important;
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
@@ -6309,7 +6309,7 @@ html.dark #contact .currently-card,
 html.dark #contact .calendar-wrapper-clean,
 html.dark #contact .ios-widget-wrapper,
 html.dark #contact .reminder-card {
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
@@ -6357,13 +6357,13 @@ html.dark .calendly-panel {
 #contact .contact-assistme-card {
   background: transparent !important;
   border: none !important;
-  border-top: 1px solid #e5e5ea !important;
+  border-top: 1px solid var(--ui-border) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
 
 html.dark #contact .contact-assistme-card {
-  border-top-color: #2c2c2e !important;
+  border-top-color: var(--ui-border) !important;
   background: transparent !important;
 }
 
@@ -6380,7 +6380,7 @@ html.dark #contact .contact-assistme-card {
   -webkit-text-fill-color: #ffffff !important;
   font-size: 0.9375rem !important;
   font-weight: var(--ui-weight-medium) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-control-border) !important;
   border-radius: 12px !important;
   box-shadow: none !important;
   cursor: pointer !important;
@@ -6440,7 +6440,7 @@ html:not(.dark) #contact .calendly-panel-button:hover,
 html[data-theme='light'] #contact .calendly-panel-button:hover {
   background-color: #0077ed !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   transform: translateY(-2px) scale(1.01) !important;
@@ -6471,7 +6471,7 @@ html.dark #contact .calendly-panel-button:hover,
 html[data-theme='dark'] #contact .calendly-panel-button:hover {
   background-color: #0077ed !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: var(--ui-control-border) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   transform: translateY(-2px) scale(1.01) !important;
@@ -6521,11 +6521,11 @@ html.dark #contact .contact-assistme-btn:hover {
 /* Reminder rows: solid inset list on black/white shell */
 #contact .reminder-card {
   border-radius: 14px !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
 }
 
 html.dark #contact .reminder-card {
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
 }
 
 /* Kill hover lift that fights solid card stack */
@@ -6616,7 +6616,7 @@ html.dark body > .blessing-modal-overlay .blessing-lyric-line {
   width: 100%;
   margin: 1.5rem 0 0;
   padding: 1.25rem 0 0;
-  border-top: 1px solid var(--contact-border, #e5e5ea);
+  border-top: 1px solid var(--contact-border, var(--ui-border));
   color: var(--apple-text, #1d1d1f);
 }
 
@@ -6637,7 +6637,7 @@ html.dark body > .blessing-modal-overlay .blessing-lyric-line {
 #contact .world-clock {
   min-width: 0;
   padding: 0.8rem 0.35rem;
-  border: 1px solid var(--contact-border, #e5e5ea);
+  border: 1px solid var(--contact-border, var(--ui-border));
   border-radius: 18px;
   background: var(--apple-bg, #ffffff);
   text-align: center;
@@ -6739,14 +6739,14 @@ html.dark body > .blessing-modal-overlay .blessing-lyric-line {
 html.dark #contact .contact-world-clocks,
 html.dark #contact .contact-panchang {
   color: var(--apple-text, #f5f5f7);
-  border-color: var(--contact-border-dark, #2c2c2e);
+  border-color: var(--contact-border-dark, var(--ui-border));
 }
 
 html.dark #contact .world-clock,
 html.dark #contact .clock-dial {
   background: #000000;
   fill: #000000;
-  border-color: var(--contact-border-dark, #2c2c2e);
+  border-color: var(--contact-border-dark, var(--ui-border));
   stroke: var(--contact-border-dark, #2c2c2e);
 }
 

@@ -33,7 +33,7 @@
   --lg-border-dark: calc(6% + (1 - var(--lg-tint)) * 10% + var(--lg-tint) * 8%);
   --theme-page-bg: #ffffff;
   --theme-card-surface: #ffffff;
-  --theme-card-border: #e5e5ea;
+  --theme-card-border: var(--ui-border);
   --theme-card-border-hover: #0071e3;
   --siri-c1: #0a84ff;
   --siri-c2: #5e5ce6;
@@ -97,7 +97,7 @@ html.dark,
 html[data-theme='dark'] {
   --theme-page-bg: #000000;
   --theme-card-surface: #000000;
-  --theme-card-border: #2c2c2e;
+  --theme-card-border: var(--ui-border);
   --theme-card-border-hover: #0a84ff;
 }
 
@@ -128,12 +128,12 @@ html[data-theme='dark'] {
   border-bottom-color: color-mix(
     in srgb,
     var(--lg-edge-light) 65%,
-    rgb(0 0 0 / 10%) 35%
+    var(--ui-border) 35%
   ) !important;
 }
 
 html.dark .global-nav.dynamic-island.scrolled {
-  border-bottom-color: color-mix(in srgb, var(--lg-edge-dark) 72%, rgb(0 0 0 / 24%) 28%) !important;
+  border-bottom-color: color-mix(in srgb, var(--lg-edge-dark) 72%, var(--ui-border) 28%) !important;
 }
 
 /* Fade hint on the scrollable nav rail ONLY when it actually overflows
@@ -301,14 +301,14 @@ html.dark #go-to-top.visible {
   background-color: var(--lg-panel-surface-light) !important;
   backdrop-filter: blur(var(--lg-blur-panel)) saturate(var(--lg-saturate)) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur-panel)) saturate(var(--lg-saturate)) !important;
-  border: 1px solid color-mix(in srgb, var(--lg-edge-light) 62%, rgb(0 0 0 / 8%) 38%) !important;
+  border: 1px solid color-mix(in srgb, var(--lg-edge-light) 62%, var(--ui-border) 38%) !important;
   box-shadow: none !important;
 }
 
 html.dark #chatbot-widget {
   background: var(--ui-surface) !important;
   background-color: var(--lg-panel-surface-dark) !important;
-  border-color: color-mix(in srgb, var(--lg-edge-dark) 78%, rgb(0 0 0 / 24%) 22%) !important;
+  border-color: color-mix(in srgb, var(--lg-edge-dark) 78%, var(--ui-border) 22%) !important;
   box-shadow: none !important;
 }
 
@@ -534,14 +534,14 @@ html.dark #chatbot-widget .thinking-content {
   background: rgb(255 255 255 / 96%);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgb(0 0 0 / 8%);
+  border: 1px solid var(--ui-border);
   box-shadow: var(--ui-shadow-floating);
   animation: writing-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 html.dark #chatbot-widget .writing-tools-popover {
   background: rgb(28 28 32 / 96%);
-  border-color: rgb(255 255 255 / 12%);
+  border-color: var(--ui-border);
   box-shadow: var(--ui-shadow-floating);
 }
 
@@ -740,7 +740,7 @@ html.dark #chatbot-widget .context-aware-chip {
   padding: 8px 12px 8px 14px !important;
   min-height: 0;
   flex-shrink: 0;
-  border-bottom: 1px solid rgb(0 0 0 / 7%);
+  border-bottom: 1px solid var(--ui-border);
   background: var(--ui-surface);
   backdrop-filter: blur(24px) saturate(1.35);
   -webkit-backdrop-filter: blur(24px) saturate(1.35);
@@ -758,7 +758,7 @@ html.dark #chatbot-widget .context-aware-chip {
 }
 
 html.dark #chatbot-widget .chatbot-header {
-  border-bottom-color: rgb(255 255 255 / 9%);
+  border-bottom-color: var(--ui-border);
   background: var(--ui-surface);
 }
 
@@ -1050,7 +1050,7 @@ html.dark #chatbot-widget .chatbot-close-btn:hover {
 html.dark #chatbot-widget .composer-status-chip {
   color: rgb(235 235 245 / 78%);
   background: rgb(255 255 255 / 8%);
-  border-color: rgb(255 255 255 / 10%);
+  border-color: var(--ui-border);
 }
 
 #chatbot-widget .composer-status-dot {
@@ -1422,7 +1422,7 @@ html.dark:not([data-lg-mode]) .a11y-toolbar__main {
 html:not(.dark) .a11y-toolbar__panel {
   background: #ffffff !important;
   background-color: #ffffff !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
@@ -1431,7 +1431,7 @@ html:not(.dark) .a11y-toolbar__panel {
 html.dark .a11y-toolbar__panel {
   background: #000000 !important;
   background-color: #000000 !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-border) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
@@ -1444,7 +1444,7 @@ html.dark .a11y-toolbar__panel {
   width: 44px !important;
   height: 44px !important;
   border-radius: 999px !important;
-  border: 1px solid rgb(0 0 0 / 10%) !important;
+  border: 1px solid var(--ui-control-border) !important;
   color: #1d1d1f !important;
   background: #ffffff !important;
   background-color: #ffffff !important;
@@ -1469,7 +1469,7 @@ html.dark .a11y-toolbar__panel button {
   color: #f5f5f7 !important;
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgb(255 255 255 / 14%) !important;
+  border-color: var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -1560,7 +1560,7 @@ html.dark .a11y-toolbar__panel button.a11y-glass-active {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   border-radius: 22px !important;
   padding: 1rem 1.05rem 1.1rem !important;
   backdrop-filter: none !important;
@@ -1574,7 +1574,7 @@ html.dark .a11y-glass-popover.lg-webgl-host {
   background: #000000 !important;
   background-color: #000000 !important;
   background-image: none !important;
-  border-color: #2c2c2e !important;
+  border-color: var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
   color: #f5f5f7 !important;
 }
@@ -1595,7 +1595,7 @@ html.dark .a11y-glass-popover.lg-webgl-host {
 html.dark .a11y-glass-popover {
   background: #000000 !important;
   background-color: #000000 !important;
-  border-color: rgb(255 255 255 / 14%) !important;
+  border-color: var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
   color: #f5f5f7 !important;
 }
@@ -1626,7 +1626,7 @@ html.dark .a11y-glass-popover .a11y-glass-title {
   html.dark #chatbot-widget,
   html.dark .a11y-toolbar,
   html.dark .a11y-glass-popover {
-    border-color: rgb(255 255 255 / 28%) !important;
+    border-color: var(--ui-border) !important;
   }
 }
 
@@ -2606,7 +2606,7 @@ html.dark[data-lg-mode='tinted']
 #projects .proj-sort-native {
   background: var(--lg-control-surface-light) !important;
   background-color: var(--lg-control-surface-light) !important;
-  border: 1px solid color-mix(in srgb, var(--lg-edge-light) 62%, rgb(0 0 0 / 8%) 38%) !important;
+  border: 1px solid color-mix(in srgb, var(--lg-edge-light) 62%, var(--ui-control-border) 38%) !important;
   backdrop-filter: saturate(var(--lg-saturate)) blur(var(--lg-blur-control)) !important;
   -webkit-backdrop-filter: saturate(var(--lg-saturate)) blur(var(--lg-blur-control)) !important;
   box-shadow: none !important;
@@ -2616,7 +2616,11 @@ html.dark #projects .proj-input-group,
 html.dark #projects .proj-sort-native {
   background: var(--lg-control-surface-dark) !important;
   background-color: var(--lg-control-surface-dark) !important;
-  border-color: color-mix(in srgb, var(--lg-edge-dark) 76%, rgb(0 0 0 / 24%) 24%) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--lg-edge-dark) 76%,
+    var(--ui-control-border) 24%
+  ) !important;
   box-shadow: none !important;
 }
 
@@ -2698,7 +2702,7 @@ html[data-lg-mode='tinted']:not(.dark) .monitor-page-nav {
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #e5e5ea !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
 }
 
@@ -2708,7 +2712,7 @@ html.dark[data-lg-mode='tinted'] .monitor-page-nav {
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-border) !important;
   box-shadow: var(--ui-shadow-floating) !important;
 }
 
@@ -2757,13 +2761,13 @@ html.dark #projects #github-projects-container .showcase-project-card {
   background: var(--ui-surface) !important;
   backdrop-filter: saturate(var(--lg-saturate)) blur(var(--lg-blur-panel)) !important;
   -webkit-backdrop-filter: saturate(var(--lg-saturate)) blur(var(--lg-blur-panel)) !important;
-  border: 1px solid color-mix(in srgb, var(--lg-edge-light) 56%, rgb(0 0 0 / 8%) 44%) !important;
+  border: 1px solid color-mix(in srgb, var(--lg-edge-light) 56%, var(--ui-border) 44%) !important;
   box-shadow: none !important;
 }
 
 html.dark #projects .projects-activity-overview {
   background: var(--ui-surface) !important;
-  border-color: color-mix(in srgb, var(--lg-edge-dark) 70%, rgb(0 0 0 / 26%) 30%) !important;
+  border-color: color-mix(in srgb, var(--lg-edge-dark) 70%, var(--ui-border) 30%) !important;
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -2843,14 +2847,14 @@ body.monitor-page .doc-link-tile {
   background-color: var(--lg-control-surface-light) !important;
   backdrop-filter: saturate(var(--lg-saturate)) blur(var(--lg-blur-control)) !important;
   -webkit-backdrop-filter: saturate(var(--lg-saturate)) blur(var(--lg-blur-control)) !important;
-  border: 1px solid color-mix(in srgb, var(--lg-edge-light) 54%, rgb(0 0 0 / 8%) 46%) !important;
+  border: 1px solid color-mix(in srgb, var(--lg-edge-light) 54%, var(--ui-border) 46%) !important;
   box-shadow: none !important;
 }
 
 html.dark body.monitor-page .doc-link-tile {
   background: var(--lg-control-surface-dark) !important;
   background-color: var(--lg-control-surface-dark) !important;
-  border-color: color-mix(in srgb, var(--lg-edge-dark) 68%, rgb(0 0 0 / 26%) 32%) !important;
+  border-color: color-mix(in srgb, var(--lg-edge-dark) 68%, var(--ui-border) 32%) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
