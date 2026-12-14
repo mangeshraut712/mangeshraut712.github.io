@@ -20,3 +20,5 @@ Use `tests/e2e/helpers/site.js` for browser navigation so local, Vercel, and Git
 The November 10, 2026 suite inventory is a dated snapshot. Test output is authoritative when cases change. The six new unit cases cover analytics destination spoofing and fixed-origin API proxy URL construction. Run `npm test` plus `npm run test:tester-army:ci` for the release gate. The full 16-project browser suite is broader and must not be implied by a critical-only pass.
 
 Local safety coverage checks non-local DB rejection, secret-safe diagnostics, blocked external DNS, filtered credentials, dry-run preservation, and symlink/escape refusal. All default test commands use the isolated runner. Notification quota tests use mocked providers; the production SQL migration was not executed.
+
+The article and case-study theme audit is available with `npx playwright test tests/e2e/article-theme-consistency.spec.js`. It discovers every published page from its owning data and checks both themes at 375, 768 and 1440 pixels, including active article reaction colors.

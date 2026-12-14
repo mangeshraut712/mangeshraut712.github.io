@@ -63,7 +63,7 @@ focus entry/restoration, Escape handling, and form error messaging.
 
 Use the original portrait and credited publisher/project images. Keep article
 reading width, contents navigation, source links, dates, tables, code copy actions,
-and image provenance. Preserve terminal code contrast and syntax semantics.
+and image provenance. Preserve terminal code contrast and syntax semantics. Article tables, evidence groups and inline-code surfaces use the shared surface and border tokens. Active reactions use the primary-action fill and on-accent text.
 Flatten decorative metadata containers without hiding useful information.
 
 ## 5. Ownership and cascade

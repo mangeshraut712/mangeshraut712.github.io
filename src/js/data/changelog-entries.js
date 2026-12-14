@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-14-article-case-study-themes',
+    date: '2026-12-14',
+    type: 'improvement',
+    title: 'Consistent article panels and reading controls',
+    summary:
+      'Every published article and case study was checked on mobile, tablet and desktop in both themes. Article tables, evidence panels, inline-code edges and section separators now follow the shared colors. Linked source cards have clearer outlines, case-study evidence links use the same theme palette, and active reactions have stronger text contrast.',
+    tags: ['design', 'blog'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'gpt-6.1-sol',
+    ide: 'Codex',
+    purpose: 'Audit every article and case study and correct remaining color and border drift.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-14-sitewide-color-cascade',
     date: '2026-12-14',
     type: 'improvement',

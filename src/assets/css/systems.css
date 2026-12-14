@@ -2391,14 +2391,14 @@ html.dark body.case-study-standalone {
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: var(--ui-weight-medium);
-  color: var(--apple-blue-dark, #0051a8);
+  color: var(--ui-accent);
   text-decoration: none;
   border: 1px solid var(--ui-control-border);
-  background: var(--systems-accent-soft);
+  background: var(--ui-surface);
 }
 
 html.dark .case-study-evidence-bar a {
-  color: var(--systems-accent);
+  color: var(--ui-accent);
 }
 
 .case-study-metrics {
