@@ -462,7 +462,12 @@ async function build() {
   ]);
   const primaryFaces = /@font-face\{font-family:"Font Awesome 6 (?:Free|Brands)";[^}]*\}/g;
   if (vendorCss.match(primaryFaces)?.length !== 3) throw new Error('Unexpected Font Awesome faces');
-  await writeFile(iconSheet, vendorCss.replace(primaryFaces, '') + subsetFaces);
+  // We ship only WOFF2; the vendor's legacy faces also reference unshipped TTF files.
+  const ttfFallbacks = /,url\(\.\.\/webfonts\/fa-[a-z0-9-]+\.ttf\) format\("truetype"\)/g;
+  await writeFile(
+    iconSheet,
+    vendorCss.replace(primaryFaces, '').replace(ttfFallbacks, '') + subsetFaces
+  );
   await writeFile(
     resolve(distDir, 'js/modules/blog-cards.js'),
     `export const blogCards = ${JSON.stringify(blogCards)};

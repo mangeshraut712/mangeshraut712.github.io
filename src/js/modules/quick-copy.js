@@ -61,21 +61,26 @@ export async function copyToClipboard(text) {
     // Fallback if clipboard API throws
   }
 
+  let previousFocus;
+  let textArea;
   try {
-    const textArea = document.createElement('textarea');
+    previousFocus = document.activeElement;
+    textArea = document.createElement('textarea');
     textArea.value = text;
     textArea.style.position = 'fixed';
     textArea.style.left = '-999999px';
     textArea.style.top = '-999999px';
     textArea.style.opacity = '0';
     document.body.appendChild(textArea);
-    textArea.focus();
+    textArea.focus({ preventScroll: true });
     textArea.select();
-    const successful = document.execCommand('copy');
-    document.body.removeChild(textArea);
-    return successful;
+    return document.execCommand('copy');
   } catch {
     return false;
+  } finally {
+    textArea?.remove();
+    if (previousFocus && previousFocus instanceof HTMLElement)
+      previousFocus.focus({ preventScroll: true });
   }
 }
 

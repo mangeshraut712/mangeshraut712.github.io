@@ -1390,7 +1390,11 @@ async function fetchLastfmTopArtists(user, apiKey, limit = 5) {
 
 async function handleMusicRecent(url, env, cors) {
   const user = url.searchParams.get('user') || env.LASTFM_USERNAME || 'mbr63';
-  const limit = Math.min(20, Math.max(1, Number(url.searchParams.get('limit') || 10)));
+  const rawLimit = url.searchParams.get('limit')?.trim();
+  const requestedLimit = rawLimit ? Number(rawLimit) : 10;
+  const limit = Number.isFinite(requestedLimit)
+    ? Math.min(20, Math.max(1, Math.trunc(requestedLimit)))
+    : 10;
   const key = (env.LASTFM_API_KEY || '').trim();
   const portfolioUser = env.LASTFM_USERNAME || 'mbr63';
   if (!key && user !== portfolioUser) {

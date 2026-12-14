@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-14-portfolio-maintenance',
+    date: '2026-12-14',
+    type: 'fix',
+    title: 'Keep your place after copying and load recent tracks reliably',
+    summary:
+      'The clipboard fallback returns focus to the original control even if copying fails. Music history now handles invalid limits. The build drops unused font URLs and the API pins a compatible logging dependency.',
+    tags: ['design', 'api', 'performance'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'GPT-6',
+    ide: 'Codex',
+    purpose: 'Integrate the outstanding fixes, refresh public work data and verify the release.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-14-selected-work',
     date: '2026-12-14',
     type: 'improvement',

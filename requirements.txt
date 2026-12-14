@@ -2,6 +2,8 @@ aiofiles==25.1.0
 cryptography==50.0.2
 fastapi==0.142.2
 httpx==0.28.1
+# FastAPI 0.142.2 passes logger metadata positionally; OTel 1.46 requires keywords.
+opentelemetry-api>=1.45.2,<1.46
 psutil==7.2.2
 pydantic==2.13.5
 python-dotenv==1.2.4
