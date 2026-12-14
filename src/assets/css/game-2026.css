@@ -115,182 +115,108 @@ html.dark .game-stage {
   border-color: transparent;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   APPLE ARCADE HEADER & SEGMENTED CONTROLS (HIG Edition)
-   ═══════════════════════════════════════════════════════════ */
-.debug-ascent-header {
+.debug-ascent-header,
+.runner-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 0.5rem;
+}
+
+.debug-ascent-header {
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.35rem 0.5rem 0.65rem;
-  border-bottom: 1px solid var(--card-border-rest, rgb(0 0 0 / 6%));
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.25rem;
 }
 
-html.dark .debug-ascent-header {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-.debug-ascent-branding {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.debug-ascent-badge-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: var(--ui-surface);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 0.95rem;
-  box-shadow: none;
-  flex-shrink: 0;
-}
-
-.debug-ascent-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.debug-ascent-series {
-  font-size: 0.64rem;
+.runner-info {
+  display: grid;
+  gap: 0.125rem;
+  color: var(--ui-text);
   font-weight: var(--ui-weight-medium);
-  text-transform: none;
-  letter-spacing: 0.04em;
-  color: #0071e3;
 }
 
-html.dark .debug-ascent-series {
-  color: #2997ff;
+#runner-hint,
+.runner-meter {
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 400;
 }
 
-.debug-ascent-title {
-  font-size: 1.05rem;
-  font-weight: var(--ui-weight-medium);
-  color: var(--text-primary, #1d1d1f);
-  letter-spacing: -0.015em;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-html.dark .debug-ascent-title {
-  color: #f5f5f7;
-}
-
-.debug-ascent-version-pill {
-  font-size: 0.64rem;
-  font-weight: var(--ui-weight-medium);
-  padding: 0.12rem 0.45rem;
-  border-radius: 9999px;
-  background: rgba(0, 113, 227, 0.1);
-  color: #0071e3;
-  border: 1px solid rgba(0, 113, 227, 0.2);
-}
-
-html.dark .debug-ascent-version-pill {
-  background: rgba(41, 151, 255, 0.15);
-  color: #2997ff;
-  border-color: rgba(41, 151, 255, 0.25);
-}
-
-/* Apple Native Segmented Pill Switcher */
 .apple-segmented-pill {
-  display: inline-flex;
-  align-items: center;
-  background: rgba(0, 0, 0, 0.05);
-  border: 1px solid var(--card-border-rest, rgba(0, 0, 0, 0.08));
-  border-radius: 9999px;
-  padding: 3px;
+  display: flex;
   gap: 2px;
+  border: 1px solid var(--ui-control-border);
+  border-radius: 12px;
+  padding: 3px;
 }
 
-html.dark .apple-segmented-pill {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.apple-segmented-btn {
-  padding: 0.35rem 0.85rem;
-  border-radius: 9999px;
-  border: none;
-  background: transparent;
-  font-size: 0.75rem;
+.apple-segmented-btn,
+.runner-controls button {
+  min-height: 44px;
+  padding: 0.375rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ui-text);
+  font-size: 0.875rem;
   font-weight: var(--ui-weight-medium);
-  color: var(--text-secondary, #6e6e73);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  min-height: 32px;
+}
+
+.runner-controls button {
+  border-color: var(--ui-control-border);
+}
+
+.apple-segmented-btn:disabled {
+  cursor: default;
+}
+
+.apple-segmented-btn:enabled:hover,
+.runner-controls button:hover {
+  border-color: var(--ui-accent);
+}
+
+.apple-segmented-btn.active,
+.runner-controls #runner-play {
+  background: var(--ui-action);
+  border-color: var(--ui-action);
+  color: var(--color-white);
+}
+
+.game-stage button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.runner-meter {
   display: flex;
   align-items: center;
-  justify-content: center;
-  user-select: none;
-  -webkit-user-select: none;
+  flex: 1 1 8rem;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-html.dark .apple-segmented-btn {
-  color: #86868b;
-}
-
-.apple-segmented-btn:hover {
-  color: var(--text-primary, #1d1d1f);
-}
-
-html.dark .apple-segmented-btn:hover {
-  color: #ffffff;
-}
-
-.apple-segmented-btn.active[data-mode='normal'] {
-  background: #0071e3;
-  color: #ffffff !important;
-  box-shadow: none;
-}
-
-.apple-segmented-btn.active[data-mode='hard'] {
-  background: #ff9500;
-  color: #ffffff !important;
-  box-shadow: none;
-}
-
-.apple-segmented-btn.active[data-mode='nightmare'] {
-  background: #ff3b30;
-  color: #ffffff !important;
-  box-shadow: none;
-}
-
-/* Specular Metallic Shine Animation for Jump */
-.specular-shine {
-  position: relative;
+#runner-progress {
+  flex: 1;
+  min-width: 0;
+  height: 0.5rem;
+  appearance: none;
+  border: none;
+  border-radius: 4px;
   overflow: hidden;
+  background: var(--ui-border);
 }
 
-.specular-shine::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: none;
-  transform: skewX(-20deg);
-  animation: none;
+#runner-progress::-webkit-progress-bar {
+  background: var(--ui-border);
 }
 
-@keyframes specularShine {
-  0%,
-  70% {
-    left: -100%;
-  }
-  100% {
-    left: 200%;
-  }
+#runner-progress::-webkit-progress-value {
+  background: var(--ui-accent);
+}
+
+#runner-progress::-moz-progress-bar {
+  background: var(--ui-accent);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -310,12 +236,6 @@ html.dark .apple-segmented-btn:hover {
     gap: 0.75rem;
     align-items: stretch;
   }
-
-  #debug-runner-canvas,
-  #debug-runner-container {
-    max-height: clamp(280px, 44vh, 400px);
-    min-height: clamp(240px, 36vh, 320px);
-  }
 }
 
 .game-play-zone {
@@ -325,28 +245,14 @@ html.dark .apple-segmented-btn:hover {
   min-width: 0;
 }
 
-/* Game Canvas Wrapper - inner frame only */
-.game-canvas-wrapper {
-  width: 100%;
-  padding: 0;
-  background: transparent;
-  border: none;
-  border-radius: 16px;
-  box-shadow: none;
-  position: relative;
-  overflow: hidden;
-}
-
-html.dark .game-canvas-wrapper {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
 .game-stage .game-canvas-wrapper {
-  border: 1px solid var(--card-border-rest, #e5e5ea);
+  position: relative;
+  width: 100%;
+  overflow: hidden;
   padding: 0.35rem;
-  background: #fff;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
 }
 
 #debug-runner-container {
@@ -364,29 +270,12 @@ html.dark .game-canvas-wrapper {
   width: 100%;
   max-width: min(100%, 920px);
   height: auto !important;
-  max-height: clamp(220px, 38vh, 360px);
-  min-height: clamp(200px, 32vh, 280px);
   aspect-ratio: 3 / 1;
   object-fit: contain;
   border-radius: 10px;
-  background: #fff !important;
-  transition:
-    box-shadow 0.3s ease,
-    border-color 0.3s ease;
+  background: var(--ui-surface) !important;
+  transition: box-shadow var(--ui-motion-fast) ease;
   outline: none;
-}
-
-html.dark .game-stage .game-canvas-wrapper {
-  background: #000;
-  border-color: var(--card-border-rest, #2c2c2e);
-}
-
-html.dark #debug-runner-container {
-  background: #000;
-}
-
-html.dark #debug-runner-canvas {
-  background: #000 !important;
 }
 
 #debug-runner-canvas:focus-visible {
@@ -444,38 +333,22 @@ html.dark .game-stat-card {
   justify-content: center;
   gap: 0.15rem;
   padding: 0.35rem 0.2rem;
-  background: rgba(0, 0, 0, 0.02);
-  border-radius: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.03);
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease;
-}
-
-html.dark .game-stat-item {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.06);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .game-stat-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: var(--ui-weight-medium);
-  text-transform: none;
-  letter-spacing: 0.04em;
   color: var(--text-secondary, #6e6e73);
   line-height: 1;
 }
 
 html.dark .game-stat-tag {
   color: #a1a1a6;
-}
-
-.game-stat-emoji {
-  font-size: 0.85rem;
-  line-height: 1;
 }
 
 .game-stat-num {
@@ -698,24 +571,6 @@ html.dark .game-leaderboard-score {
   .debug-runner-mobile-controls button:active {
     transform: scale(0.97) !important;
   }
-
-  .debug-runner-mobile-controls .debug-game-btn--jump {
-    border-bottom: 3px solid #0071e3 !important;
-    background: var(--ui-accent) !important;
-    color: #ffffff !important;
-  }
-
-  .debug-runner-mobile-controls .debug-game-btn--jump i {
-    color: #ffffff !important;
-  }
-
-  .debug-runner-mobile-controls .debug-game-btn--dash {
-    border-bottom: 3px solid #0a84ff !important;
-  }
-
-  .debug-runner-mobile-controls .debug-game-btn--duck {
-    border-bottom: 3px solid #ff9500 !important;
-  }
 }
 
 /* Coarse-pointer tablets without narrow width */
@@ -770,12 +625,28 @@ html.dark .game-leaderboard-score {
     padding: 0.3rem 0.15rem;
   }
 
-  .game-stat-tag {
-    font-size: 0.58rem;
+  .debug-runner-disclosure[open] .game-stage {
+    padding: 0.75rem;
+  }
+
+  .apple-segmented-pill {
+    width: 100%;
+  }
+
+  .apple-segmented-btn,
+  .runner-controls button {
+    flex: 1 0 auto;
+    padding-inline: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .runner-meter {
+    flex-basis: 100%;
+    order: -1;
   }
 
   .game-stat-num {
-    font-size: 0.95rem;
+    font-size: 0.8125rem;
   }
 
   .game-leaderboard.game-stat-card {

@@ -524,7 +524,7 @@ html:not(.dark) .wrapper .telegram:not(:hover):not(:focus-within) {
   color: #229ed9 !important;
 }
 html:not(.dark) .wrapper .spotify:not(:hover):not(:focus-within) {
-  color: #1db954 !important;
+  color: var(--social-brand-spotify) !important;
 }
 html:not(.dark) .wrapper .strava:not(:hover):not(:focus-within) {
   color: #fc4c02 !important;
@@ -561,7 +561,7 @@ html.dark .wrapper .telegram:not(:hover):not(:focus-within) {
   color: #229ed9 !important;
 }
 html.dark .wrapper .spotify:not(:hover):not(:focus-within) {
-  color: #1db954 !important;
+  color: var(--social-brand-spotify) !important;
 }
 html.dark .wrapper .strava:not(:hover):not(:focus-within) {
   color: #fc4c02 !important;

@@ -204,7 +204,10 @@ test('work streams distinguish builds and public security work while keeping mer
   await expect(page.locator('.work-event-context')).toContainText('Meta Global');
   await page.locator('[data-work-stream="bounties"]').click();
   await expect(page.locator('#work-repository-browser')).toBeHidden();
-  await expect(page.locator('#work-bounties')).toContainText('not presented as paid bounties');
+  await expect(page.locator('#work-bounties')).toContainText('Bugcrowd');
+  await expect(page.locator('#work-bounties h3')).toHaveText('$300 bug bounty');
+  await expect(page.locator('#work-bounties')).toContainText('separate from the bounty');
+  await expect(page.locator('#awards .award-card').first()).toContainText('Bugcrowd');
   await page.locator('.work-ledger summary').click();
   await page.locator('#work-merge-search').fill('apple/pkl-intellij');
   await expect(page.locator('#work-merge-list li')).toHaveCount(1);

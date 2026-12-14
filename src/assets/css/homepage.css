@@ -2679,7 +2679,7 @@ html.dark .hero-2026-item::before {
 .lastfm-logo {
   width: 14px;
   height: 14px;
-  color: #1db954;
+  color: var(--social-brand-spotify);
   flex-shrink: 0;
 }
 

@@ -457,18 +457,12 @@ html.dark #home #music-card .music-card-preview-link:hover .music-control-face {
   -webkit-text-fill-color: currentColor !important;
 }
 
-#home #music-card .music-card-spotify-link {
-  --spotify-hover-fill: #137e39;
-  --spotify-ink: var(--spotify-hover-fill);
-}
-
-html.dark #home #music-card .music-card-spotify-link,
-html[data-theme='dark'] #home #music-card .music-card-spotify-link {
-  --spotify-ink: #1db954;
+#home #music-card .music-card-spotify-link .music-control-face {
+  background: var(--color-black) !important;
 }
 
 #home #music-card .music-card-spotify-link .music-control-face i {
-  color: var(--spotify-ink) !important;
+  color: var(--social-brand-spotify) !important;
   -webkit-text-fill-color: currentColor !important;
 }
 
@@ -483,12 +477,11 @@ html[data-theme='dark'] #home #music-card .music-card-spotify-link {
   }
 
   #home #music-card .music-card-spotify-link:hover .music-control-face {
-    background: var(--spotify-hover-fill) !important;
-    border-color: var(--spotify-hover-fill) !important;
+    background: var(--social-brand-spotify) !important;
   }
 
   #home #music-card .music-card-spotify-link:hover .music-control-face i {
-    color: var(--color-white) !important;
+    color: var(--color-black) !important;
   }
 }
 

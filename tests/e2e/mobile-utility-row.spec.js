@@ -68,5 +68,65 @@ test('game difficulty waits for its deferred controls before accepting a tap', a
   release();
   await expect(hard).toBeEnabled();
   await hard.click();
-  await expect(hard).toHaveAttribute('aria-selected', 'true');
+  await expect(hard).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('runner keeps a paused game on return and remembers sound after reload', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#debug-runner-section');
+  const disclosure = page.locator('.debug-runner-disclosure > summary');
+  await disclosure.click();
+  const play = page.locator('#runner-play');
+  const sound = page.locator('#runner-sound');
+  await expect(sound).toBeEnabled();
+  await page
+    .locator('.game-stage')
+    .evaluate(stage => stage.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(sound).toBeInViewport({ ratio: 1 });
+  await sound.click();
+  await expect(sound).toHaveText('Sound off');
+  await play.click();
+  await expect(play).toHaveText('Pause');
+  await expect(page.locator('#debug-seg-hard')).toBeDisabled();
+  await expect(page.locator('#runner-distance')).not.toHaveText('0 m');
+  await page.keyboard.press('p');
+  await expect(play).toHaveText('Resume');
+  const pausedAt = await page.locator('#runner-distance').innerText();
+  await disclosure.click();
+  await expect(play).toBeHidden();
+  await disclosure.click();
+  await expect(play).toHaveText('Resume');
+  await expect(page.locator('#runner-distance')).toHaveText(pausedAt);
+  await play.click();
+  await expect(page.locator('#runner-distance')).not.toHaveText(pausedAt);
+  await play.click();
+  await page.locator('#runner-end').click();
+  await expect(play).toHaveText('Play again');
+  await expect(page.locator('#debug-seg-hard')).toBeEnabled();
+  await page.reload();
+  if (!(await disclosure.evaluate(el => el.parentElement.open))) await disclosure.press('Enter');
+  await expect(sound).toHaveText('Sound off');
+});
+
+test('runner shows seconds at the finish and excludes time paused', async ({ page }) => {
+  await page.goto('/');
+  const disclosure = page.locator('.debug-runner-disclosure > summary');
+  await disclosure.scrollIntoViewIfNeeded();
+  await disclosure.press('Enter');
+  await expect(page.locator('#debug-seg-hard')).toBeEnabled();
+  await page.locator('#debug-seg-hard').press('Space');
+  await page.locator('#runner-play').press('Enter');
+  await expect(page.locator('#runner-status')).toHaveText('Running');
+  await page.evaluate(() => {
+    const game = window.debugRunnerGame;
+    game.pause();
+    game.startTime = game.pausedAt - 12500;
+    game.pausedAt -= 7500;
+    game.resume();
+    game.win();
+  });
+  await expect(page.locator('#runner-status')).toHaveText(/Rooftop reached in 5\.0\d s/);
+  await expect(page.locator('#runner-distance')).toHaveText('1,000 m');
+  await expect(page.locator('#runner-progress')).toHaveJSProperty('value', 1000);
 });

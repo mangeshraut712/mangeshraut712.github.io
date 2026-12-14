@@ -1,4 +1,16 @@
 export const hackathonProjects = {
+  'maharashtra-sachet': {
+    event: 'DevDay Exchange Community Metro Hackathon · Pune',
+    evidence: 'https://github.com/mangeshraut712/maharashtra-sachet#readme',
+  },
+  bolsalon: {
+    event: 'Wispr × Scaler Build for Bharat · prototype',
+    evidence: 'https://github.com/mangeshraut712/bolsalon#readme',
+  },
+  'briefgate-promptwars': {
+    event: 'PromptWars · preparation prototype, not submitted',
+    evidence: 'https://github.com/mangeshraut712/briefgate-promptwars#readme',
+  },
   fieldfix: {
     event: 'Meta Global AI Developer Hackathon 2026',
     evidence: 'https://github.com/mangeshraut712/fieldfix#readme',

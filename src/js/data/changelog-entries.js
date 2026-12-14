@@ -54,6 +54,24 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-14-home-and-runner',
+    date: '2026-12-14',
+    type: 'improvement',
+    title: 'A simpler home and better controls for Debug Runner',
+    summary:
+      'The centered profile is back across screen sizes. Projects includes three more hackathon builds, and Awards now lists the $300 Bugcrowd bounty. Spotify uses the same green in both themes. Debug Runner shows distance, remembers sound settings and pauses the clock when you leave.',
+    tags: ['design', 'other'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'GPT-6',
+    ide: 'Codex',
+    purpose:
+      'Restore the profile layout, refresh public work and fix timing and controls in Debug Runner.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-14-public-data-sync',
     date: '2026-12-14',
     type: 'improvement',

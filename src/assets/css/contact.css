@@ -710,7 +710,7 @@ html.dark .contact-social-pill.x-twitter .social-icon-box {
   color: #ffffff;
 }
 .contact-social-pill.spotify .social-icon-box {
-  background: #1db954;
+  background: var(--social-brand-spotify);
   color: #ffffff;
 }
 .contact-social-pill.strava .social-icon-box {
@@ -763,7 +763,7 @@ html.dark .contact-social-pill.whoop .social-icon-box {
   border-color: #229ed9;
 }
 .contact-social-pill.spotify:hover {
-  border-color: #1db954;
+  border-color: var(--social-brand-spotify);
 }
 .contact-social-pill.strava:hover {
   border-color: #fc4c02;
@@ -3547,9 +3547,9 @@ html[data-theme='dark'] #music-content .listen-now-mini__artist {
 }
 
 #music-content .listen-now-mini__artist:hover {
-  border-color: #1db954;
-  color: #1db954 !important;
-  -webkit-text-fill-color: #1db954;
+  border-color: var(--social-brand-spotify);
+  color: var(--ui-text) !important;
+  -webkit-text-fill-color: currentColor;
 }
 
 #music-content .listen-now-meta {
@@ -5774,7 +5774,7 @@ html.dark .currently-poster-empty {
 
 .currently-spotify-icon {
   font-size: 2rem !important;
-  color: #1db954 !important;
+  color: var(--social-brand-spotify) !important;
 }
 
 .currently-tracks-display-contents {

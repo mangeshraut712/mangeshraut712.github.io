@@ -118,7 +118,7 @@ SECTION_HINTS = {
     "projects": "projects github portfolio applications software systems standouts",
     "education": "education drexel university degree gpa pune sppu msbte transcript",
     "publications": "publications research paper real time face emotion recognition system ijfgcn 2020 rtfers",
-    "awards": "awards honors achievements graduate academic distinction student of the year",
+    "awards": "awards bugcrowd bounty bugbounty honors achievements graduate academic distinction student of the year",
     "recommendations": "recommendations testimonials endorsements managers peers colleagues",
     "certifications": "certifications aws oracle tensorflow deeplearning",
     "blog": "blog writing articles technical writings open x google io apple devday vulcan",

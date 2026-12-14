@@ -156,7 +156,7 @@ Every surface and section of this portfolio is fully integrated:
   • #projects: Standout applications (mangeshrautarchive, Gravity-SaaS-Agent, ai-ml-portfolio, HindAI, agent-console, Stanford-CS336).
   • #education: Drexel University (MSCS, GPA 3.91/4.0), Savitribai Phule Pune University (BE Computer Engineering).
   • #publications: RTFERS (Real-Time Face Emotion Recognition System, IJFGCN 2020).
-  • #awards: Graduate Academic Distinction, Student of the Year.
+  • #awards: $300 Bugcrowd bounty (December 2026, report private), Graduate Academic Distinction, Student of the Year.
   • #recommendations: Manager and peer endorsements.
   • #certifications: AWS Solutions Architect, Oracle Java SE, DeepLearning.AI TensorFlow.
   • #blog: Interactive catalogue containing all 22 articles above.

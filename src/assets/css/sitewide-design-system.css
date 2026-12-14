@@ -37,7 +37,7 @@
   --social-brand-leetcode: #ffa116;
   --social-brand-snapchat: #fffc00;
   --social-brand-telegram: #229ed9;
-  --social-brand-spotify: #1db954;
+  --social-brand-spotify: #1ed760;
   --social-brand-strava: #fc4c02;
   --social-brand-whoop: #000000;
   --social-brand-anthropic: #d97757;
@@ -2768,8 +2768,8 @@ html.dark .wrapper .x:focus-within .tooltip::before {
 .wrapper .spotify:hover,
 .wrapper .spotify:focus-within {
   background: var(--social-brand-spotify) !important;
-  border-color: var(--social-brand-spotify) !important;
-  color: #fff !important;
+  border-color: var(--ui-control-border) !important;
+  color: var(--color-black) !important;
 }
 
 .wrapper .spotify:hover .tooltip,
@@ -2777,7 +2777,7 @@ html.dark .wrapper .x:focus-within .tooltip::before {
 .wrapper .spotify:hover .tooltip::before,
 .wrapper .spotify:focus-within .tooltip::before {
   background: var(--social-brand-spotify) !important;
-  color: #fff !important;
+  color: var(--color-black) !important;
 }
 
 .wrapper .strava:hover,

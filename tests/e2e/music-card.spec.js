@@ -63,15 +63,18 @@ test.describe('Apple Music Card — Permanent Compact Player & UX Polish', () =>
     // 3. Capture screenshot in Light mode
     await safeScreenshot(page, 'music_card_permanent_light.png');
 
-    // 4. Test Spotify hover state — icon must be crisp white on green background
+    await expect(spotifyLink.locator('i')).toHaveCSS('color', 'rgb(30, 215, 96)');
     await spotifyLink.hover();
     await page.waitForTimeout(400);
 
     const spotifyIconColor = await spotifyLink.locator('i').evaluate(el => {
       return window.getComputedStyle(el).color;
     });
-    // In CSS rgb(255, 255, 255) is white
-    expect(spotifyIconColor).toBe('rgb(255, 255, 255)');
+    await expect(spotifyLink.locator('.music-control-face')).toHaveCSS(
+      'background-color',
+      'rgb(30, 215, 96)'
+    );
+    expect(spotifyIconColor).toBe('rgb(0, 0, 0)');
 
     await safeScreenshot(page, 'music_card_spotify_hover.png');
 
@@ -89,7 +92,7 @@ test.describe('Apple Music Card — Permanent Compact Player & UX Polish', () =>
     const darkSpotifyIconColor = await spotifyLink.locator('i').evaluate(el => {
       return window.getComputedStyle(el).color;
     });
-    expect(darkSpotifyIconColor).toBe('rgb(255, 255, 255)');
+    expect(darkSpotifyIconColor).toBe('rgb(0, 0, 0)');
     await safeScreenshot(page, 'music_card_spotify_hover_dark.png');
   });
 

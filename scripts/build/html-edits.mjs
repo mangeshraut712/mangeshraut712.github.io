@@ -38,27 +38,3 @@ export function removePageComments(html) {
     if (node.nodeName === '#comment' && !/^\s*\[?if\b/i.test(node.data)) return '';
   });
 }
-
-// Keep the original URLs usable in development and for the full-size dialog.
-export function addWorkCoverSources(html) {
-  const previews = new Map();
-  const markup = rewrite(html, (node, location) => {
-    if (node.tagName !== 'img' || !location.attrs['data-work-cover']) return;
-    const attrs = Object.fromEntries(node.attrs.map(attr => [attr.name, attr.value]));
-    if (!/^assets\/images\/repo-screenshots\/[a-z0-9.-]+\.webp$/.test(attrs.src)) {
-      throw new Error('Expected a local project cover');
-    }
-    const small = attrs.src.replace(/\.webp$/, '-720.webp');
-    previews.set(attrs.src, small);
-    const auto = attrs.loading === 'lazy' ? 'auto, ' : '';
-    const sizes =
-      auto + '(min-width: 1220px) 672px, (min-width: 1024px) 54vw, (min-width: 672px) 640px, 100vw';
-    const marker = location.attrs['data-work-cover'];
-    return (
-      html.slice(location.startOffset, marker.startOffset) +
-      `srcset="${small} 720w, ${attrs.src} 1440w" sizes="${sizes}"` +
-      html.slice(marker.endOffset, location.endOffset)
-    );
-  });
-  return { markup, previews };
-}

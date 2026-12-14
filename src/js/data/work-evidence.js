@@ -1,11 +1,17 @@
 import { contribution, repository } from './work-evidence-records.js';
 
 export const workEvidence = {
-  verifiedAt: '2026-12-14T11:19:29.100Z',
+  verifiedAt: '2026-12-14T11:58:42.670Z',
   query:
     'author:mangeshraut712 is:pr is:merged is:public -user:mangeshraut712 -user:dayx61 -user:Roojool',
   excludedOwners: ['mangeshraut712', 'dayx61', 'roojool'],
   contributions: [
+    contribution({
+      repository: 'YousufFFFF/indic-rag-hallu',
+      number: 73,
+      title: 'fix: validate GPU notebook settings before cloning',
+      mergedAt: '2026-12-14T11:49:02Z',
+    }),
     contribution({
       repository: 'arhxam/whoburnedmore',
       number: 40,
@@ -1268,6 +1274,64 @@ export const workEvidence = {
   ],
   repositories: [
     repository({
+      id: 1496264338,
+      name: 'partwise',
+      description:
+        'Local orchestrator for parallel Claude Code agents: a git worktree per part, AI code review by a separate critic run on every part, a fail-closed guard, and by default nothing merges without your yes.',
+      size: 4612,
+      license: { spdx_id: 'AGPL-3.0' },
+      updated_at: '2026-12-14T11:56:38Z',
+      pushed_at: '2026-12-14T11:57:42Z',
+      fork: true,
+    }),
+    repository({
+      id: 1496245271,
+      name: 'AegisRoute',
+      description:
+        'Local-first AI agent memory, cross-agent handoff & MCP server, and optional external proxy support',
+      size: 0,
+      license: { spdx_id: 'MIT' },
+      updated_at: '2026-12-14T11:39:48Z',
+      pushed_at: '2026-12-14T11:14:03Z',
+      fork: true,
+    }),
+    repository({
+      id: 1496245128,
+      name: 'agent-memory-mini',
+      description:
+        'Tiny file-based session memory for coding agents: remember, recall, list, summarise. No server, no API key, no GPU.',
+      homepage: '',
+      size: 2019,
+      license: { spdx_id: 'MIT' },
+      updated_at: '2026-12-14T11:39:38Z',
+      pushed_at: '2026-12-14T11:52:54Z',
+      fork: true,
+    }),
+    repository({
+      id: 1496232289,
+      name: 'ignite-sports-club',
+      description:
+        'Official web portal and digital platform for IGNITE SPORTS CLUB - EST. 2026. Cinematic college athletics, varsity teams, schedules, and club registration.',
+      homepage: 'https://ignite-sports-club-ten.vercel.app/',
+      size: 26696,
+      license: { spdx_id: 'NOASSERTION' },
+      updated_at: '2026-12-14T11:27:58Z',
+      pushed_at: '2026-12-14T11:28:34Z',
+      fork: true,
+    }),
+    repository({
+      id: 1496225736,
+      name: 'agent-office',
+      description:
+        'Office files for the AI products you build: create, edit and read Word, Excel and PowerPoint from TypeScript. AI SDK tools, engine libraries and an MCP server.',
+      homepage: 'https://github.com/vatson-ai/agent-office#readme',
+      size: 7483,
+      license: { spdx_id: 'Apache-2.0' },
+      updated_at: '2026-12-14T11:22:02Z',
+      pushed_at: '2026-12-14T11:22:34Z',
+      fork: true,
+    }),
+    repository({
       id: 1496206697,
       name: 'ACRMapGenerator',
       description:
@@ -1295,7 +1359,7 @@ export const workEvidence = {
       name: 'mid-call-messaging',
       description: 'Send SMS and WhatsApp links mid-call from a Sent Voice agent (TypeScript)',
       homepage: 'https://docs.sent.dm',
-      size: 2370,
+      size: 2340,
       license: { spdx_id: 'MIT' },
       updated_at: '2026-12-14T10:40:09Z',
       pushed_at: '2026-12-14T10:48:24Z',
@@ -1306,7 +1370,7 @@ export const workEvidence = {
       name: 'compose',
       description:
         'Talk to one agent and it runs a whole software team for you, shipping the way real teams do. Product decisions, Linear tickets, wireframes, specs and estimates, tests first, parallel builds, code review, QA, and plans that change as the team learns.',
-      size: 10919,
+      size: 10999,
       license: { spdx_id: 'MIT' },
       updated_at: '2026-12-14T10:31:33Z',
       pushed_at: '2026-12-14T10:33:31Z',
@@ -1316,7 +1380,7 @@ export const workEvidence = {
       id: 1496164395,
       name: 'indic-rag-hallu',
       description: 'Claim-level hallucination detection for RAG in low-resource Indic languages',
-      size: 5786,
+      size: 5845,
       license: { spdx_id: 'Apache-2.0' },
       updated_at: '2026-12-14T10:26:57Z',
       pushed_at: '2026-12-14T10:44:46Z',
@@ -1342,7 +1406,7 @@ export const workEvidence = {
       size: 8551,
       license: { spdx_id: 'MIT' },
       updated_at: '2026-12-14T09:31:43Z',
-      pushed_at: '2026-12-14T09:32:49Z',
+      pushed_at: '2026-12-14T11:32:51Z',
       fork: true,
     }),
     repository({
@@ -1941,7 +2005,7 @@ export const workEvidence = {
       language: 'JavaScript',
       size: 50,
       updated_at: '2026-12-06T21:04:24Z',
-      pushed_at: '2026-12-06T21:04:21Z',
+      pushed_at: '2026-12-14T11:58:18Z',
     }),
     repository({
       id: 1441893839,
@@ -2259,7 +2323,7 @@ export const workEvidence = {
       open_issues_count: 13,
       size: 867,
       updated_at: '2026-11-21T20:50:14Z',
-      pushed_at: '2026-12-13T05:55:12Z',
+      pushed_at: '2026-12-14T11:48:02Z',
     }),
     repository({
       id: 1466911309,
@@ -2469,7 +2533,7 @@ export const workEvidence = {
       size: 30971,
       license: { spdx_id: 'Apache-2.0' },
       updated_at: '2026-11-12T09:04:36Z',
-      pushed_at: '2026-12-14T06:19:00Z',
+      pushed_at: '2026-12-14T11:35:19Z',
     }),
     repository({
       id: 1124285012,
@@ -2537,11 +2601,10 @@ export const workEvidence = {
         'webmcp',
       ],
       stargazers_count: 1,
-      open_issues_count: 7,
       size: 111810,
       license: { spdx_id: 'MIT' },
       updated_at: '2026-11-12T07:48:30Z',
-      pushed_at: '2026-12-14T11:09:23Z',
+      pushed_at: '2026-12-14T11:27:32Z',
     }),
     repository({
       id: 820679555,
@@ -2636,7 +2699,7 @@ export const workEvidence = {
       size: 413,
       license: { spdx_id: 'MIT' },
       updated_at: '2026-11-10T22:10:25Z',
-      pushed_at: '2026-12-13T05:19:17Z',
+      pushed_at: '2026-12-14T11:42:54Z',
     }),
     repository({
       id: 1071323410,
@@ -2717,7 +2780,7 @@ export const workEvidence = {
       size: 377,
       license: { spdx_id: 'MIT' },
       updated_at: '2026-11-10T20:54:19Z',
-      pushed_at: '2026-12-09T10:20:26Z',
+      pushed_at: '2026-12-14T11:35:14Z',
     }),
     repository({
       id: 1134444862,
@@ -3156,7 +3219,7 @@ export const workEvidence = {
       size: 1164,
       license: { spdx_id: 'MIT' },
       updated_at: '2026-11-03T12:49:32Z',
-      pushed_at: '2026-12-08T10:15:04Z',
+      pushed_at: '2026-12-14T11:48:08Z',
     }),
     repository({
       id: 1309763390,

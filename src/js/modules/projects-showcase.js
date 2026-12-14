@@ -722,7 +722,8 @@ export async function initProjectShowcase({ username = DEFAULT_USERNAME } = {}) 
     };
 
     const streamButtons = [...document.querySelectorAll('[data-work-stream]')];
-    streamButtons.forEach(button =>
+    streamButtons.forEach(button => {
+      button.disabled = false;
       button.addEventListener('click', () => {
         activeStream = button.dataset.workStream;
         for (const item of streamButtons)
@@ -743,8 +744,8 @@ export async function initProjectShowcase({ username = DEFAULT_USERNAME } = {}) 
           clearFilters();
           button.focus({ preventScroll: true });
         }
-      })
-    );
+      });
+    });
 
     const getDisplayRepos = () => {
       const sorted = getFilteredSortedRepos();

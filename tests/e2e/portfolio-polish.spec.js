@@ -10,6 +10,8 @@ for (const width of [375, 768, 1440]) {
       await page.addInitScript(value => localStorage.setItem('theme', value), theme);
       await gotoSite(page, '/');
       await page.locator('#awards').scrollIntoViewIfNeeded();
+      await page.getByRole('button', { name: /view more awards/i }).click();
+      await expect(page.locator('.award-card').last()).toBeVisible();
       for (const card of await page.locator('.award-card').all()) {
         await expect.poll(async () => (await card.boundingBox()).height).toBeLessThan(750);
       }

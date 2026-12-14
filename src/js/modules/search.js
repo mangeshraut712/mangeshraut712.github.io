@@ -186,7 +186,7 @@ class PortfolioSearch {
         icon: 'fa-book',
       },
       {
-        selector: '[id="awards"] .award-item',
+        selector: '[id="awards"] .award-card',
         type: 'Award',
         icon: 'fa-trophy',
       },
@@ -211,7 +211,11 @@ class PortfolioSearch {
           element.getAttribute('aria-label') ||
           '';
         const description =
-          Array.from(element.querySelectorAll('p, .blog-summary'))
+          Array.from(
+            element.querySelectorAll(
+              type === 'Award' ? '.award-meta p, .award-description' : 'p, .blog-summary'
+            )
+          )
             .map(p => p.textContent)
             .join(' ') || '';
 

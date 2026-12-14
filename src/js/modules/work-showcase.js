@@ -45,10 +45,10 @@ export function renderWorkShowcase() {
     root.querySelector('#work-merge-status').textContent =
       `${filtered.length} merged contribution${filtered.length === 1 ? '' : 's'}${query ? ' matching your search' : ''}`;
   });
-  const security = document.getElementById('work-bounties');
+  const security = document.querySelector('#work-bounties .work-security-list');
   if (security)
-    security.innerHTML = `<div class="work-security-intro"><span class="work-eyebrow">Bug bounties & responsible disclosure</span><h3>Security work.<br>Evidence first.</h3><p>No public bounty award or disclosure acknowledgement has been verified for this showcase yet.</p><p>The merged fixes below are public security-related engineering contributions. They are not presented as paid bounties or vulnerability awards.</p></div><ul class="work-security-list">${publicSecurityWork
+    security.innerHTML = publicSecurityWork
       .filter(url => byUrl.has(url))
       .map(url => row(byUrl.get(url)))
-      .join('')}</ul>`;
+      .join('');
 }

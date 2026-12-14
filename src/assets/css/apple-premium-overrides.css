@@ -2821,32 +2821,21 @@ html.dark .apple-3d-project:hover {
   gap: 0.65rem !important;
 }
 
-#debug-runner-section .debug-game-btn:not(.debug-game-btn--jump) {
-  background: #ffffff !important;
-  border: 1px solid var(--card-border-rest, #e5e5ea) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+#debug-runner-section .debug-game-btn {
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ui-control-border) !important;
   padding: 0 !important;
 }
 
 #debug-runner-section .debug-game-btn.debug-game-btn--jump {
-  background: var(--ui-accent) !important;
-  border: 1px solid #0071e3 !important;
-  border-bottom: 3px solid #005bb5 !important;
-  color: #ffffff !important;
-  padding: 0 !important;
+  background: var(--ui-action) !important;
+  border-color: var(--ui-action) !important;
+  color: var(--ui-on-accent) !important;
 }
 
-html.dark #debug-runner-section .debug-game-btn:not(.debug-game-btn--jump) {
-  background: #000000 !important;
-  border-color: var(--card-border-rest, #2c2c2e) !important;
-}
-
-html.dark #debug-runner-section .debug-game-btn.debug-game-btn--jump {
-  background: var(--ui-accent) !important;
-  border: 1px solid #0a84ff !important;
-  border-bottom: 3px solid #005bb5 !important;
-  color: #ffffff !important;
+#debug-runner-section .debug-game-btn--jump i {
+  color: var(--ui-on-accent) !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
 /* Global Section Spacing & Airy Heading Styles - De-congestion Phase */
@@ -3393,19 +3382,9 @@ html.dark .contact-link-item:hover .icon-box.location {
 }
 
 /* --- Stat/Game Icons --- */
-.game-stat-emoji {
-  font-size: 32px !important;
-  line-height: 1 !important;
-  filter: none !important;
-}
-
 .stat-item i {
   color: #ff6b6b !important;
   font-size: 0.7rem !important;
-}
-
-html.dark .game-stat-emoji {
-  filter: none !important;
 }
 
 /* --- General Icon Visibility Fix --- */
@@ -3692,7 +3671,7 @@ html.dark .theme-toggle:hover {
 .lastfm-logo {
   width: 14px;
   height: 14px;
-  color: #1db954;
+  color: var(--social-brand-spotify);
   flex-shrink: 0;
 }
 

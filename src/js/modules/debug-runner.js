@@ -60,7 +60,6 @@ class DebugRunner {
     this.baseSpeed =
       this.difficulty === 'nightmare' ? 10.5 : this.difficulty === 'hard' ? 8.6 : 6.8;
     this.speed = this.baseSpeed;
-    this.level = 1;
     this.gameLoop = null;
     this.groundY = 320;
     this.dev = null;
@@ -74,7 +73,6 @@ class DebugRunner {
     this.phaseCloak = false;
     this.phaseCloakUntil = 0;
     this.trail = [];
-    this.isMobile = this.detectMobile();
     this.mobileControls = null;
     this.frame = 0;
     this.bestTimes = {
@@ -96,7 +94,6 @@ class DebugRunner {
     this.lastFrameTime = 0;
     this.nightMode = false;
     this.screenShake = 0;
-    this.showLevelMessageUntil = 0;
     this.gravity = 0.82;
     this.fastFallVelocity = 14;
 
@@ -125,7 +122,7 @@ class DebugRunner {
 
     // Audio & Sound
     this.audioCtx = null;
-    this.muted = false;
+    this.muted = safeStorage.getItem('debugRunnerMuted') === 'true';
 
     // Lifecycle cleanup
     this.abortController = new AbortController();
@@ -188,18 +185,6 @@ class DebugRunner {
     this.initSpeedLines();
     this.setupA11yMotionListener();
     this.setupGamepadListeners();
-  }
-
-  detectMobile() {
-    if (typeof window === 'undefined') return false;
-    return (
-      (window.matchMedia &&
-        (window.matchMedia('(pointer: coarse)').matches ||
-          window.matchMedia('(max-width: 768px)').matches)) ||
-      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent || ''
-      )
-    );
   }
 
   setupA11yMotionListener() {
@@ -370,38 +355,62 @@ class DebugRunner {
     this.createMobileControls();
     this.setupSegmentedControls();
 
-    // Click handler for sound toggle and start triggers
+    this.playButton = document.getElementById('runner-play');
+    this.soundButton = document.getElementById('runner-sound');
+    this.status = document.getElementById('runner-status');
+    this.hint = document.getElementById('runner-hint');
+    this.progress = document.getElementById('runner-progress');
+    this.distanceLabel = document.getElementById('runner-distance');
+    const options = { signal: this.abortController.signal };
+    this.endButton = document.getElementById('runner-end');
+    this.endButton.addEventListener(
+      'click',
+      () => {
+        if (!this.paused) return;
+        this.paused = false;
+        this.gameOver = true;
+        this.stop();
+        this.persistHighScore();
+        this.playButton.focus({ preventScroll: true });
+      },
+      options
+    );
+    this.playButton.disabled = false;
+    this.soundButton.disabled = false;
+    this.playButton.addEventListener(
+      'click',
+      () => {
+        if (!this.gameRunning) this.start();
+        else if (this.paused) this.resume();
+        else this.pause();
+        if (!this.paused) this.canvas.focus({ preventScroll: true });
+      },
+      options
+    );
+    this.soundButton.addEventListener(
+      'click',
+      () => {
+        this.muted = !this.muted;
+        safeStorage.setItem('debugRunnerMuted', String(this.muted));
+        this.syncSound();
+        if (!this.muted) this.playSound('powerup');
+        if (this.gameRunning && !this.paused) this.canvas.focus({ preventScroll: true });
+      },
+      options
+    );
     this.canvas.addEventListener(
       'click',
-      e => {
-        this.canvas.focus();
-        const rect = this.canvas.getBoundingClientRect();
-        const clickX = ((e.clientX - rect.left) / rect.width) * this.canvas.width;
-        const clickY = ((e.clientY - rect.top) / rect.height) * this.canvas.height;
-
-        // Audio toggle button area (top right)
-        if (clickX >= 1130 && clickX <= 1180 && clickY >= 15 && clickY <= 65) {
-          this.muted = !this.muted;
-          this.vibrate(12);
-          if (!this.muted && this.audioCtx && this.audioCtx.state === 'suspended') {
-            this.audioCtx.resume();
-          }
-          this.playSound('powerup');
-          if (!this.gameRunning && this.ctx) this.render();
-          return;
-        }
-
-        if (!this.gameRunning || this.gameOver || this.won) {
-          this.start();
-        }
+      () => {
+        this.canvas.focus({ preventScroll: true });
+        if (!this.gameRunning) this.start();
+        else if (this.paused) this.resume();
       },
-      { signal: this.abortController.signal }
+      options
     );
-
+    this.syncSound();
+    this.syncControls();
     this.updateTheme();
     this.setupThemeObserver();
-    this.render();
-    this.drawStartScreen();
     this.updateSideStats();
 
     this.renderLeaderboard();
@@ -542,8 +551,43 @@ class DebugRunner {
     this.toastUntil = performance.now() + durationMs;
   }
 
+  syncSound() {
+    this.soundButton.textContent = this.muted ? 'Sound off' : 'Sound on';
+    this.soundButton.setAttribute('aria-pressed', String(!this.muted));
+    this.soundButton.setAttribute('aria-label', 'Sound');
+  }
+
+  syncControls() {
+    const modes = {
+      normal: 'Endless run',
+      hard: '1,000 m with checkpoints',
+      nightmare: '1,000 m without checkpoints',
+    };
+    this.endButton.hidden = !this.paused;
+    this.hint.textContent = modes[this.difficulty];
+    if (this.won) {
+      this.playButton.textContent = 'Play again';
+      this.status.textContent = `Rooftop reached in ${this.clearTime.toFixed(2)} s`;
+      this.hint.textContent = this.deaths === 1 ? '1 reset' : `${this.deaths} resets`;
+    } else if (this.gameOver) {
+      this.playButton.textContent = 'Play again';
+      this.status.textContent = `Run ended at ${Math.floor(this.distance)} m`;
+    } else if (this.gameRunning) {
+      this.playButton.textContent = this.paused ? 'Resume' : 'Pause';
+      this.status.textContent = this.paused ? 'Paused' : 'Running';
+    } else {
+      this.playButton.textContent = 'Start run';
+      this.status.textContent = 'Ready to run';
+    }
+    document.querySelectorAll('.apple-segmented-btn').forEach(button => {
+      button.disabled = this.gameRunning;
+    });
+  }
+
   setDifficulty(mode) {
-    if (!['normal', 'hard', 'nightmare'].includes(mode)) return;
+    if (this.gameRunning || !['normal', 'hard', 'nightmare'].includes(mode)) return;
+    this.gameOver = false;
+    this.won = false;
     this.difficulty = mode;
     safeStorage.setItem('debugRunnerDifficulty', mode);
 
@@ -562,16 +606,11 @@ class DebugRunner {
       if (btn) {
         const isActive = m === mode;
         btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       }
     });
 
-    if (!this.gameRunning || this.gameOver || this.won) {
-      this.drawStartScreen();
-    } else {
-      this.start();
-    }
-    this.showToast(`Selected: ${mode.toUpperCase()} Mode`);
+    this.syncControls();
   }
 
   setupSegmentedControls() {
@@ -582,7 +621,7 @@ class DebugRunner {
         btn.disabled = false;
         const isActive = mode === this.difficulty;
         btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         btn.addEventListener(
           'click',
           e => {
@@ -670,16 +709,7 @@ class DebugRunner {
       });
     }
 
-    if (!this.gameRunning && this.ctx) {
-      if (this.gameOver) {
-        this.drawGameOver();
-      } else if (this.paused) {
-        this.render();
-        this.drawPauseOverlay();
-      } else {
-        this.drawStartScreen();
-      }
-    }
+    if (this.ctx && (!this.gameRunning || this.paused)) this.render();
   }
 
   getActivePalette() {
@@ -748,26 +778,26 @@ class DebugRunner {
         btn.style.transform = 'scale(1)';
       };
 
-      btn.addEventListener('touchstart', start, {
-        passive: true,
-        signal: this.abortController.signal,
-      });
-      btn.addEventListener('mousedown', start, {
-        passive: true,
-        signal: this.abortController.signal,
-      });
-      btn.addEventListener('touchend', end, {
-        passive: true,
-        signal: this.abortController.signal,
-      });
-      btn.addEventListener('mouseup', end, {
-        passive: true,
-        signal: this.abortController.signal,
-      });
-      btn.addEventListener('mouseleave', end, {
-        passive: true,
-        signal: this.abortController.signal,
-      });
+      const options = { signal: this.abortController.signal };
+      btn.addEventListener(
+        'pointerdown',
+        event => {
+          if (event.button !== 0 || this.paused) return;
+          btn.setPointerCapture(event.pointerId);
+          start();
+        },
+        options
+      );
+      btn.addEventListener('lostpointercapture', end, options);
+      btn.addEventListener(
+        'click',
+        event => {
+          if (event.detail !== 0 || this.paused) return;
+          start();
+          end();
+        },
+        options
+      );
     };
 
     const duckBtn = this.createControlButton('SLIDE', 'duck');
@@ -781,7 +811,6 @@ class DebugRunner {
     bindAction(dashBtn, () => this.dash());
 
     const jumpBtn = this.createControlButton('JUMP', 'jump');
-    jumpBtn.classList.add('specular-shine');
     bindAction(jumpBtn, () => this.jump());
 
     wrapper.appendChild(duckBtn);
@@ -824,6 +853,12 @@ class DebugRunner {
   }
 
   updateSideStats() {
+    const meters = Math.floor(this.distance);
+    if (this.lastMeters !== meters) {
+      this.distanceLabel.textContent = `${meters.toLocaleString('en-US')} m`;
+      this.progress.value = this.difficulty === 'normal' ? meters % this.totalDistance : meters;
+      this.lastMeters = meters;
+    }
     const highScoreValue = Math.floor(this.highScore / 10);
     if (this.highScoreDisplay && this.lastUiHighScore !== highScoreValue) {
       this.highScoreDisplay.textContent = highScoreValue;
@@ -839,36 +874,28 @@ class DebugRunner {
 
     // Air Dash readiness or Combo
     let dashLabel = 'Ready';
-    let dashColor = '#30d158';
     if (this.dev && !this.dev.dashReady) {
       dashLabel = `${this.dev.dashCooldown.toFixed(1)}s`;
-      dashColor = '#86868b';
     } else if (this.comboMultiplier > 1) {
       dashLabel = `${this.comboMultiplier}x 🔥`;
-      dashColor = '#0071e3';
     }
 
     if (this.comboDisplay && this.lastUiCombo !== dashLabel) {
       this.comboDisplay.textContent = dashLabel;
-      this.comboDisplay.style.color = dashColor;
       this.lastUiCombo = dashLabel;
     }
 
     // Current floor/stage or boost
     const curStage = this.stages[this.stageIdx] || this.stages[0];
-    let boostLabel = `0${curStage.id} ${curStage.name}`;
-    let boostColor = curStage.color;
+    let boostLabel = `${curStage.id} / ${this.stages.length}`;
     if (this.phaseCloak) {
       boostLabel = '⚡ Stash';
-      boostColor = '#00e5ff';
     } else if (this.invincible) {
       boostLabel = '🛡️ Shield';
-      boostColor = '#ffd60a';
     }
 
     if (this.boostDisplay && this.lastUiBoost !== boostLabel) {
       this.boostDisplay.textContent = boostLabel;
-      this.boostDisplay.style.color = boostColor;
       this.lastUiBoost = boostLabel;
     }
   }
@@ -910,7 +937,7 @@ class DebugRunner {
       if (e.type === 'keydown') {
         if (e.code === 'KeyP' || e.code === 'Escape') {
           e.preventDefault();
-          if (!this.gameRunning || this.gameOver || this.won) return;
+          if (e.repeat || !this.gameRunning || this.gameOver || this.won) return;
           if (this.paused) this.resume();
           else this.pause();
           return;
@@ -1075,10 +1102,10 @@ class DebugRunner {
     this.score = 0;
     this.stageIdx = 0;
     this.deaths = 0;
+    this.syncControls();
     this.startTime = performance.now();
     this.clearTime = 0;
     this.speed = this.baseSpeed;
-    this.level = 1;
     this.obstacles = [];
     this.powerUps = [];
     this.particles = [];
@@ -1089,7 +1116,6 @@ class DebugRunner {
     this.lastFrameTime = 0;
     this.nightMode = false;
     this.screenShake = 0;
-    this.showLevelMessageUntil = 0;
     this.invincible = false;
     this.invincibleUntil = 0;
     this.phaseCloak = false;
@@ -1103,7 +1129,7 @@ class DebugRunner {
     this.resetHero();
     this.updateSideStats();
     this.playSound('powerup');
-    this.showToast(`Ascent Started: ${this.difficulty.toUpperCase()} Mode`);
+    this.toastUntil = 0;
 
     if (this.touchDuckTimer) {
       clearTimeout(this.touchDuckTimer);
@@ -1127,6 +1153,7 @@ class DebugRunner {
 
   stop() {
     this.gameRunning = false;
+    this.syncControls();
     if (this.gameLoop) {
       cancelAnimationFrame(this.gameLoop);
       this.gameLoop = null;
@@ -1138,7 +1165,6 @@ class DebugRunner {
     if (!this.won) {
       this.playSound('gameover');
       this.vibrate([60, 120, 60]);
-      this.drawGameOver();
     }
   }
 
@@ -1162,18 +1188,24 @@ class DebugRunner {
   pause() {
     if (!this.gameRunning || this.gameOver || this.paused || this.won) return;
     this.paused = true;
+    this.pausedAt = performance.now();
+    this.syncControls();
     if (this.gameLoop) {
       cancelAnimationFrame(this.gameLoop);
       this.gameLoop = null;
     }
     this.lastFrameTime = 0;
     this.render();
-    this.drawPauseOverlay();
   }
 
   resume() {
     if (!this.gameRunning || !this.paused || this.gameOver || this.won) return;
+    const pausedFor = performance.now() - this.pausedAt;
+    this.startTime += pausedFor;
+    if (this.invincible) this.invincibleUntil += pausedFor;
+    if (this.phaseCloak) this.phaseCloakUntil += pausedFor;
     this.paused = false;
+    this.syncControls();
     this.lastFrameTime = 0;
 
     if (this.gameLoop) cancelAnimationFrame(this.gameLoop);
@@ -1235,6 +1267,7 @@ class DebugRunner {
     const frameScale = dt * 60;
 
     this.pollGamepad();
+    if (this.paused) return;
 
     // Background music loop
     if (this.gameRunning && !this.paused && !this.muted) {
@@ -1292,6 +1325,7 @@ class DebugRunner {
 
     // Distance tracking & 6-Floor Stage Advancement
     this.distance += this.speed * dt * 5;
+    if (this.difficulty !== 'normal') this.distance = Math.min(this.distance, this.totalDistance);
     this.score = Math.floor(this.distance * 10);
     if (this.score > this.highScore) {
       this.highScore = this.score;
@@ -1562,6 +1596,10 @@ class DebugRunner {
   win() {
     if (this.won) return;
     this.won = true;
+    this.distance = this.totalDistance;
+    this.score = this.totalDistance * 10;
+    this.highScore = Math.max(this.score, this.highScore);
+    this.updateSideStats();
     this.gameRunning = false;
     if (this.gameLoop) {
       cancelAnimationFrame(this.gameLoop);
@@ -1585,7 +1623,7 @@ class DebugRunner {
 
     this.persistHighScore();
     this.recordLeaderboardEntry();
-    this.drawWinScreen();
+    this.syncControls();
   }
 
   checkCollisions() {
@@ -2342,79 +2380,10 @@ class DebugRunner {
       this.ctx.fillText('🎮 GAMEPAD READY', 30, 134);
     }
 
-    // Interactive Audio Speaker Icon (top right)
-    this.ctx.fillStyle = this.muted ? '#ff3b30' : palette.accent;
-    this.ctx.beginPath();
-    this.ctx.arc(1155, 35, 18, 0, Math.PI * 2);
-    this.ctx.fillStyle = this.muted ? 'rgba(255, 59, 48, 0.1)' : 'rgba(0, 113, 227, 0.15)';
-    this.ctx.fill();
-    this.ctx.strokeStyle = this.muted ? '#ff3b30' : palette.accent;
-    this.ctx.lineWidth = 1.5;
-    this.ctx.stroke();
-
-    // Speaker Shape
-    this.ctx.fillStyle = this.muted ? '#ff3b30' : palette.text;
-    this.ctx.beginPath();
-    this.ctx.moveTo(1146, 31);
-    this.ctx.lineTo(1151, 31);
-    this.ctx.lineTo(1156, 26);
-    this.ctx.lineTo(1156, 44);
-    this.ctx.lineTo(1151, 39);
-    this.ctx.lineTo(1146, 39);
-    this.ctx.closePath();
-    this.ctx.fill();
-
-    if (this.muted) {
-      this.ctx.strokeStyle = '#ff3b30';
-      this.ctx.lineWidth = 2;
-      this.ctx.beginPath();
-      this.ctx.moveTo(1160, 31);
-      this.ctx.lineTo(1166, 37);
-      this.ctx.moveTo(1166, 31);
-      this.ctx.lineTo(1160, 37);
-      this.ctx.stroke();
-    } else {
-      this.ctx.strokeStyle = palette.text;
-      this.ctx.lineWidth = 1.5;
-      this.ctx.beginPath();
-      this.ctx.arc(1154, 35, 6, -Math.PI / 3, Math.PI / 3);
-      this.ctx.stroke();
-      this.ctx.beginPath();
-      this.ctx.arc(1154, 35, 10, -Math.PI / 3, Math.PI / 3);
-      this.ctx.stroke();
-    }
-
-    // Level progress bar
-    const nextLevelScore = this.level * 1200;
-    const prevLevelScore = (this.level - 1) * 1200;
-    const progress = Math.max(
-      0,
-      Math.min(1, (this.score - prevLevelScore) / (nextLevelScore - prevLevelScore))
-    );
-
-    const barWidth = 200;
-    const barHeight = 8;
-    const barX = this.canvas.width / 2 - barWidth / 2;
-    const barY = 35;
-
-    this.ctx.fillStyle = this.nightMode || palette.bg === '#050508' ? '#1c1c1e' : '#e5e7eb';
-    this.drawRoundRect(this.ctx, barX, barY, barWidth, barHeight, 4);
-    this.ctx.fill();
-
-    const gradFill = this.ctx.createLinearGradient(barX, 0, barX + barWidth, 0);
-    gradFill.addColorStop(0, '#00E5FF');
-    gradFill.addColorStop(1, palette.accent);
-    this.ctx.fillStyle = gradFill;
-    const fillWidth = barWidth * progress;
-    if (fillWidth > 1) {
-      this.drawRoundRect(this.ctx, barX, barY, fillWidth, barHeight, 4);
-      this.ctx.fill();
-    }
-
-    this.ctx.fillStyle = palette.textSecondary;
-    this.ctx.font = 'bold 11px monospace';
+    this.ctx.fillStyle = palette.text;
+    this.ctx.font = '500 22px -apple-system, sans-serif';
     this.ctx.textAlign = 'center';
-    this.ctx.fillText(`LEVEL ${this.level}`, this.canvas.width / 2, 28);
+    this.ctx.fillText(this.stages[this.stageIdx].name, this.canvas.width / 2, 45);
     this.ctx.textAlign = 'left';
 
     if (this.phaseCloak) {
@@ -2427,21 +2396,6 @@ class DebugRunner {
       this.ctx.fillText('🛡️ SHIELD ACTIVE', this.canvas.width - 290, 45);
     }
     this.ctx.restore();
-
-    // 15. Level Up Banner
-    if (this.showLevelMessageUntil && Date.now() < this.showLevelMessageUntil) {
-      this.ctx.save();
-      this.ctx.fillStyle = this.colors.accent;
-      this.ctx.font = 'bold 42px monospace';
-      this.ctx.textAlign = 'center';
-      this.ctx.shadowColor = this.colors.accent;
-      this.ctx.shadowBlur = 20;
-      this.ctx.fillText(`LEVEL ${this.level}`, this.canvas.width / 2, 160);
-      this.ctx.font = '16px monospace';
-      this.ctx.fillStyle = '#ffffff';
-      this.ctx.fillText('⚡ SPEED BOOST INITIATED ⚡', this.canvas.width / 2, 200);
-      this.ctx.restore();
-    }
 
     // 16. Floating Texts
     this.floatingTexts.forEach(ft => {
@@ -2502,115 +2456,6 @@ class DebugRunner {
     }
   }
 
-  drawAppleCard(title, subtitle, action, accentColor = '#0071e3') {
-    const palette = this.getActivePalette();
-    const isDark = palette.bg === '#050508';
-    const cardWidth = Math.min(this.canvas.width - 60, 520);
-    const cardHeight = 260;
-    const cx = (this.canvas.width - cardWidth) / 2;
-    const cy = (this.canvas.height - cardHeight) / 2;
-
-    this.ctx.save();
-    // Backdrop overlay
-    this.ctx.fillStyle = isDark ? 'rgba(5, 5, 8, 0.85)' : 'rgba(255, 255, 255, 0.85)';
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-    // Frosted Apple Card
-    this.ctx.fillStyle = isDark ? 'rgba(28, 28, 30, 0.92)' : 'rgba(255, 255, 255, 0.95)';
-    this.ctx.shadowColor = isDark ? 'rgba(0, 0, 0, 0.6)' : 'rgba(0, 0, 0, 0.15)';
-    this.ctx.shadowBlur = 32;
-    this.ctx.shadowOffsetY = 12;
-    this.drawRoundRect(this.ctx, cx, cy, cardWidth, cardHeight, 20);
-    this.ctx.fill();
-    this.ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)';
-    this.ctx.lineWidth = 1.5;
-    this.ctx.stroke();
-
-    // Title
-    this.ctx.shadowBlur = 0;
-    this.ctx.shadowOffsetY = 0;
-    this.ctx.fillStyle = accentColor;
-    this.ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-    this.ctx.textAlign = 'center';
-    this.ctx.fillText(title, this.canvas.width / 2, cy + 65);
-
-    // Subtitle
-    this.ctx.fillStyle = isDark ? '#a1a1a6' : '#6e6e73';
-    this.ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-    this.ctx.fillText(subtitle, this.canvas.width / 2, cy + 115);
-
-    // Action Capsule Button
-    const btnW = 240;
-    const btnH = 44;
-    const btnX = (this.canvas.width - btnW) / 2;
-    const btnY = cy + 160;
-    this.ctx.fillStyle = accentColor;
-    this.ctx.shadowColor = accentColor;
-    this.ctx.shadowBlur = 18;
-    this.drawRoundRect(this.ctx, btnX, btnY, btnW, btnH, 22);
-    this.ctx.fill();
-    this.ctx.shadowBlur = 0;
-
-    this.ctx.fillStyle = '#ffffff';
-    this.ctx.font = '600 15px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-    this.ctx.fillText(action, this.canvas.width / 2, btnY + 27);
-    this.ctx.restore();
-  }
-
-  drawStartScreen() {
-    const modeUpper = this.difficulty.toUpperCase();
-    const accent =
-      this.difficulty === 'nightmare'
-        ? '#ff3b30'
-        : this.difficulty === 'hard'
-          ? '#ff9500'
-          : '#0071e3';
-    const subtitle =
-      this.difficulty === 'normal'
-        ? 'NORMAL MODE (ENDLESS) · SPACE / TAP TO RUN FOR HIGH SCORE'
-        : `${modeUpper} MODE · SPACE / TAP TO ASCEND (0 → 1,000m)`;
-    const action = this.isMobile ? 'Tap to Launch' : 'Press SPACE to Start';
-    this.drawAppleCard('DEBUG ASCENT', subtitle, action, accent);
-  }
-
-  drawPauseOverlay() {
-    const palette = this.getActivePalette();
-    const isDark = palette.bg === '#050508';
-    this.ctx.fillStyle = isDark ? 'rgba(5, 5, 8, 0.72)' : 'rgba(245, 245, 247, 0.72)';
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    this.ctx.save();
-    this.ctx.fillStyle = palette.text;
-    this.ctx.font = 'bold 48px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-    this.ctx.textAlign = 'center';
-    this.ctx.fillText('PAUSED', this.canvas.width / 2, this.canvas.height / 2 - 10);
-    this.ctx.font = '16px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-    this.ctx.fillStyle = palette.accent;
-    this.ctx.fillText(
-      this.hasGamepad ? 'Press Start or SPACE to resume' : 'Press P or SPACE to resume',
-      this.canvas.width / 2,
-      this.canvas.height / 2 + 35
-    );
-    this.ctx.restore();
-  }
-
-  drawWinScreen() {
-    const elapsedSec = (this.clearTime / 1000).toFixed(2);
-    const deathsText = this.deaths === 0 ? 'Flawless Run (0 resets)' : `${this.deaths} resets`;
-    const subtitle = `1,000m Cleared in ${elapsedSec}s · ${deathsText} · ${this.difficulty.toUpperCase()}`;
-    const action = this.isMobile ? 'Tap to Replay' : 'Press SPACE to Replay';
-    this.drawAppleCard('RESET PRESSED!', subtitle, action, '#34c759');
-  }
-
-  drawGameOver() {
-    const fallenMeters =
-      this.difficulty === 'normal'
-        ? Math.floor(this.distance)
-        : Math.min(1000, Math.floor(this.distance));
-    const subtitle = `Failed at ${fallenMeters}m · Checkpoint Reset · ${this.difficulty.toUpperCase()}`;
-    const action = this.isMobile ? 'Tap to Retry' : 'Press SPACE to Retry';
-    this.drawAppleCard('DEPLOYMENT FAILED', subtitle, action, '#ff3b30');
-  }
-
   destroy() {
     if (this.gameLoop) {
       cancelAnimationFrame(this.gameLoop);
@@ -2666,22 +2511,12 @@ const initDebugRunner = () => {
   container.appendChild(canvas);
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      game.pause();
-    } else if (!disclosure || disclosure.open) {
-      game.resume();
-    }
+    if (document.hidden) game.pause();
   });
 
   const observer = new IntersectionObserver(
     entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting && (!disclosure || disclosure.open)) {
-          game.resume();
-        } else {
-          game.pause();
-        }
-      });
+      if (entries.some(entry => entry.intersectionRatio < 0.1)) game.pause();
     },
     { threshold: 0.1 }
   );

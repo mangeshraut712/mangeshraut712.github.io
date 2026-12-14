@@ -2,7 +2,6 @@ const EAGER_MODULES = [
   '../modules/section-preview.js',
   '../modules/blessing-media-modal.js',
   '../modules/resume-dropdown.js',
-  '../modules/selected-work.js',
 ];
 
 /** Paint-visible polish — CSS already shows content; defer class sweeps off TBT path.
@@ -262,7 +261,6 @@ const MODULE_IMPORTERS = {
     import('../modules/blessing-media-modal.js').then(module => {
       module.initBlessingMediaModal?.();
     }),
-  '../modules/selected-work.js': () => import('../modules/selected-work.js'),
   '../modules/resume-dropdown.js': () =>
     import('../modules/resume-dropdown.js').then(module => {
       module.initResumeDropdown?.();

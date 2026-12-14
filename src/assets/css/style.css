@@ -122,7 +122,7 @@
   --leetcode-color: #ffa116;
   --snapchat-color: #fffc00;
   --telegram-color: #229ed9;
-  --spotify-color: #1db954;
+  --spotify-color: var(--social-brand-spotify);
   --strava-color: #fc4c02;
   --whoop-color: #000000;
   --card-surface-light: #fff;

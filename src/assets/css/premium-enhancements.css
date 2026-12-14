@@ -505,8 +505,8 @@ html.dark a[href*='github'] i {
 .footer-social a[href*='spotify'],
 .social-link[href*='spotify'],
 a[href*='spotify'] i {
-  color: #1db954 !important;
-  -webkit-text-fill-color: #1db954 !important;
+  color: var(--social-brand-spotify) !important;
+  -webkit-text-fill-color: var(--social-brand-spotify) !important;
 }
 
 .footer-social a[href*='youtube'],
