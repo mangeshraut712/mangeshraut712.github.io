@@ -4,7 +4,8 @@ import { dirname, resolve, join, relative } from 'path';
 import { mkdir, readdir, stat, readFile, writeFile } from 'fs/promises';
 import { execSync } from 'child_process';
 import { transform } from 'esbuild';
-import { inlineHeadScripts, removePageComments } from './html-edits.mjs';
+import sharp from 'sharp';
+import { addWorkCoverSources, inlineHeadScripts, removePageComments } from './html-edits.mjs';
 import { blogCards, retiredBlogPosts } from '../../src/js/modules/blog-cards.js';
 import { blogPosts } from '../../src/js/modules/blog-data.js';
 import { changelogEntries, getChangelogUpdatedAt } from '../../src/js/data/changelog-entries.js';
@@ -278,7 +279,7 @@ async function populateChangelogMeta(distDir) {
   await writeFile(changelogPath, updated, 'utf8');
 }
 
-async function bundleAboveFoldCss(distDir) {
+async function prepareHomepage(distDir) {
   await Promise.all([
     bundleCssGroup(distDir, HERO_CRITICAL_CSS, 'hero-critical.bundle.css'),
     bundleCssGroup(distDir, PREMIUM_DEFERRED_CSS, 'premium-deferred.bundle.css'),
@@ -286,7 +287,16 @@ async function bundleAboveFoldCss(distDir) {
   ]);
 
   const indexPath = resolve(distDir, 'index.html');
-  let html = await readFile(indexPath, 'utf8');
+  const { markup, previews } = addWorkCoverSources(await readFile(indexPath, 'utf8'));
+  await Promise.all(
+    [...previews].map(([source, preview]) =>
+      sharp(resolve(distDir, source))
+        .resize(720)
+        .webp({ quality: 82 })
+        .toFile(resolve(distDir, preview))
+    )
+  );
+  let html = markup;
 
   for (const relPath of ABOVE_FOLD_CSS) {
     const fileName = relPath.split('/').pop();
@@ -482,7 +492,7 @@ export const retiredBlogPosts = ${JSON.stringify(retiredBlogPosts)};
   );
 
   console.log('⚡ Minifying copied CSS/JS assets ...');
-  await bundleAboveFoldCss(distDir);
+  await prepareHomepage(distDir);
   await populateChangelogMeta(distDir);
   await injectApiKeys(distDir);
   await syncServiceWorkerCacheVersion(distDir);

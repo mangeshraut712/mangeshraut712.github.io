@@ -125,6 +125,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [
 
 ### 5.1 Coding agent and purpose
 
+On 2026-12-14, Codex (GPT-6 family, GPT-6.3 Astra selected in the desktop app) added the selected work gallery, keyboard and swipe navigation, Quick Look dialogs and responsive project covers. The preview links work without JavaScript. Per-response reasoning mode and token usage are unavailable.
+
 On 2026-12-14, GPT-6.3 Astra in Codex added changelog search, improved navigation and touch targets, corrected Monitor contrast, refreshed test counts and dated usage figures, and repaired music artwork fallback. The Codex thread identifies the selected coding model. Per-response reasoning mode and token usage are unavailable. AssistMe uses its own [runtime policy](api/chat_policy.json).
 
 On 2026-12-14, GPT-6 / Codex fixed fast keyboard navigation in the command palette, restored focus on dismissal, and enlarged the close target to 44px. Exact model variant, reasoning mode, and token usage are unavailable.

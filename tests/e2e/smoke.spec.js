@@ -105,7 +105,9 @@ test.describe('Chrome smoke tests', () => {
     const metrics = await page.locator('#home').evaluate(home => {
       const layout = home.querySelector('.hero-layout-wrapper');
       const layoutStyle = layout ? getComputedStyle(layout) : null;
-      const layoutBox = layout?.getBoundingClientRect();
+      const layoutBox = home.querySelector('.hero-intro-wrapper').getBoundingClientRect();
+      const profile = layout.getBoundingClientRect();
+      const work = home.querySelector('#selected-work').getBoundingClientRect();
       const homeBox = home.getBoundingClientRect();
       const aboutBox = document.querySelector('#about')?.getBoundingClientRect();
       const boxes = [
@@ -127,6 +129,7 @@ test.describe('Chrome smoke tests', () => {
         clientWidth: home.clientWidth,
         layoutDisplay: layoutStyle?.display ?? '',
         layoutDirection: layoutStyle?.flexDirection ?? '',
+        workGap: innerWidth >= 1024 ? work.left - profile.right : work.top - profile.bottom,
         centerDelta: layoutBox
           ? Math.abs(layoutBox.left + layoutBox.width / 2 - window.innerWidth / 2)
           : Number.POSITIVE_INFINITY,
@@ -142,6 +145,7 @@ test.describe('Chrome smoke tests', () => {
     expect(metrics.layoutDisplay).toBe('flex');
     expect(metrics.layoutDirection).toBe('column');
     expect(metrics.centerDelta).toBeLessThanOrEqual(6);
+    expect(metrics.workGap).toBeGreaterThanOrEqual(24);
     expect(metrics.homeBottom).toBeGreaterThanOrEqual(metrics.viewportHeight - 1);
     expect(metrics.aboutTop).toBeGreaterThanOrEqual(metrics.viewportHeight - 1);
     expect(metrics.largestGap).toBeLessThan(32);

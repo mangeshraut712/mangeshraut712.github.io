@@ -14,8 +14,7 @@ section#home.hero-section.home-hero {
   box-sizing: border-box !important;
 }
 
-#home > .container-fluid,
-#home .hero-intro-wrapper {
+#home > .container-fluid {
   display: flex !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -28,12 +27,51 @@ section#home.hero-section.home-hero {
   overflow: visible !important;
 }
 
+#home .hero-intro-wrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 4vw, 64px);
+  width: min(100%, 76rem);
+  max-width: 76rem;
+  margin-inline: auto;
+  align-items: center;
+}
+
+@media (width >= 1024px) {
+  #home-heading.hero-name .hero-name-text {
+    font-size: clamp(2.75rem, 4.25vw, 3.75rem) !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  #home.hero-section .hero-actions .hero-cta {
+    padding-inline: clamp(12px, 1.15vw, 18px) !important;
+    min-width: 0 !important;
+  }
+
+  #home.hero-section .hero-description .hero-work-shortcut {
+    display: none !important;
+  }
+}
+
+@media (width < 1024px) {
+  #home .hero-intro-wrapper {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 40rem);
+    gap: 32px;
+  }
+
+  #home .hero-layout-wrapper {
+    min-height: calc(100svh - 8rem) !important;
+  }
+}
+
 #home.hero-section .hero-layout-wrapper {
   display: flex !important;
   gap: clamp(0.75rem, 1.8vh, 1.4rem) !important;
   width: min(100%, 52rem) !important;
   max-width: 52rem !important;
-  min-height: 0 !important;
+  min-width: 0;
   height: auto !important;
   margin: 0 auto !important;
   padding: 0 !important;
@@ -321,6 +359,17 @@ html body #home.hero-section .hero-actions {
   gap: 1rem !important;
 }
 
+#home .hero-description-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
+  vertical-align: top;
+  color: var(--ui-accent);
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
 #home .hero-cta {
   min-height: 46px !important;
   margin: 0 !important;
@@ -522,7 +571,7 @@ html.dark body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary:hov
 
   #home.hero-section .hero-layout-wrapper {
     position: relative !important;
-    top: -0.75rem !important;
+    top: 0 !important;
     gap: 0.875rem !important;
     width: 100% !important;
     max-width: 30rem !important;
@@ -534,8 +583,13 @@ html.dark body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary:hov
       padding: 0.85rem 0.75rem 1.25rem !important;
     }
 
+    /* Leave the bottom dock clear before the first scroll. */
+    #home .hero-intro-wrapper {
+      gap: 6rem;
+    }
+
     #home.hero-section .hero-layout-wrapper {
-      top: -2.25rem !important;
+      min-height: calc(100svh - 11rem) !important;
       gap: 0.55rem !important;
     }
 

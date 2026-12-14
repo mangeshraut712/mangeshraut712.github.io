@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-14-selected-work',
+    date: '2026-12-14',
+    type: 'improvement',
+    title: 'Preview three projects from the homepage',
+    summary:
+      'Swipe through selected work or use the arrow keys. Quick Look opens a larger image, project results and the technology stack. Each title leads to a full case study.',
+    tags: ['design', 'performance'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'GPT-6 (GPT-6.3 Astra selected in the app)',
+    ide: 'Codex',
+    purpose: 'Build accessible project previews, generate WebP covers and fix resume menu spacing.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-14-site-navigation-and-changelog-search',
     date: '2026-12-14',
     type: 'improvement',

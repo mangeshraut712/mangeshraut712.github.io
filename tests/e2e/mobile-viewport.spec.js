@@ -192,8 +192,12 @@ test.describe('Mobile viewport fit', () => {
     const layout = await page.evaluate(() => {
       const projects = document.querySelector('.hero-cta-secondary')?.getBoundingClientRect();
       const resume = document.querySelector('.resume-dropdown-wrapper')?.getBoundingClientRect();
+      const work = document.querySelector('#selected-work').getBoundingClientRect();
+      const shortcut = document.querySelector('.hero-work-shortcut a').getBoundingClientRect();
       const about = document.querySelector('#about')?.getBoundingClientRect();
       return {
+        workTop: work.top,
+        shortcutHeight: shortcut.height,
         projectsTop: projects?.top ?? Number.POSITIVE_INFINITY,
         resumeTop: resume?.top ?? Number.NEGATIVE_INFINITY,
         resumeBottom: resume?.bottom ?? Number.POSITIVE_INFINITY,
@@ -203,6 +207,8 @@ test.describe('Mobile viewport fit', () => {
     });
 
     expect(layout.projectsTop).toBeLessThan(layout.resumeTop);
+    expect(layout.workTop).toBeGreaterThanOrEqual(layout.viewportHeight);
+    expect(layout.shortcutHeight).toBeGreaterThanOrEqual(44);
     expect(layout.resumeBottom).toBeLessThanOrEqual(layout.viewportHeight + 10);
     expect(layout.aboutTop).toBeGreaterThanOrEqual(layout.viewportHeight - 1);
   });
@@ -301,13 +307,13 @@ test.describe('Mobile viewport fit', () => {
     const layout = await page.evaluate(() => {
       const nav = document.querySelector('#global-nav')?.getBoundingClientRect();
       const hero = document.querySelector('.hero-layout-wrapper')?.getBoundingClientRect();
-      const home = document.querySelector('#home')?.getBoundingClientRect();
+      const work = document.querySelector('#selected-work')?.getBoundingClientRect();
       const about = document.querySelector('#about')?.getBoundingClientRect();
       const heroLayout = document.querySelector('.hero-layout-wrapper');
       const heroText = document.querySelector('.hero-text-block');
       return {
         topGap: (hero?.top ?? Number.POSITIVE_INFINITY) - (nav?.bottom ?? 0),
-        bottomGap: (home?.bottom ?? 0) - (hero?.bottom ?? Number.POSITIVE_INFINITY),
+        bottomGap: (work?.top ?? 0) - (hero?.bottom ?? Number.POSITIVE_INFINITY),
         heroBottom: hero?.bottom ?? Number.POSITIVE_INFINITY,
         aboutTop: about?.top ?? Number.NEGATIVE_INFINITY,
         viewportHeight: window.innerHeight,

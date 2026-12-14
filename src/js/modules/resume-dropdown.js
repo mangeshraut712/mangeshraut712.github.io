@@ -188,7 +188,7 @@ export function initResumeDropdown() {
       menu.style.zIndex = '12050';
       menu.style.margin = '0';
       menu.style.bottom = 'auto';
-      menu.style.top = `${Math.round(toggleRect.bottom + gap)}px`;
+      menu.style.top = `${Math.ceil(toggleRect.bottom + gap)}px`;
       menu.style.overflowY = 'visible';
       menu.dataset.placement = 'bottom';
     } finally {
