@@ -87,6 +87,170 @@ function trustedImageHref(url) {
   return extractTrustedMediaUrl(url) || (isTrustedImageUrl(url) ? String(url).trim() : '');
 }
 
+const RICH_SLOT_MARKER = '§RICHSLOT';
+const FENCE_LINE_RE = /\n {0,3}(?:`{3,}|~{3,})/;
+
+// Display blocks: opener at a line start (≤3 spaces, so 4-space indented code is
+// never matched), closer ends its line. The body may contain newlines and blank lines
+// but never the closing delimiter, so a failed match cannot run past it.
+const BLOCK_MATH_RULES = [
+  /^ {0,3}\$\$((?:\\[\s\S]|\$(?!\$)|[^\\$])+?)\$\$[ \t]*(?:\n|$)/,
+  /^ {0,3}\\\[((?:\\(?!\])[\s\S]|[^\\])+?)\\\][ \t]*(?:\n|$)/,
+];
+
+// Inline math. Bodies exclude backticks so a candidate can never reach into a code span.
+const INLINE_MATH_RULES = [
+  { re: /^\$\$((?:\\[\s\S]|\$(?!\$)|[^\\$`])+?)\$\$/, display: true },
+  { re: /^\\\[((?:\\(?!\])[\s\S]|[^\\`])+?)\\\]/, display: true },
+  { re: /^\\\(((?:\\(?!\))[\s\S]|[^\\`])+?)\\\)/, display: false },
+  // Keep the existing single-dollar syntax while stopping before literal code.
+  { re: /^\$(?!\$)([^\n$`]+?)\$(?!\$)/, display: false },
+];
+
+const BLANK_LINE_RE = /\n[ \t]*\n/;
+
+// True when a code span opened in `prefix` (the open paragraph/text) closes in `src`.
+function codeSpanContinues(tokenizer, prefix, src) {
+  const blank = src.search(BLANK_LINE_RE); // spans never cross a blank line
+  const text = `${prefix}\n${blank === -1 ? src : src.slice(0, blank)}`;
+  const candidates = /\\|`+/g; // whole backtick runs, as Marked's inline text does
+  let match;
+  while ((match = candidates.exec(text)) !== null && match.index < prefix.length) {
+    const rest = text.slice(match.index);
+    const token = tokenizer.escape(rest) || tokenizer.codespan(rest);
+    if (!token) continue;
+    if (token.type === 'codespan' && match.index + token.raw.length > prefix.length) return true;
+    candidates.lastIndex = match.index + token.raw.length;
+  }
+  return false;
+}
+
+function createMathExtensions(renderMath) {
+  return [
+    {
+      name: 'mathBlock',
+      level: 'block',
+      // Only report openers at a line start. marked cuts the paragraph here; if the
+      // block then fails, it re-merges the clipped paragraph with the original "\n".
+      start(src) {
+        const blank = src.search(BLANK_LINE_RE);
+        const block = blank === -1 ? src : src.slice(0, blank);
+        const candidates = /\\|`+|\n {0,3}(?:\$\$|\\\[)/g;
+        let match;
+        while ((match = candidates.exec(block)) !== null) {
+          if (match[0].startsWith('\n')) return match.index + 1;
+          const rest = block.slice(match.index);
+          const token = this.lexer.tokenizer.escape(rest) || this.lexer.tokenizer.codespan(rest);
+          if (token) candidates.lastIndex = match.index + token.raw.length;
+        }
+        return undefined;
+      },
+      tokenizer(src, tokens) {
+        const previous = tokens.at(-1);
+        if (
+          (previous?.type === 'paragraph' || previous?.type === 'text') &&
+          codeSpanContinues(this.lexer.tokenizer, previous.text, src)
+        )
+          return undefined;
+        for (const rule of BLOCK_MATH_RULES) {
+          const match = rule.exec(src);
+          if (!match) continue;
+          const body = match[1];
+          const lastLine = body.slice(body.lastIndexOf('\n') + 1);
+          if (body.includes('\n') && !/^ {0,3}$/.test(lastLine)) return undefined;
+          // A stray "$$" line must not swallow a later fence (e.g. `echo $$`) or a slot.
+          if (FENCE_LINE_RE.test(`\n${body}`) || body.includes(RICH_SLOT_MARKER)) return undefined;
+          const text = body.trim();
+          if (!text) return undefined;
+          return { type: 'mathBlock', raw: match[0], text };
+        }
+        return undefined;
+      },
+      renderer(token) {
+        // Same DOM shape the old path produced for a top-level $$…$$ line.
+        return `<p>${renderMath(token.text, true)}</p>\n`;
+      },
+    },
+    {
+      name: 'mathInline',
+      level: 'inline',
+      start(src) {
+        const index = src.search(/\$|\\[([]/);
+        return index === -1 ? undefined : index;
+      },
+      tokenizer(src) {
+        if (this.lexer.state.inRawBlock) return undefined; // raw <code>/<pre>/<kbd>
+        for (const { re, display } of INLINE_MATH_RULES) {
+          const match = re.exec(src);
+          if (!match) continue;
+          const text = match[1].trim();
+          if (!text) return undefined;
+          return { type: 'mathInline', raw: match[0], text, displayMode: display };
+        }
+        return undefined;
+      },
+      renderer(token) {
+        return renderMath(token.text, token.displayMode);
+      },
+    },
+  ];
+}
+
+// GFM removes escaped pipes before it tokenizes table cells. Recover the
+// original TeX for actual math tokens without changing literal text or code.
+function restoreTableMath(table) {
+  const lines = table.raw.split('\n');
+  const rows = [table.header, ...table.rows];
+  rows.forEach((cells, rowIndex) => {
+    const raw = lines[rowIndex === 0 ? 0 : rowIndex + 1] || '';
+    let text = '';
+    const boundaries = [0];
+    for (let index = 0; index < raw.length;) {
+      const pipePair = raw[index] === '\\' && raw[index + 1] === '|';
+      let runStart = index;
+      while (pipePair && runStart > 0 && raw[runStart - 1] === '\\') runStart--;
+      if (pipePair && (index - runStart) % 2 === 0) {
+        text += '|';
+        index += 2;
+      } else {
+        text += raw[index++];
+      }
+      boundaries.push(index);
+    }
+
+    const updates = [];
+    const restore = (tokens, from, limit) => {
+      let cursor = from;
+      for (const token of tokens) {
+        if (!token.raw) continue;
+        const start = text.indexOf(token.raw, cursor);
+        if (start === -1) return false;
+        const end = start + token.raw.length;
+        if (end > limit) return false;
+        if (token.type === 'mathInline') {
+          const original = raw.slice(boundaries[start], boundaries[end]);
+          const width = original.startsWith('$') && !original.startsWith('$$') ? 1 : 2;
+          updates.push([token, original.slice(width, -width).trim()]);
+        } else if (token.tokens && !restore(token.tokens, start, end)) {
+          return false;
+        }
+        cursor = end;
+      }
+      return true;
+    };
+
+    let cursor = 0;
+    for (const cell of cells) {
+      const start = text.indexOf(cell.text, cursor);
+      if (start === -1) return;
+      const end = start + cell.text.length;
+      if (!restore(cell.tokens, start, end)) return;
+      cursor = end;
+    }
+    for (const [token, original] of updates) token.text = original;
+  });
+}
+
 class MarkdownService {
   constructor() {
     this._configured = false;
@@ -129,7 +293,9 @@ class MarkdownService {
       pedantic: false,
     });
 
-    marked.use(markedFootnote());
+    marked.use({
+      extensions: createMathExtensions((tex, display) => this._renderMathSegment(tex, display)),
+    });
     marked.use({
       extensions: [
         {
@@ -154,6 +320,7 @@ class MarkdownService {
         {
           name: 'detailsBlock',
           level: 'block',
+          childTokens: ['tokens'],
           start(src) {
             return src.match(/^:{3,}/)?.index;
           },
@@ -164,19 +331,24 @@ class MarkdownService {
               type: 'detailsBlock',
               raw: match[0],
               summary: match[1].trim(),
-              text: match[2].trim(),
+              tokens: this.lexer.blockTokens(match[2]),
             };
           },
           renderer(token) {
-            const inner = marked.parse(token.text);
+            const inner = this.parser.parse(token.tokens);
             return `<details class="rich-details"><summary>${escapeHtml(token.summary)}</summary><div class="rich-details-body">${inner}</div></details>`;
           },
         },
       ],
     });
 
+    const renderTable = marked.Renderer.prototype.table;
     marked.use({
       renderer: {
+        table(token) {
+          restoreTableMath(token);
+          return renderTable.call(this, token);
+        },
         image({ href, title, text }) {
           const safeHref = trustedImageHref(href);
           if (!safeHref) {
@@ -186,53 +358,21 @@ class MarkdownService {
           const alt = escapeHtml(text || 'inline image');
           return `<figure class="rich-inline-media"><img src="${escapeHtml(safeHref)}" alt="${alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${titleAttr} /></figure>`;
         },
-        link({ href, title, text }) {
+        link({ href, title, tokens }) {
+          const label = this.parser.parseInline(tokens);
           if (!href || !SAFE_URL_PATTERN.test(href)) {
-            return text;
+            return label;
           }
           const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
-          return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"${titleAttr}>${text}</a>`;
+          return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"${titleAttr}>${label}</a>`;
         },
       },
     });
+    // Footnotes must seed the token stream before any custom block tokenizer.
+    // Marked runs later-registered extension tokenizers first.
+    marked.use(markedFootnote());
     this._marked = marked;
     this._configured = true;
-  }
-
-  _splitMathSegments(markdown) {
-    const segments = [];
-    let cursor = 0;
-    const pattern =
-      /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?!\$)[^\n$]+?\$(?!\$))/g;
-    let match;
-
-    while ((match = pattern.exec(markdown)) !== null) {
-      if (match.index > cursor) {
-        segments.push({ type: 'text', value: markdown.slice(cursor, match.index) });
-      }
-      const raw = match[0];
-      let display = false;
-      let tex;
-      if (raw.startsWith('$$')) {
-        display = true;
-        tex = raw.slice(2, -2).trim();
-      } else if (raw.startsWith('\\[')) {
-        display = true;
-        tex = raw.slice(2, -2).trim();
-      } else if (raw.startsWith('\\(')) {
-        tex = raw.slice(2, -2).trim();
-      } else {
-        tex = raw.slice(1, -1).trim();
-      }
-      segments.push({ type: 'math', display, tex });
-      cursor = match.index + raw.length;
-    }
-
-    if (cursor < markdown.length) {
-      segments.push({ type: 'text', value: markdown.slice(cursor) });
-    }
-
-    return segments;
   }
 
   _renderMathSegment(tex, displayMode) {
@@ -249,20 +389,6 @@ class MarkdownService {
         ? `<pre class="math-error">${escapeHtml(tex)}</pre>`
         : `<code>${escapeHtml(tex)}</code>`;
     }
-  }
-
-  _preprocessMath(markdown) {
-    const segments = this._splitMathSegments(markdown);
-    if (segments.every(segment => segment.type === 'text')) {
-      return markdown;
-    }
-
-    return segments
-      .map(segment => {
-        if (segment.type === 'text') return segment.value;
-        return this._renderMathSegment(segment.tex, segment.display);
-      })
-      .join('');
   }
 
   _sanitize(html) {
@@ -417,8 +543,8 @@ class MarkdownService {
         userPrompt: options.userPrompt || '',
         slots,
       });
-      const withMath = this._preprocessMath(prepared);
-      let html = this._marked.parse(withMath);
+      // Let Marked's code tokens consume literal code before recognizing math.
+      let html = this._marked.parse(prepared);
       html = html
         .replace(/<table/g, '<div class="rich-table-wrap"><table')
         .replace(/<\/table>/g, '</table></div>');

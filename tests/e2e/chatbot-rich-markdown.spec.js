@@ -74,4 +74,31 @@ test.describe('Chatbot rich markdown cross-browser', () => {
       .toBeVisible({ timeout: 10_000 })
       .catch(() => {});
   });
+
+  test('keeps shell variables literal while rendering equations in a completed reply', async ({
+    page,
+  }) => {
+    const reply = 'Try:\n```bash\necho $HOME $PATH\n```\nUse `$USER` and $x^2$.';
+    const events = [
+      { type: 'chunk', content: reply },
+      { type: 'done', metadata: { source: 'mock' } },
+    ];
+    await page.route('**/api/chat', async route => {
+      if (route.request().method() !== 'POST') return route.continue();
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/x-ndjson',
+        body: events.map(event => JSON.stringify(event)).join('\n') + '\n',
+      });
+    });
+    await gotoSite(page);
+    await openChatbot(page);
+    await page.locator('#chatbot-input').fill('Show a shell command and an equation');
+    await page.locator('#chatbot-input').press('Enter');
+    const bubble = page.locator('#chatbot-messages .message.assistant-message').last();
+    await expect(bubble.locator('pre code')).toHaveText('echo $HOME $PATH\n');
+    await expect(bubble.locator(':not(pre) > code')).toHaveText(['$USER']);
+    await expect(bubble.locator('pre .katex, code .katex')).toHaveCount(0);
+    await expect(bubble.locator('.katex')).toHaveCount(1);
+  });
 });
