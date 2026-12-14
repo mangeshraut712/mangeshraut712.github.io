@@ -44,10 +44,7 @@ body.uses-page .systems-shell {
   max-width: min(1200px, 100%) !important;
   width: 100%;
   margin-inline: auto;
-  padding: calc(
-      var(--subpage-nav-top, 14px) + var(--subpage-nav-height, 52px) + clamp(1.5rem, 3vw, 2.25rem)
-    )
-    clamp(1rem, 3vw, 2rem) 4rem;
+  padding: 0 clamp(1rem, 3vw, 2rem) 4rem;
   box-sizing: border-box;
   text-align: left;
 }
@@ -269,9 +266,8 @@ html.dark body.uses-page .keynote-chapter-pill__num {
 }
 
 body.uses-page .keynote-chapter-pill.is-active .keynote-chapter-pill__num {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  opacity: 0.95;
+  color: var(--ui-on-accent) !important;
+  -webkit-text-fill-color: currentcolor !important;
 }
 
 body.uses-page .keynote-chapter-pill__title {

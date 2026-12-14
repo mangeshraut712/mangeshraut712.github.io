@@ -31,7 +31,7 @@ export async function initGlobalSearch() {
   ensureSearchOverlay();
   if (!window.portfolioSearch) {
     const { PortfolioSearch } = await import('./search.js');
-    window.portfolioSearch = new PortfolioSearch();
+    window.portfolioSearch ??= new PortfolioSearch();
   }
   return window.portfolioSearch;
 }

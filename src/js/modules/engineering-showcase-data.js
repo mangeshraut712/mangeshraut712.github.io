@@ -20,16 +20,16 @@ const deployLighthouse = formatDeployLighthouseGate();
 const mobileGate = LIGHTHOUSE_DEPLOY_GATES.mobile;
 
 export const publicEvidenceStatement =
-  'This page is intentionally public. Every architecture decision, benchmark, tradeoff, failure, and production metric exists because I believe engineering ability should be demonstrated through evidence rather than claimed through bullet points.';
+  'The Lighthouse scores below are deployment targets. Live performance varies by device and connection.';
 
 export const heroLead =
-  "Every claim on this portfolio is backed by code, benchmarks, architecture, or production telemetry. No stock templates. No generated project descriptions. Only things I've built, measured, shipped, and learned.";
+  'Follow a request from the browser to the edge, explore the tradeoffs behind AssistMe, and see how I test and monitor the site.';
 
 export const heroStats = [
   { value: deployLighthouse, unit: '', label: 'Lighthouse CI gate', href: '#production' },
   { value: String(WEBMCP_TOOL_COUNT), unit: '', label: 'WebMCP tools', href: '#architecture' },
   {
-    value: whoburnedmoreProfile?.lifetimeBurn || '23.12B',
+    value: whoburnedmoreProfile.lifetimeBurn,
     unit: '',
     label: 'AI tokens burned',
     href: '#tokenization',

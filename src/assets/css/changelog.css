@@ -108,7 +108,39 @@ body.changelog-page .changelog-meta time {
   color: var(--cl-secondary);
 }
 
-/* Type filters — Segmented Apple HIG / shadcn style toolbar */
+body.changelog-page .changelog-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#changelog-search {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  font: inherit;
+  font-size: 16px;
+}
+
+#changelog-search::placeholder {
+  color: var(--ui-text-secondary);
+}
+
+#changelog-reset {
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--ui-accent);
+  cursor: pointer;
+}
+
+/* Type and area filters */
 body.changelog-page .changelog-toolbar {
   display: flex !important;
   align-items: center !important;
@@ -448,10 +480,7 @@ body.changelog-page .changelog-filter-panel {
   right: 0 !important;
   width: 250px !important;
   max-width: calc(100vw - 32px) !important;
-  background: rgba(255, 255, 255, 0.96) !important;
-  background-color: rgba(255, 255, 255, 0.96) !important;
-  backdrop-filter: blur(25px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(25px) saturate(190%) !important;
+  background: var(--ui-surface) !important;
   border: 1px solid rgba(0, 0, 0, 0.1) !important;
   border-radius: 16px !important;
   padding: 0.4rem !important;
@@ -468,8 +497,6 @@ body.changelog-page .changelog-filter-panel {
 }
 
 html.dark body.changelog-page .changelog-filter-panel {
-  background: rgba(28, 28, 30, 0.96) !important;
-  background-color: rgba(28, 28, 30, 0.96) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   box-shadow: none !important;
 }
@@ -611,6 +638,7 @@ body.changelog-page .changelog-results-label {
 /* Month groups */
 body.changelog-page .changelog-timeline {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   padding: 0.5rem 0 3rem;
   width: 100%;
@@ -618,6 +646,7 @@ body.changelog-page .changelog-timeline {
 
 body.changelog-page .changelog-month {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   padding-bottom: 2.5rem;
   scroll-margin-top: 7.5rem;
@@ -682,6 +711,7 @@ body.changelog-page .changelog-month.is-collapsed .changelog-month__list {
 
 body.changelog-page .changelog-month__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 
@@ -689,6 +719,7 @@ body.changelog-page .changelog-month__list {
 body.changelog-page .systems-shell article.changelog-entry,
 body.changelog-page .changelog-entry {
   display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.85rem;
   padding: 2.25rem 0 2.5rem !important;
   margin: 0 !important;
@@ -700,7 +731,8 @@ body.changelog-page .changelog-entry {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   content-visibility: auto;
-  contain-intrinsic-size: auto 160px;
+  contain-intrinsic-block-size: auto 160px;
+  overflow-wrap: anywhere;
   text-align: left;
 }
 
@@ -1033,59 +1065,36 @@ body.changelog-page .changelog-empty {
 }
 
 @media (width <= 640px) {
-  #main-content .changelog-toolbar,
   body.changelog-page .changelog-toolbar {
+    display: grid !important;
+    grid-template-columns: 0.9fr 1fr 1.35fr;
     width: 100% !important;
-    max-width: 100% !important;
-    padding: 0.28rem 0.35rem !important;
-    gap: 0.25rem !important;
-    margin-inline: 0 !important;
+    gap: 6px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 6px 0 !important;
+    margin: 0 auto 12px !important;
   }
 
-  #main-content .changelog-type-row,
   body.changelog-page .changelog-type-row {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
-    -webkit-overflow-scrolling: touch !important;
-    mask-image: none !important;
-    -webkit-mask-image: none !important;
-    padding-right: 0.35rem !important;
-  }
-
-  #main-content .changelog-type-row::-webkit-scrollbar,
-  body.changelog-page .changelog-type-row::-webkit-scrollbar {
-    display: none !important;
-  }
-
-  #main-content .changelog-filter-dropdown,
-  body.changelog-page .changelog-filter-dropdown {
-    flex-shrink: 0 !important;
-    border-left: 1px solid rgba(0, 0, 0, 0.1) !important;
-    padding-left: 0.25rem !important;
-  }
-
-  html.dark #main-content .changelog-filter-dropdown,
-  html.dark body.changelog-page .changelog-filter-dropdown {
-    border-left-color: rgba(255, 255, 255, 0.14) !important;
+    display: contents !important;
   }
 
   #main-content #changelog-type-filters .changelog-chip,
-  body.changelog-page .changelog-chip {
-    padding: 0.32rem 0.65rem !important;
-    font-size: 0.75rem !important;
-    min-height: 44px !important;
-    gap: 0.3rem !important;
+  #main-content #changelog-filter-dropdown #changelog-filters-toggle {
+    justify-content: center;
+    width: 100%;
+    margin: 0 !important;
+    padding: 6px 2px !important;
+    border-radius: 12px !important;
+    font-size: 0.8125rem !important;
   }
 
-  #main-content #changelog-filter-dropdown #changelog-filters-toggle,
-  body.changelog-page .changelog-filters-toggle {
-    margin-left: 0 !important;
-    padding: 0.32rem 0.65rem !important;
-    font-size: 0.75rem !important;
-    min-height: 44px !important;
-    gap: 0.3rem !important;
+  @media (width < 375px) {
+    #changelog-type-filters .changelog-chip--type i,
+    #changelog-filters-toggle i {
+      display: none !important;
+    }
   }
 
   #main-content #changelog-filter-dropdown #changelog-filter-panel,
@@ -1097,7 +1106,7 @@ body.changelog-page .changelog-empty {
 
   body.changelog-page .systems-shell article.changelog-entry,
   body.changelog-page .changelog-entry {
-    padding: 1.5rem calc(var(--fab-size, 44px) + var(--fab-gap, 10px)) 1.5rem 0 !important;
+    padding: 1.5rem 0 !important;
   }
 
   body.changelog-page .changelog-entry__details summary,

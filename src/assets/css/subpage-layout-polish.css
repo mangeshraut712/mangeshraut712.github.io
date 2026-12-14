@@ -650,12 +650,11 @@ body.travel-body .travel-stat__label {
 /* ─── Apple Maps Search Box ─── */
 body.travel-body .travel-search {
   display: grid !important;
-  grid-template-columns: 16px 1fr 30px !important;
+  grid-template-columns: 16px minmax(0, 1fr) 44px !important;
   align-items: center !important;
   gap: 8px !important;
-  min-height: 36px !important;
-  height: 36px !important;
-  padding: 0 6px 0 10px !important;
+  min-height: 46px !important;
+  padding: 0 2px 0 10px !important;
   border-radius: 10px !important;
   background: var(--bg-primary) !important;
   border: 1px solid rgba(0, 0, 0, 0.06) !important;
@@ -695,8 +694,8 @@ html body.travel-body #travel-sidebar input#place-search {
   background-image: none !important;
   color: var(--travel-text, #1d1d1f) !important;
   -webkit-text-fill-color: var(--travel-text, #1d1d1f) !important;
-  font-size: 13.5px !important;
-  font-weight: var(--ui-weight-medium) !important;
+  font-size: 16px !important;
+  font-weight: var(--ui-weight-regular) !important;
   padding: 0 !important;
   margin: 0 !important;
 }
@@ -714,8 +713,8 @@ body.travel-body .travel-search__clear {
   background-color: transparent !important;
   box-shadow: none !important;
   padding: 0 !important;
-  width: 24px !important;
-  height: 24px !important;
+  width: 44px !important;
+  height: 44px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;

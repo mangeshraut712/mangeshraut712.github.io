@@ -482,8 +482,7 @@
       min-height: 34px;
       height: 34px;
       align-self: center;
-      /* Avoid center→start jump when overflow class lands */
-      justify-content: flex-start;
+      justify-content: space-between;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
     }
 
@@ -653,7 +652,7 @@
 
     /* Reserve island link box so active-state / late CSS cannot expand the rail */
     .global-nav.dynamic-island .nav-links {
-      gap: clamp(6px, 0.9vw, 14px);
+      gap: clamp(2px, 1.5vw - 16px, 7px);
       font-size: 12.5px;
       font-weight: 400;
       padding: 0 8px;
@@ -2190,8 +2189,8 @@ html.dark #home .hero-name-text {
 
               <div class="hero-body">
                 <p class="hero-description hero-description-lines hero-description--apple-compact">
-                  <span class="hero-description-line">I turn bugs people can describe into <strong class="hero-text-highlight">tests maintainers can run</strong>.</span>
-                  <span class="hero-description-line">I build tools that help the next contributor do the same.</span>
+                  <span class="hero-description-line">I build AI agents and cloud services.</span>
+                  <span class="hero-description-line">Try AssistMe to explore my projects.</span>
                 </p>
               </div>
 

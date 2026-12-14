@@ -161,6 +161,7 @@ test('changelog filters reuse entries and restore their original order', async (
     `Showing ${matching.length} update${matching.length === 1 ? '' : 's'}`
   );
 
+  await page.locator('#changelog-filters-toggle').click();
   await tags.locator('[data-tag="all"]').click();
   await types.locator('[data-type="all"]').click();
   expect(await ids()).toEqual(initial.map(row => row.id));

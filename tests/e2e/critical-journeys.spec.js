@@ -324,6 +324,12 @@ test('laptop and mobile navigation expose every page and restore keyboard focus'
   await expect(desktopLinks).toBeVisible();
   await expect(desktopLinks.getByRole('link', { name: 'Uses', exact: true })).toBeVisible();
   await expect(desktopLinks.getByRole('link', { name: 'Changelog', exact: true })).toBeVisible();
+  for (const width of [1151, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect
+      .poll(() => desktopLinks.evaluate(rail => rail.scrollWidth - rail.clientWidth))
+      .toBe(0);
+  }
   const menu = page.getByRole('button', { name: 'Open navigation menu' });
   await expect(menu).toBeHidden();
 

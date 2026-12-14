@@ -125,6 +125,10 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [
 
 ### 5.1 Coding agent and purpose
 
+On 2026-12-14, GPT-6.3 Astra in Codex added changelog search, improved navigation and touch targets, corrected Monitor contrast, refreshed test counts and dated usage figures, and repaired music artwork fallback. The Codex thread identifies the selected coding model. Per-response reasoning mode and token usage are unavailable. AssistMe uses its own [runtime policy](api/chat_policy.json).
+
+On 2026-12-14, GPT-6 / Codex fixed fast keyboard navigation in the command palette, restored focus on dismissal, and enlarged the close target to 44px. Exact model variant, reasoning mode, and token usage are unavailable.
+
 Light and dark border audit (2026-12-04). GPT-6 / Codex checked rendered borders, pointer hover and keyboard focus across the portfolio and corrected control boundaries and selected states. Exact model variant, reasoning mode and token usage are unavailable.
 
 Changelog filtering, icon downloads and calendar correctness (2026-12-04). GPT-6 / Codex reused rendered changelog entries, split icon downloads by character coverage, consolidated preview servers and compacted the GitHub snapshot. Generated tests cover calendar identity, selected-year isolation and the local-midnight message counter. Exact model variant, reasoning mode and token usage are unavailable.

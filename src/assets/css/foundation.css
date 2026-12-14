@@ -8,6 +8,7 @@
   --ui-text: #1d1d1f;
   --ui-text-secondary: #626268;
   --ui-accent: #0071e3;
+  --ui-action: #0071e3;
   --ui-on-accent: #ffffff;
   --ui-border: #c7c7cc;
   --ui-control-border: #818188;
@@ -103,6 +104,31 @@ html.high-contrast {
 
   :where(.btn, .hero-cta, .button-primary, .button-secondary, .project-action-btn) {
     border-radius: 12px !important;
+  }
+
+  :where(.projects-view-all-btn) {
+    background-color: var(--ui-action) !important;
+  }
+
+  :where(.projects-view-all-btn, .projects-view-all-btn *) {
+    color: var(--ui-on-accent) !important;
+    -webkit-text-fill-color: var(--ui-on-accent) !important;
+  }
+
+  :where(
+    .nav-logo,
+    .nav-link,
+    .monitor-page-nav__home,
+    .monitor-page-nav__back,
+    .systems-section-rail a,
+    .changelog-chip,
+    .changelog-filters-toggle,
+    .travel-filter-chip,
+    .travel-actions button,
+    .travel-advanced-toggle
+  ) {
+    min-width: 44px !important;
+    min-height: 44px !important;
   }
 
   :where(select) {

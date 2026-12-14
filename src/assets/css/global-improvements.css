@@ -397,7 +397,7 @@ html.dark .section-subtitle {
 
   #home .hero-name,
   #home .hero-name-text {
-    font-size: clamp(1.7rem, 7vw, 2.1rem) !important;
+    font-size: clamp(2rem, 8.8vw, 2.4rem) !important;
   }
 
   #home .hero-title {
@@ -565,14 +565,10 @@ html.dark .book-btn * {
   display: block !important;
 }
 
-#contact .support-stripe-btn.premium {
-  background: var(--ui-accent) !important;
-  color: #fff !important;
-}
-
+#contact .support-stripe-btn.premium,
 #contact .support-paypal-btn.premium {
-  background: var(--ui-accent) !important;
-  color: #fff !important;
+  background: var(--ui-action) !important;
+  color: var(--ui-on-accent) !important;
 }
 
 #contact a.support-coffee-btn,

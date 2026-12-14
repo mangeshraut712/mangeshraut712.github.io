@@ -53,7 +53,7 @@ body.monitor-page .status-refresh {
   min-height: 44px;
   padding: 10px 20px;
   border: 1px solid var(--ui-control-border);
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--ui-surface);
   color: var(--ui-accent);
   font: inherit;

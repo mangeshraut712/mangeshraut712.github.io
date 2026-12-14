@@ -289,7 +289,7 @@ html body #home .hero-description-line {
   margin: 0 auto !important;
   padding: 0 !important;
   color: var(--apple-text-secondary, #515154) !important;
-  font-size: clamp(0.8125rem, 0.95vw, 0.9rem) !important;
+  font-size: clamp(16px, 1.15vw, 18px) !important;
   line-height: 1.44 !important;
   letter-spacing: -0.012em !important;
   text-align: center !important;
@@ -300,8 +300,8 @@ html body #home .hero-description-line {
   display: block !important;
   margin: 0 !important;
   text-align: center !important;
-  white-space: nowrap !important;
-  font-size: clamp(0.8125rem, 0.95vw, 0.9rem) !important;
+  white-space: normal !important;
+  font-size: clamp(16px, 1.15vw, 18px) !important;
   line-height: 1.44 !important;
 }
 
@@ -504,7 +504,7 @@ html.dark body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary:hov
   html body #home .hero-description-lines,
   html body #home .hero-description-line {
     max-width: 36rem !important;
-    font-size: clamp(0.775rem, 2.2vw, 0.85rem) !important;
+    font-size: 16px !important;
     line-height: 1.42 !important;
   }
 }
@@ -673,7 +673,7 @@ html.dark body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary:hov
     align-items: center !important;
     gap: 0.35rem !important;
     width: 100% !important;
-    font-size: clamp(0.72rem, 2.8vw, 0.82rem) !important;
+    font-size: clamp(15px, 4.2vw, 16px) !important;
     line-height: 1.4 !important;
     letter-spacing: -0.015em !important;
   }
@@ -683,8 +683,8 @@ html.dark body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary:hov
     display: block !important;
     width: 100% !important;
     text-align: center !important;
-    white-space: nowrap !important;
-    font-size: clamp(0.72rem, 2.8vw, 0.82rem) !important;
+    white-space: normal !important;
+    font-size: clamp(15px, 4.2vw, 16px) !important;
     line-height: 1.4 !important;
   }
 

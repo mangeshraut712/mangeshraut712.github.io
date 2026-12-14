@@ -48,7 +48,12 @@ for (const width of [375, 768, 1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true
       );
-      const box = await page.locator('.status-refresh').boundingBox();
+      const refresh = page.locator('.status-refresh');
+      const selected = page.getByRole('tab', { selected: true });
+      const surface = await refresh.evaluate(el => getComputedStyle(el).backgroundColor);
+      await expect(refresh).not.toHaveCSS('color', surface);
+      await expect(selected).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      const box = await refresh.boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44);
       const axe = await new AxeBuilder({ page })
         .include('#main-content')

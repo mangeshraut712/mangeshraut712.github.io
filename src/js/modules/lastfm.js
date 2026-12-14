@@ -253,15 +253,14 @@ class LastFmService {
       this.hero.albumArt.title = 'Click to toggle 30s audio preview';
       this.hero.albumArt.addEventListener('error', event => {
         const image = event.currentTarget;
-        if (
-          image !== this.hero?.albumArt ||
-          !this._heroCompactArtwork ||
-          image.src !== this._heroCompactArtwork
-        )
+        if (image !== this.hero?.albumArt || image.src.startsWith('data:')) return;
+        if (this._heroCompactArtwork && image.src === this._heroCompactArtwork) {
+          this._failedHeroArtwork = this._heroCompactArtwork;
+          this._heroCompactArtwork = '';
+          image.src = this._heroOriginalArtwork;
           return;
-        this._failedHeroArtwork = this._heroCompactArtwork;
-        image.src = this._heroOriginalArtwork;
-        this._heroCompactArtwork = '';
+        }
+        image.src = this.getArtworkPlaceholder();
       });
       this.hero.albumArt.addEventListener('click', e => {
         e.stopPropagation();
@@ -664,25 +663,13 @@ class LastFmService {
     };
   }
 
-  getArtworkPlaceholder(trackName = 'Now Playing', artistName = 'Spotify') {
-    const safeTrack = this.escapeHtml(String(trackName).slice(0, 24));
-    const safeArtist = this.escapeHtml(String(artistName).slice(0, 24));
-    const svg = `
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1db954"/>
-            <stop offset="100%" stop-color="#121212"/>
-          </linearGradient>
-        </defs>
-        <circle cx="120" cy="120" r="120" fill="url(#bg)"/>
-        <circle cx="120" cy="105" r="40" fill="rgba(255,255,255,0.12)"/>
-        <path d="M120 80v45a16 16 0 1 1-12-15.4V90l30-7v26a16 16 0 1 1-12-15.4V80h-6z" fill="#ffffff"/>
-        <text x="120" y="190" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,sans-serif">${safeTrack}</text>
-        <text x="120" y="210" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="11" font-weight="400" font-family="-apple-system,BlinkMacSystemFont,sans-serif">${safeArtist}</text>
-      </svg>
-    `;
-    return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
+  getArtworkPlaceholder() {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="#1d1d1f"/>
+      <circle cx="32" cy="32" r="25" stroke="#626268" fill="none"/>
+      <path fill="#fff" d="M27 22v16a6 5 0 1 0 3 4V28l11-3v10a6 5 0 1 0 3 4V18z"/>
+    </svg>`;
+    return `data:image/svg+xml;base64,${btoa(svg)}`;
   }
 
   normalizeArtworkUrl(url = '', preferredSize = '1000x1000') {
@@ -726,7 +713,7 @@ class LastFmService {
     }
 
     if (!Array.isArray(track?.image)) {
-      return this.getArtworkPlaceholder(track?.name || 'Unknown Track', this.getArtistName(track));
+      return this.getArtworkPlaceholder();
     }
 
     // Build index map for O(1) lookups
@@ -747,7 +734,7 @@ class LastFmService {
       }
     }
 
-    return this.getArtworkPlaceholder(track?.name || 'Unknown Track', this.getArtistName(track));
+    return this.getArtworkPlaceholder();
   }
 
   needsArtworkHydration(url = '') {
@@ -1082,6 +1069,7 @@ class LastFmService {
   }
 
   applyRecentPayload(payload, source) {
+    const curated = payload?.mode === 'offline-curated' || source === 'curated-fallback';
     const tracks = this.getTracksFromPayload(payload);
     if (!tracks.length) {
       return false;
@@ -1092,7 +1080,8 @@ class LastFmService {
     const unchanged = signature === this._shelfSignature;
     this.cachedTracks = tracks;
     this.cachedListenNow = listenNow;
-    this.persistLocalCache(tracks, listenNow);
+    this.curatedTracks = curated ? tracks : null;
+    if (!curated) this.persistLocalCache(tracks, listenNow);
     this.clearApiHostFailure();
 
     this._shelfSignature = signature;
@@ -1287,6 +1276,10 @@ class LastFmService {
     this.syncAudioPlayerUI();
   }
 
+  isMusicPick(track) {
+    return CURATED_FALLBACK_TRACKS.includes(track) || this.curatedTracks?.includes(track);
+  }
+
   updateHero(track) {
     if (!this.hero) return;
 
@@ -1301,7 +1294,7 @@ class LastFmService {
     this._heroCompactArtwork = artwork !== originalArtwork ? artwork : '';
 
     const usableArtwork = this.isUsableArtwork(artwork) && this.isSafeHttpsUrl(artwork);
-    const placeholder = this.getArtworkPlaceholder(trackName, artistName);
+    const placeholder = this.getArtworkPlaceholder();
 
     this._currentTrackData = track;
     this.hero.albumArt.dataset.trackId = trackId;
@@ -1325,8 +1318,8 @@ class LastFmService {
     this.hero.artistName.textContent = artistName;
     this.hero.artistName.title = artistName;
     if (this.hero.statusText) {
-      this.hero.statusText.textContent = CURATED_FALLBACK_TRACKS.includes(track)
-        ? 'Featured track'
+      this.hero.statusText.textContent = this.isMusicPick(track)
+        ? 'Music pick'
         : isNowPlaying
           ? 'Now Playing'
           : 'Recently played';
@@ -1424,11 +1417,11 @@ class LastFmService {
       const trackName = track?.name || 'Unknown Track';
       const artistName = this.getArtistName(track);
       const artwork = this.getBestImage(track);
-      const fallback = this.getArtworkPlaceholder(trackName, artistName);
+      const fallback = this.getArtworkPlaceholder();
       const link = this.buildSpotifySearchUrl(trackName, artistName);
       const isNowPlaying = item.state === 'now-playing';
-      const badgeText = CURATED_FALLBACK_TRACKS.includes(track)
-        ? 'Featured'
+      const badgeText = this.isMusicPick(track)
+        ? 'Music pick'
         : isNowPlaying
           ? 'Now Playing'
           : 'Recent';

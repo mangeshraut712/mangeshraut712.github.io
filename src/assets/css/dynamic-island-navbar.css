@@ -17,8 +17,7 @@
   --island-side-pad-compact: clamp(24px, 3vw, 40px);
   --island-link-size: 12.5px;
   --island-link-weight: 400;
-  --island-link-gap: clamp(6px, 0.9vw, 12px);
-  --island-link-gap-compact: clamp(5px, 0.75vw, 10px);
+  --island-link-gap: clamp(2px, 1.5vw - 16px, 7px);
   --island-link-color: rgba(29, 29, 31, 0.88);
   --island-link-color-active: #000;
   --island-link-color-hover: #0071e3;
@@ -95,10 +94,6 @@ html.dark .global-nav.dynamic-island {
   #global-nav.global-nav.dynamic-island.is-compact {
     height: var(--island-height-compact) !important;
     padding-inline: var(--island-side-pad-compact) !important;
-  }
-
-  #global-nav.global-nav.dynamic-island.is-compact .nav-links {
-    gap: var(--island-link-gap-compact) !important;
   }
 
   #global-nav.global-nav.dynamic-island.is-compact .theme-toggle-nav,
@@ -188,10 +183,9 @@ html.dark .global-nav.dynamic-island.scrolled {
 
 .global-nav.dynamic-island .nav-links {
   display: flex;
-  /* flex-start always — center→start on .is-overflowing caused Primary sections CLS */
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: center;
-  gap: clamp(3px, 0.55vw, 10px) !important;
+  gap: var(--island-link-gap) !important;
   font-size: var(--island-link-size) !important;
   font-weight: var(--island-link-weight) !important;
   letter-spacing: -0.01em !important;
@@ -223,7 +217,7 @@ html.dark .global-nav.dynamic-island.scrolled {
   position: relative;
   min-height: 44px !important;
   /* Keep idle padding equal to .active — padding jump was Primary sections CLS */
-  padding: 5px clamp(6px, 0.55vw, 9px) !important;
+  padding: 5px clamp(3px, 1.5vw - 15px, 9px) !important;
   font-size: var(--island-link-size) !important;
   font-weight: var(--island-link-weight) !important;
   letter-spacing: -0.012em !important;
@@ -483,11 +477,11 @@ html.dark .global-nav.dynamic-island #menu-btn[aria-expanded='true'] {
 
 @media (max-width: 1400px) {
   .global-nav.dynamic-island {
-    --island-side-pad: 32px;
+    --island-side-pad: clamp(16px, 8vw - 80px, 32px);
   }
 
-  .global-nav.dynamic-island .nav-links {
-    gap: var(--island-link-gap) !important;
+  .global-nav.dynamic-island .nav-container {
+    column-gap: 12px;
   }
 }
 

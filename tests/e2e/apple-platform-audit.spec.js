@@ -44,9 +44,31 @@ test.describe('Apple Platform 2026 audit', () => {
 
   test('command palette works on systems page', async ({ page }) => {
     await gotoSite(page, SITE_PAGES.systems);
-    await page.waitForTimeout(1000);
+    const input = page.locator('#search-input');
+    await expect(input).toHaveAttribute('role', 'combobox');
+    const origin = page.locator('a[href]:visible').first();
+    await origin.focus();
     await page.keyboard.press('ControlOrMeta+KeyK');
-    await expect(page.locator('#search-overlay.active')).toBeVisible({ timeout: 10000 });
+    await expect(input).toBeFocused();
+    await input.fill('zzzznomatches');
+    await expect(page.locator('.search-no-results')).toBeVisible();
+    await expect(input).not.toHaveAttribute('aria-activedescendant');
+    await input.press('Escape');
+    await expect(origin).toBeFocused();
+
+    await page.keyboard.press('ControlOrMeta+KeyK');
+    await expect(input).toBeFocused();
+    await input.fill('Travel atlas');
+    await expect(page.locator('#search-results [aria-selected="true"]')).toContainText(
+      'Travel atlas'
+    );
+    // Dispatch both events in one task, before the debounce timer can fire.
+    await input.evaluate(el => {
+      el.value = 'Changelog';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    await expect(page).toHaveURL(/\/changelog(?:\.html)?$/);
   });
 
   test('skills section renders categories without filter bar', async ({ page }) => {

@@ -16,6 +16,7 @@ import './control-center.js';
 const state = {
   type: 'all',
   tag: 'all',
+  query: '',
   filtersOpen: false,
   months: [],
 };
@@ -26,6 +27,8 @@ const TYPE_LABELS = {
   fix: 'Fix',
   retired: 'Retired',
 };
+
+const FILTER_LABELS = { release: 'Releases', improvement: 'Improvements', fix: 'Fixes' };
 
 const TYPE_ICONS = {
   all: 'fa-globe',
@@ -130,12 +133,7 @@ function renderTypeFilters() {
   el.innerHTML = CHANGELOG_TYPES.map(type => {
     const active = state.type === type.id ? ' is-active' : '';
     const icon = TYPE_ICONS[type.id] || 'fa-circle';
-    const label =
-      type.id === 'release'
-        ? 'New Releases'
-        : type.id === 'improvement'
-          ? 'Improvements'
-          : type.label;
+    const label = FILTER_LABELS[type.id] || type.label;
     return `
       <button
         type="button"
@@ -289,35 +287,57 @@ function renderTimeline() {
     })
     .join('');
 
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
   state.months = [...root.children].map(section => {
     const list = section.querySelector('.changelog-month__list');
-    const rows = [...list.children].map(article => ({
-      article,
-      type: article.dataset.type,
-      areas: article.dataset.areas.split(' '),
-    }));
+    const month = section.getAttribute('aria-label');
+    const rows = [...list.children].map(article => {
+      const entry = byId.get(article.dataset.id);
+      const areas = article.dataset.areas.split(' ');
+      const searchText = [
+        entry.title,
+        entry.detailTitle,
+        entry.summary,
+        entry.model,
+        entry.ide,
+        entry.purpose,
+        entry.date,
+        month,
+        entry.type,
+        entry.status,
+        ...areas.map(area => areaLabels.get(area)),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return { article, type: entry.type, areas, searchText };
+    });
     return { section, list, rows };
   });
   updateResults(root, entries.length);
 }
 
 function updateResults(root, count) {
+  const reset = document.getElementById('changelog-reset');
+  if (reset) reset.hidden = !count || (!state.query && state.type === 'all' && state.tag === 'all');
   const label = document.getElementById('changelog-results-label');
   if (label) {
     label.textContent = count
       ? `Showing ${count} update${count === 1 ? '' : 's'}`
-      : 'No updates match these filters';
+      : 'No matching updates';
   }
   if (!count) {
     root.innerHTML = `
-      <div class="changelog-empty" role="status">
-        <p>Nothing matches right now.</p>
-        <button type="button" class="changelog-chip is-active" data-reset-filters>Clear filters</button>
+      <div class="changelog-empty">
+        <p>Try a different search or clear the filters.</p>
+        <button type="button" class="changelog-chip is-active" data-reset-filters>Clear all</button>
       </div>`;
   }
 }
 
+let pending;
 function filterTimeline() {
+  clearTimeout(pending);
+  const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
   const root = document.getElementById('changelog-timeline');
   if (!root) return;
 
@@ -333,10 +353,11 @@ function filterTimeline() {
     let nextRow = null;
     // Walk backwards so a returning row can be inserted before its next visible sibling.
     for (let r = rows.length - 1; r >= 0; r--) {
-      const { article, type, areas } = rows[r];
+      const { article, type, areas, searchText } = rows[r];
       if (
         (state.type === 'all' || state.type === type) &&
-        (state.tag === 'all' || areas.includes(state.tag))
+        (state.tag === 'all' || areas.includes(state.tag)) &&
+        words.every(word => searchText.includes(word))
       ) {
         if (!article.parentNode) list.insertBefore(article, nextRow);
         nextRow = article;
@@ -365,7 +386,41 @@ function selectFilter(button) {
   }
 }
 
+function expandMonths() {
+  for (const { section } of state.months) {
+    if (section.classList.contains('is-collapsed')) {
+      section.classList.remove('is-collapsed');
+      section.querySelector('[data-month-toggle]').setAttribute('aria-expanded', 'true');
+    }
+  }
+}
+
+function resetFilters() {
+  const input = document.getElementById('changelog-search');
+  if (input) input.value = '';
+  state.query = '';
+  state.type = 'all';
+  state.tag = 'all';
+  state.filtersOpen = false;
+  expandMonths();
+  renderTypeFilters();
+  renderTagFilters();
+  syncFiltersPanel();
+  filterTimeline();
+  input?.focus();
+}
+
 function bindEvents() {
+  document.getElementById('changelog-search')?.addEventListener('input', event => {
+    const query = event.target.value.trim();
+    if (query === state.query) return;
+    state.query = query;
+    expandMonths();
+    clearTimeout(pending);
+    pending = setTimeout(filterTimeline, 150);
+  });
+  document.getElementById('changelog-reset')?.addEventListener('click', resetFilters);
+
   document.getElementById('changelog-type-filters')?.addEventListener('click', event => {
     const btn = event.target.closest('[data-type]');
     if (!btn) return;
@@ -380,8 +435,9 @@ function bindEvents() {
     if (!btn) return;
     state.tag = btn.getAttribute('data-tag') || 'all';
     selectFilter(btn);
-    btn.focus({ preventScroll: true });
+    state.filtersOpen = false;
     syncFiltersPanel();
+    document.getElementById('changelog-filters-toggle')?.focus({ preventScroll: true });
     filterTimeline();
   });
 
@@ -413,18 +469,8 @@ function bindEvents() {
   });
 
   document.getElementById('changelog-timeline')?.addEventListener('click', event => {
-    const reset = event.target.closest('[data-reset-filters]');
-    if (reset) {
-      state.type = 'all';
-      state.tag = 'all';
-      state.filtersOpen = false;
-      renderTypeFilters();
-      renderTagFilters();
-      syncFiltersPanel();
-      document
-        .querySelector('#changelog-type-filters [data-type="all"]')
-        ?.focus({ preventScroll: true });
-      filterTimeline();
+    if (event.target.closest('[data-reset-filters]')) {
+      resetFilters();
       return;
     }
 
@@ -441,6 +487,7 @@ function bindEvents() {
 }
 
 export function initChangelogPage() {
+  state.query = '';
   state.type = 'all';
   state.tag = 'all';
   state.filtersOpen = false;

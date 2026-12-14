@@ -199,8 +199,10 @@ html.dark .travel-nav {
 .travel-nav__back {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--separator);
   border-radius: var(--radius-full);
@@ -231,8 +233,8 @@ html.dark .travel-nav {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-full);
   border: 1px solid var(--separator);
   background: var(--fill-secondary);
@@ -761,6 +763,7 @@ html.dark .travel-sidebar {
   color: var(--text-tertiary);
   cursor: pointer;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transition:
     opacity var(--duration-fast) var(--ease-apple),
@@ -768,6 +771,7 @@ html.dark .travel-sidebar {
 }
 
 .travel-search__clear.visible {
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
 }
@@ -1639,6 +1643,22 @@ html.dark .travel-map-status span {
     padding: 6px 6px;
   }
 
+  @media (width < 400px) {
+    .travel-nav__back {
+      display: none;
+    }
+  }
+
+  .travel-nav__left {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .travel-nav__back {
+    width: 44px;
+    padding: 0;
+  }
+
   .travel-nav__back span {
     display: none;
   }
@@ -1666,12 +1686,26 @@ html.dark .travel-map-status span {
     gap: 0.35rem;
   }
 
-  .travel-nav__panel::after {
-    content: 'Places';
-    white-space: nowrap;
-    font-size: 0.8rem;
-    font-weight: var(--ui-weight-medium);
-    letter-spacing: -0.01em;
+  @media (width < 375px) {
+    .travel-nav__panel {
+      width: 44px;
+      padding: 0;
+    }
+  }
+
+  @media (width >= 375px) {
+    .travel-nav__panel {
+      padding: 0 8px;
+      flex-basis: 82px;
+    }
+
+    .travel-nav__panel::after {
+      content: 'Places';
+      white-space: nowrap;
+      font-size: 0.8rem;
+      font-weight: var(--ui-weight-medium);
+      letter-spacing: -0.01em;
+    }
   }
 
   .travel-nav__projection,
@@ -1722,8 +1756,8 @@ html.dark .travel-map-status span {
     justify-content: center;
     flex-direction: column;
     gap: 6px;
-    min-height: 28px;
-    padding: 10px 0 4px;
+    min-height: 44px;
+    padding: 8px 0;
     touch-action: manipulation;
     flex-shrink: 0;
   }

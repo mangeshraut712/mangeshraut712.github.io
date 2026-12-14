@@ -532,12 +532,11 @@ html.dark body.monitor-page .monitor-tab-btn:hover {
 
 body.monitor-page .monitor-tab-btn.is-active,
 body.monitor-page .monitor-tab-btn[aria-selected='true'] {
-  background-color: var(--ui-accent) !important;
-  background-image: none !important;
-  color: var(--ui-surface) !important;
-  -webkit-text-fill-color: var(--ui-surface) !important;
+  background: var(--ui-action) !important;
+  color: var(--ui-on-accent) !important;
+  -webkit-text-fill-color: currentcolor !important;
   font-weight: var(--ui-weight-medium) !important;
-  border: 1px solid var(--ui-accent) !important;
+  border: 1px solid var(--ui-action) !important;
   box-shadow: none !important;
 }
 

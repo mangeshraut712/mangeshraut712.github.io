@@ -53,3 +53,34 @@ test('calendar dates meet contrast requirements in light mode', async ({ page })
     .analyze();
   expect(result.violations).toEqual([]);
 });
+
+test('changelog search combines terms with type and area and resets from empty results', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoSite(page, '/changelog.html');
+  const search = page.getByRole('searchbox', { name: 'Search updates' });
+  const entries = page.locator('.changelog-entry');
+  await expect(entries.first()).toBeVisible();
+  const total = await entries.count();
+  await page.setViewportSize({ width: 320, height: 812 });
+  const title = page.locator('.changelog-entry__title').first();
+  await expect
+    .poll(() => title.evaluate(el => el.getBoundingClientRect().right))
+    .toBeLessThanOrEqual(320);
+  await search.fill('palette Enter');
+  await page.getByRole('button', { name: 'Fixes', exact: true }).click();
+  await page.locator('#changelog-filters-toggle').click();
+  await page.locator('#changelog-tag-filters [data-tag="design"]').click();
+  await expect(page.locator('#changelog-filters-toggle')).toBeFocused();
+  await expect(entries.first()).toBeVisible();
+  await expect(
+    page.locator('.changelog-entry:not([data-type="fix"][data-areas~="design"])')
+  ).toHaveCount(0);
+  await search.fill('zznoresultsforthisquery');
+  await expect(page.locator('#changelog-results-label')).toHaveText('No matching updates');
+  await page.locator('[data-reset-filters]').click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(entries).toHaveCount(total);
+});

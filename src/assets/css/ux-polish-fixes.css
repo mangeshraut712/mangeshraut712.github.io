@@ -1087,8 +1087,6 @@ html.dark .chatbot-input-container,
 }
 
 /* Master Unified Apple Red Circular Close Buttons - Ultra High Specificity */
-html body #search-overlay #search-close,
-html body #search-overlay #search-close.premium-close-btn,
 html body .apple-close-btn,
 html body .premium-close-btn,
 html body .project-xr-close-btn,
@@ -1117,7 +1115,9 @@ html body .lightbox-close {
   z-index: 100005 !important;
 }
 
-/* Overlay menu close — Apple HIG 44px minimum touch target */
+/* Menu and search close controls share a 44px touch target. */
+html body #search-overlay #search-close,
+html body #search-overlay #search-close.premium-close-btn,
 html body #overlay-menu #close-menu-btn,
 html body #overlay-menu #close-menu-btn.premium-close-btn,
 html body #close-menu-btn,

@@ -547,11 +547,12 @@ class PortfolioSearch {
 
     // Close on Escape key
     document.addEventListener('keydown', e => {
+      if (e.isComposing) return;
       if (e.key === 'Escape' && this.searchOverlay.classList.contains('active')) {
         this.closeSearch();
       }
       // Open search with Cmd/Ctrl + K
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         this.openSearch();
       }
@@ -589,6 +590,11 @@ class PortfolioSearch {
   }
 
   openSearch() {
+    if (this.searchOverlay.classList.contains('active')) {
+      this.searchInput.focus();
+      return;
+    }
+    this.previousFocus = document.activeElement;
     this.searchOverlay.style.setProperty('display', 'flex', 'important');
     this.searchOverlay.classList.add('active');
     this.searchOverlay.setAttribute('aria-hidden', 'false');
@@ -596,13 +602,12 @@ class PortfolioSearch {
     if (this.searchToggle) {
       this.searchToggle.setAttribute('aria-expanded', 'true');
     }
-    this.searchInput?.setAttribute('aria-expanded', 'true');
+    this.searchInput.setAttribute('aria-expanded', 'true');
+    this.updateActiveResult();
     // Keep keyboard/SR focus inside the modal (static overlay never gets MutationObserver trap)
     this._setPageInert(true);
     this._bindFocusTrap();
-    setTimeout(() => {
-      this.searchInput?.focus();
-    }, 100);
+    this.searchInput.focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
   }
 
@@ -627,19 +632,11 @@ class PortfolioSearch {
     this.activeResultIndex = -1;
     this.showSuggestedSearches();
     document.body.style.overflow = '';
-    // Restore focus only when the toggle is a real visible control (homepage nav)
-    if (
-      this.searchToggle &&
-      !this.searchToggle.hidden &&
-      this.searchToggle.offsetParent &&
-      typeof this.searchToggle.focus === 'function'
-    ) {
-      try {
-        this.searchToggle.focus({ preventScroll: true });
-      } catch {
-        this.searchToggle.focus();
-      }
-    }
+    const previous = this.previousFocus;
+    this.previousFocus = null;
+    const target =
+      previous?.isConnected && previous !== document.body ? previous : this.searchToggle;
+    target?.focus({ preventScroll: true });
   }
 
   _setPageInert(inert) {
@@ -803,6 +800,7 @@ class PortfolioSearch {
   displayResults(results, query) {
     if (results.length === 0) {
       this.activeResultIndex = -1;
+      this.searchInput.removeAttribute('aria-activedescendant');
       this.searchResults.innerHTML = `
                 <div class="search-no-results">
                     <div class="search-no-results-icon">
@@ -904,6 +902,13 @@ class PortfolioSearch {
   }
 
   handleSearchKeydown(e) {
+    if (e.isComposing || !['Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    // A fast keypress can arrive while the old results are still on screen.
+    if (this._debounceTimer !== null) {
+      clearTimeout(this._debounceTimer);
+      this._debounceTimer = null;
+      this.performSearch(this.searchInput.value);
+    }
     const items = this.getResultItems();
     if (items.length === 0) return;
 
@@ -944,7 +949,9 @@ class PortfolioSearch {
       item.setAttribute('aria-selected', isActive.toString());
       if (isActive) {
         item.scrollIntoView({ block: 'nearest' });
-        this.searchInput?.setAttribute('aria-activedescendant', item.id);
+        if (this.searchOverlay.classList.contains('active')) {
+          this.searchInput.setAttribute('aria-activedescendant', item.id);
+        }
       }
     });
     if (this.activeResultIndex < 0 || !items[this.activeResultIndex]) {

@@ -339,6 +339,9 @@ html.dark .systems-section-rail {
 }
 
 .systems-section-rail a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
   flex: 0 0 auto;
   padding: 0.42rem 0.82rem;
   border-radius: 980px;
@@ -3088,7 +3091,8 @@ html.dark body.systems-page .systems-status-pill.unhealthy {
 
 /* ─── Engineering Evidence notebook sections ─── */
 .systems-public-statement {
-  margin: 0 0 1.25rem;
+  margin: 1rem auto;
+  max-width: 42rem;
   padding: 0.85rem 1.15rem;
   border-radius: 14px;
   border: 1px solid rgba(0, 113, 227, 0.2);
@@ -3183,14 +3187,8 @@ html.dark .systems-public-statement {
   font-size: 1.2rem;
   font-weight: var(--ui-weight-medium);
   font-family: var(--font-mono);
-  color: var(--apple-secondary-text, #6e6e73);
-  opacity: 0.85;
+  color: var(--ui-text-secondary);
   line-height: 1;
-}
-
-html.dark .decision-number {
-  color: var(--apple-secondary-text, #a1a1a6);
-  opacity: 0.85;
 }
 
 .decision-badge {
@@ -3258,7 +3256,6 @@ html.dark .decision-badge--eng {
   text-transform: none;
   color: var(--systems-text-secondary);
   letter-spacing: 0.03em;
-  opacity: 0.7;
 }
 
 .systems-decision-why {
@@ -3374,7 +3371,6 @@ html.dark .systems-failure-status-badge {
   text-transform: none;
   color: var(--systems-text-secondary);
   letter-spacing: 0.03em;
-  opacity: 0.7;
 }
 
 .systems-failure-reason {

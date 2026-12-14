@@ -54,6 +54,41 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-14-site-navigation-and-changelog-search',
+    date: '2026-12-14',
+    type: 'improvement',
+    title: 'Search the changelog and navigate on smaller screens',
+    summary:
+      'Search updates by topic, tool, or date and combine results with the type and area filters. Monitor now shows the active tab and Refresh in both themes. Uses and Monitor reflect the latest test counts. Travel and article links have larger touch targets, and the homepage handles missing music artwork.',
+    tags: ['design', 'monitor', 'systems', 'blog'],
+    sha: null,
+    commitVerified: false,
+    attributionSource: 'commit-message',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex',
+    purpose:
+      'Improve navigation, search, readability, and music fallback behavior across the portfolio.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
+    id: '2026-12-14-command-palette-keyboard',
+    date: '2026-12-14',
+    type: 'fix',
+    title: 'Open the latest search result with Enter',
+    summary:
+      'Enter and the arrow keys now use the text you just typed. Escape returns focus to the previous control, and the close button has a 44px touch target.',
+    tags: ['design'],
+    sha: null,
+    commitVerified: false,
+    attributionSource: 'commit-message',
+    model: 'GPT-6',
+    ide: 'Codex',
+    purpose: 'Keep command palette navigation in sync with the current query.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-04-control-borders',
     date: '2026-12-04',
     type: 'improvement',

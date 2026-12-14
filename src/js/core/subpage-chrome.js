@@ -24,18 +24,6 @@ async function bootSubpageChrome() {
     await Promise.all(EAGER.map(load => load().catch(() => {})));
     await initGlobalSearch().catch(() => {});
     await initAssistMeChrome().catch(() => {});
-
-    document.addEventListener(
-      'keydown',
-      event => {
-        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-          event.preventDefault();
-          const toggle = document.getElementById('search-toggle');
-          toggle?.click();
-        }
-      },
-      true
-    );
   })();
 
   return bootPromise;
