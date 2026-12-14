@@ -52,6 +52,16 @@ function initSelectedWork(root) {
   updatePosition();
   if (!dialog?.showModal) return;
 
+  const links = dialog.querySelector('.work-links');
+  const read = document.createElement('a');
+  read.className = 'work-read';
+  read.textContent = 'Read case study';
+  const source = document.createElement('a');
+  source.className = 'work-source';
+  source.target = '_blank';
+  source.rel = 'noopener noreferrer';
+  source.textContent = 'View on GitHub ↗';
+
   for (const slide of slides) {
     const link = slide.querySelector('.work-cover');
     const study = getCaseStudyBySlug(slide.dataset.study);
@@ -72,11 +82,12 @@ function initSelectedWork(root) {
       dialog.querySelector('#work-title').textContent = name;
       dialog.querySelector('.work-result').textContent = study.results[0];
       dialog.querySelector('.work-stack').textContent = study.stack.join(' · ');
-      dialog.querySelector('.work-read').href = link.href;
-      const source = dialog.querySelector('.work-source');
-      source.hidden = !study.repoUrl;
-      if (study.repoUrl) source.href = study.repoUrl;
-      else source.removeAttribute('href');
+      read.href = link.href;
+      links.replaceChildren(read);
+      if (study.repoUrl) {
+        source.href = study.repoUrl;
+        links.append(' ', source);
+      }
       cover.focus({ preventScroll: true });
       dialog.showModal();
       dialog.scrollTop = 0;

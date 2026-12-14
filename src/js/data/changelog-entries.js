@@ -59,7 +59,7 @@ export const changelogEntries = [
     type: 'improvement',
     title: 'Preview three projects from the homepage',
     summary:
-      'Swipe through selected work or use the arrow keys. Quick Look opens a larger image, project results and the technology stack. Each title leads to a full case study.',
+      'Swipe through selected work or use the arrow keys. Quick Look shows project results, the technology stack and a GitHub link when a public repository is available. Each title leads to a full case study.',
     tags: ['design', 'performance'],
     sha: null,
     commitVerified: false,

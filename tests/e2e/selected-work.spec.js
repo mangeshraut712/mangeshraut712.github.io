@@ -45,7 +45,7 @@ for (const [width, theme] of [
     await root.getByRole('button', { name: 'Next project' }).click();
     await expect(position).toHaveText('3 / 3');
     await cover.click();
-    await expect(root.locator('.work-source')).toBeHidden();
+    await expect(root.locator('.work-source')).toHaveCount(0);
     await expect(root.locator('.work-read')).toHaveAttribute(
       'href',
       /case-studies\/bug-tracker.html$/
@@ -68,6 +68,7 @@ test.describe('static portfolio', () => {
     await gotoSite(page, '/');
     const covers = page.locator('#work-strip a.work-cover');
     await expect(covers).toHaveCount(3);
+    await expect(page.locator('#selected-work a:not([href])')).toHaveCount(0);
     await expect(page.locator('.work-controls')).toBeHidden();
     await covers.first().click();
     await expect(page).toHaveURL(/case-studies\/hindai.html$/);
