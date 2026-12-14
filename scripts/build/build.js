@@ -4,6 +4,7 @@ import { dirname, resolve, join, relative } from 'path';
 import { mkdir, readdir, stat, readFile, writeFile } from 'fs/promises';
 import { execSync } from 'child_process';
 import { transform } from 'esbuild';
+import { inlineHeadScripts, removePageComments } from './html-edits.mjs';
 import { blogCards, retiredBlogPosts } from '../../src/js/modules/blog-cards.js';
 import { blogPosts } from '../../src/js/modules/blog-data.js';
 import { changelogEntries, getChangelogUpdatedAt } from '../../src/js/data/changelog-entries.js';
@@ -420,10 +421,7 @@ async function inlineThemeHead(distDir) {
     pages.map(async page => {
       if (!(await pathExists(page))) return;
       const html = await readFile(page, 'utf8');
-      const next = html.replace(
-        /<script\s+src="([^"?]+)(?:\?[^"]*)?"[^>]*><\/script>/g,
-        (tag, file) => inlineScripts.get(file) ?? tag
-      );
+      const next = inlineHeadScripts(html, inlineScripts);
       if (html !== next) await writeFile(page, next, 'utf8');
     })
   );
@@ -810,8 +808,7 @@ async function finalizeHtmlFiles(distDir, version) {
         (match, attr, folder) => `${attr}="${folder}/`
       );
 
-      content = content
-        .replace(/<!--(?![\s[]*if)[\s\S]*?-->/g, '')
+      content = removePageComments(content)
         .replace(/[ \t]+/g, ' ')
         .replace(/\r?\n\s*\r?\n/g, '\n');
       await writeFile(htmlFile, content);

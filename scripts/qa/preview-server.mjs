@@ -1,8 +1,8 @@
 import { once } from 'node:events';
-import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createReadStream, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
-import { decodeStaticRequestPath, isPathInsideRoot } from '../utils/static-path.mjs';
+import { decodeStaticRequestPath } from '../utils/static-path.mjs';
 
 const imageTypes = {
   '.png': 'image/png',
@@ -29,76 +29,82 @@ const captureTypes = {
   '.woff2': 'font/woff2',
 };
 
-function isPublicFile(root, file) {
-  return isPathInsideRoot(root, file) && isPathInsideRoot(realpathSync(root), realpathSync(file));
-}
-
-// These audits load the homepage for missing assets and keep extensions case-sensitive.
-export function createHomepagePreviewServer() {
-  const root = resolve('dist');
-  return createServer((req, res) => {
-    const pathname = req.url.split('?')[0];
-    let file = join(root, pathname === '/' ? 'index.html' : pathname);
-    try {
-      if (isPathInsideRoot(root, file) && !existsSync(file)) file = join(root, 'index.html');
-      if (isPublicFile(root, file)) {
-        const data = readFileSync(file);
-        res.writeHead(200, {
-          'Content-Type': homepageTypes[extname(file)] || 'application/octet-stream',
-        });
-        res.end(data);
-        return;
+// The build finishes before preview starts. Only regular files from that build
+// can be served. Request paths are lookup keys, never filesystem paths.
+function indexBuild() {
+  const files = new Map();
+  const directories = new Set(['']);
+  function visit(dir, prefix) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const key = prefix + '/' + entry.name;
+      const file = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        directories.add(key);
+        visit(file, key);
+      } else if (entry.isFile()) {
+        files.set(key, file);
       }
-    } catch {
-      // Unreadable files and directories return the original plain 404.
     }
-    res.writeHead(404);
-    res.end('Not Found');
-  });
+  }
+  visit(resolve('dist'), '');
+  return { files, directories };
 }
 
-function createDirectoryPreviewServer(mimeTypes, decodePath) {
-  const root = resolve('dist');
+function lookupKey(pathname) {
+  if (!pathname?.startsWith('/') || pathname.includes('\\') || pathname.includes('\0')) return null;
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.some(part => part === '.' || part === '..')) return null;
+  return segments.length ? '/' + segments.join('/') : '';
+}
+
+function createPreviewServer(mimeTypes, { decodePath = false, homepage = false } = {}) {
+  const { files, directories } = indexBuild();
   return createServer((req, res) => {
     const rawPath = req.url.split('?')[0];
-    const pathname = decodePath ? decodeStaticRequestPath(rawPath) : rawPath;
-    if (pathname !== null) {
-      let file = join(root, pathname || '/');
-      try {
-        if (isPublicFile(root, file) && statSync(file).isDirectory())
-          file = join(file, 'index.html');
-        if (isPublicFile(root, file) && statSync(file).isFile()) {
-          const mime = mimeTypes[extname(file).toLowerCase()] || 'application/octet-stream';
-          res.writeHead(200, { 'Content-Type': mime });
-          createReadStream(file)
-            .on('error', () => res.destroy())
-            .pipe(res);
-          return;
-        }
-      } catch {
-        // A missing directory index is also a 404.
+    const key = lookupKey(decodePath ? decodeStaticRequestPath(rawPath) : rawPath);
+    let file = files.get(key);
+    if (key !== null && !file) {
+      if (homepage) {
+        if (!key || !directories.has(key)) file = files.get('/index.html');
+      } else if (directories.has(key)) {
+        file = files.get(key + '/index.html');
       }
     }
+    if (file) {
+      const extension = extname(file);
+      const mime = mimeTypes[homepage ? extension : extension.toLowerCase()];
+      const stream = createReadStream(file);
+      stream.once('open', () => {
+        res.writeHead(200, { 'Content-Type': mime || 'application/octet-stream' });
+        stream.pipe(res);
+      });
+      stream.once('error', () => {
+        if (res.headersSent) res.destroy();
+        else res.writeHead(404).end('Not found');
+      });
+      return;
+    }
     res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('Not found');
+    res.end(homepage ? 'Not Found' : 'Not found');
   });
+}
+
+export function createHomepagePreviewServer() {
+  return createPreviewServer(homepageTypes, { homepage: true });
 }
 
 export function createCapturePreviewServer() {
-  return createDirectoryPreviewServer(captureTypes, true);
+  return createPreviewServer(captureTypes, { decodePath: true });
 }
 
 export async function startDesignPreviewServer(port) {
-  const server = createDirectoryPreviewServer(
-    {
-      ...captureTypes,
-      '.jpeg': 'image/jpeg',
-      '.ico': 'image/x-icon',
-      '.woff': 'font/woff',
-      '.ttf': 'font/ttf',
-    },
-    false
-  );
+  const server = createPreviewServer({
+    ...captureTypes,
+    '.jpeg': 'image/jpeg',
+    '.ico': 'image/x-icon',
+    '.woff': 'font/woff',
+    '.ttf': 'font/ttf',
+  });
   await once(server.listen(port, '127.0.0.1'), 'listening');
   return server;
 }
