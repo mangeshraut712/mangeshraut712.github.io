@@ -106,6 +106,23 @@ export const changelogEntries = [
     usage: 'unavailable',
   },
   {
+    id: '2026-12-14-chat-math-code',
+    date: '2026-12-14',
+    type: 'fix',
+    title: 'Keep code examples literal alongside chat math',
+    summary:
+      'Shell variables and other dollar signs in code examples stay intact while nearby equations render as math. Code fences, inline code and footnotes keep their formatting.',
+    tags: ['assistme'],
+    model: 'Claude Opus 5.5 / GPT-6',
+    ide: 'Kiro / Codex',
+    purpose: 'Preserve code examples when chat replies include equations.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+  },
+  {
     id: '2026-12-04-control-borders',
     date: '2026-12-04',
     type: 'improvement',

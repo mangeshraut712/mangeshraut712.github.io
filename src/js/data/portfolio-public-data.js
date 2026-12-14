@@ -43,10 +43,10 @@ export const LIGHTHOUSE_VERCEL_GATES = {
   mobile: { performance: 55, accessibility: 90, bestPractices: 90, seo: 90 },
 };
 
-/** Verified December 14, 2026 against `pytest` (241) and `npm run test:e2e:critical -- --list` (41). */
+/** Verified December 14, 2026 against `pytest` (241) and `npm run test:e2e:critical -- --list` (45). */
 export const TEST_COUNTS = {
   pytest: 241,
-  criticalBrowser: 41,
+  criticalBrowser: 45,
   playwrightProjects: 16,
 };
 
