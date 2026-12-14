@@ -26,7 +26,7 @@ function initSelectedWork(root) {
     position.textContent = `${current + 1} / ${slides.length}`;
     position.setAttribute(
       'aria-label',
-      `${slides[current].getAttribute('aria-label')}, ${current + 1} of ${slides.length}`
+      `${slides.at(current).getAttribute('aria-label')}, ${current + 1} of ${slides.length}`
     );
   }
 

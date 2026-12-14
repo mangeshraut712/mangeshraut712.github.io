@@ -349,11 +349,11 @@ function filterTimeline() {
   let count = 0;
   let nextMonth = null;
   for (let m = state.months.length - 1; m >= 0; m--) {
-    const { section, list, rows } = state.months[m];
+    const { section, list, rows } = state.months.at(m);
     let nextRow = null;
     // Walk backwards so a returning row can be inserted before its next visible sibling.
     for (let r = rows.length - 1; r >= 0; r--) {
-      const { article, type, areas, searchText } = rows[r];
+      const { article, type, areas, searchText } = rows.at(r);
       if (
         (state.type === 'all' || state.type === type) &&
         (state.tag === 'all' || areas.includes(state.tag)) &&
