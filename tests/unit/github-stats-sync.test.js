@@ -14,23 +14,13 @@ const edgeSnapshotExporterPath = new URL(
   '../../scripts/deployment/export-edge-snapshots.mjs',
   import.meta.url
 );
-const pullRequestAutomationWorkflows = [
-  {
-    path: workflowPath,
-    jobName: 'sync-stats',
-    branch: 'automation/github-stats-sync',
-    changedPath: 'src/js/data/github-stats.json',
-  },
+const snapshotWorkflows = [
+  { path: workflowPath, kind: 'github' },
   {
     path: new URL('../../.github/workflows/kalnirnay-panchang-sync.yml', import.meta.url),
-    jobName: 'refresh',
-    branch: 'automation/kalnirnay-panchang-sync',
-    changedPath: 'src/assets/data/kalnirnay-panchang.json',
+    kind: 'panchang',
   },
 ];
-
-const CREATE_PULL_REQUEST_ACTION =
-  'peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1'; // v8
 
 function extractPermissions(source) {
   const match = source.match(/permissions:\s*\n((?:\s+[a-z-]+:\s+[a-z]+\n?)+)/);
@@ -131,29 +121,14 @@ test('GitHub stats sync is idempotent when the fetched public data is unchanged'
   assert.equal(changed.payload.lastSyncedAt, '2026-10-30T12:00:00.000Z');
 });
 
-test('scheduled GitHub and Panchang data workflows create one reviewable draft PR instead of pushing main', () => {
-  const workflowSource = readFileSync(workflowPath, 'utf8');
-
-  assert.match(workflowSource, /name:\s*Checkout Repository\s*\n\s+uses:\s*actions\/checkout@v7/);
-  assert.match(workflowSource, /name:\s*Setup Node\.js\s*\n\s+uses:\s*actions\/setup-node@v7/);
-  assert.ok(workflowSource.includes('id: create-pull-request'));
-  assert.ok(workflowSource.includes(`uses: ${CREATE_PULL_REQUEST_ACTION}`));
-
-  for (const { path, branch, changedPath } of pullRequestAutomationWorkflows) {
+test('scheduled snapshots use main and never request pull request permissions', () => {
+  for (const { path, kind } of snapshotWorkflows) {
     const source = readFileSync(path, 'utf8');
-
-    assert.deepEqual(extractPermissions(source), {
-      contents: 'write',
-      'pull-requests': 'write',
-    });
-    assert.ok(source.includes(`uses: ${CREATE_PULL_REQUEST_ACTION}`));
-    assert.ok(source.includes(`branch: ${branch}`));
-    assert.match(source, /draft:\s*always-true/);
-    assert.ok(source.includes(changedPath));
-    assert.match(source, /add-paths:/);
-    assert.doesNotMatch(source, /\bgit\s+push\b/u);
-    assert.doesNotMatch(source, /(?:HEAD:)?main\s*$/mu);
-    assert.doesNotMatch(source, /\[skip ci\]|GH_PAT|gh\s+pr\s+merge|--admin/u);
+    assert.deepEqual(extractPermissions(source), { contents: 'write' });
+    assert.ok(source.includes("if: github.ref == 'refs/heads/main'"));
+    assert.match(source, /uses: actions\/checkout@v7\s+with:\s+ref: main/);
+    assert.ok(source.includes(`bash scripts/deployment/publish-snapshot.sh ${kind}`));
+    assert.doesNotMatch(source, /create-pull-request|gh\s+pr|--force|--admin/);
   }
 });
 

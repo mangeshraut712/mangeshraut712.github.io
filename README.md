@@ -123,7 +123,11 @@ npm run build                 # Production output in dist/
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [design system](docs/DESIGN.md). Keep changes focused, preserve existing work, and attach verification appropriate to the changed behavior. Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
 
+For owner updates, run the release checks and push directly to `main`. The weekly GitHub and hourly Panchang jobs publish only their own tracked data files when they change. A rejected push leaves the remote branch intact. The next scheduled run starts from the latest `main`.
+
 ### 5.1 Coding agent and purpose
+
+On 2026-12-14, GPT-6 / Codex updated both public data jobs to use the default branch and tested file isolation and concurrent changes. The exact model variant, reasoning mode and token usage are unavailable.
 
 On 2026-12-14, GPT-6 / Codex integrated the homepage redesign with the clipboard, font, music history and FastAPI compatibility fixes on `main`. It also refreshed the public GitHub data and verified the combined release. The exact backend variant, reasoning mode and token usage are unavailable.
 

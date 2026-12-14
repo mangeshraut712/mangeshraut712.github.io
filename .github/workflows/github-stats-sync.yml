@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: github-stats-sync
@@ -19,6 +18,7 @@ env:
 
 jobs:
   sync-stats:
+    if: github.ref == 'refs/heads/main'
     name: Fetch & Cache GitHub Stats
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -27,8 +27,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          persist-credentials: false
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -48,35 +47,8 @@ jobs:
           node scripts/integrations/sync-work-evidence.mjs
           node_modules/.bin/prettier --write src/js/data/github-stats.json
 
-      # A fixed head branch updates one draft PR instead of bypassing protected main.
-      # The action exits without a PR when the sync leaves no diff.
-      - name: Create or update draft stats sync PR
-        id: create-pull-request
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: automation/github-stats-sync
-          delete-branch: true
-          commit-message: 'chore(data): refresh GitHub stats cache'
-          title: 'chore(data): refresh GitHub stats cache'
-          body: |
-            Refreshes the public GitHub statistics and contribution evidence source snapshots.
-
-            The Pages workflow independently refreshes and publishes this data every six hours after its quality gates. This draft keeps source snapshots reviewable; it does not gate scheduled publication.
-
-            This draft is intentionally reviewable and must be merged through the repository's protected-branch process.
-          draft: always-true
-          add-paths: |
-            src/js/data/github-stats.json
-            src/js/data/work-evidence.js
-
-      - name: Report sync result
-        env:
-          OPERATION: ${{ steps.create-pull-request.outputs.pull-request-operation }}
-          PR_URL: ${{ steps.create-pull-request.outputs.pull-request-url }}
+      - name: Validate and publish the GitHub snapshot on main
         run: |
-          if [ "${OPERATION}" = "none" ]; then
-            echo "GitHub stats cache unchanged; no pull request was created or updated."
-          else
-            echo "Draft pull request ${OPERATION}: ${PR_URL}"
-          fi
+          node --check src/js/data/work-evidence.js
+          node --test tests/unit/github-stats-sync.test.js
+          bash scripts/deployment/publish-snapshot.sh github

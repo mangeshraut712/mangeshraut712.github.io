@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-14-public-data-sync',
+    date: '2026-12-14',
+    type: 'improvement',
+    title: 'Keep public data updates on the default branch',
+    summary:
+      'Scheduled GitHub and Panchang updates now publish changed data files directly to main. Each job leaves other files alone and stops if another change reaches main first.',
+    tags: ['deploy'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'GPT-6',
+    ide: 'Codex',
+    purpose: 'Replace recurring draft pull requests with scoped updates to the default branch.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-14-portfolio-maintenance',
     date: '2026-12-14',
     type: 'fix',
