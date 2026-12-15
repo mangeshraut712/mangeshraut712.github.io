@@ -66,6 +66,8 @@ reading width, contents navigation, source links, dates, tables, code copy actio
 and image provenance. Preserve terminal code contrast and syntax semantics. Article tables, evidence groups and inline-code surfaces use the shared surface and border tokens. Active reactions use the primary-action fill and on-accent text.
 Flatten decorative metadata containers without hiding useful information.
 
+At mobile widths, article table headers wrap and cell padding reduces to 8px horizontally. Simple three-column examples should fit without concealing the final column. Wider data tables retain their focusable horizontal scroll container. Check the table's own overflow separately from document overflow in both themes.
+
 ## 5. Ownership and cascade
 
 Load `foundation.css` first on every rendered page, including generated journal

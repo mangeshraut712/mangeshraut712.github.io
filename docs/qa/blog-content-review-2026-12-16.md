@@ -28,3 +28,13 @@ The content and media audit passes for all 24 articles, with exactly two entries
 The targeted browser run passes 22 tests in Chrome and Playwright WebKit (Desktop Safari profile). It includes journal search and filters, copy-link and reading progress behavior, integrity checks for both new posts, and the existing full article/case-study theme matrix. The matrix covers 36 pages at 375, 768, and 1440 pixels in light and dark mode: 216 page/theme/viewport combinations per browser. Twelve full-page screenshots of the new posts were captured for visual inspection, with figures, tables, diagrams, source navigation, and attribution checked separately.
 
 The repository pre-commit hook runs its API, Worker, unit, and critical-browser suites before accepting publication. Remote CI and the deployed article URLs are checked after pushing; local checks alone do not establish deployment status.
+
+## Live responsive review — December 16 follow-up
+
+Both published December articles were inspected in Chrome at 375, 768, and 1440px in light and dark mode. The Gemini source-reconciliation table used 488px inside a 333px mobile scroll container, concealing its final column at the initial scroll position. Document overflow checks alone did not detect that reading issue.
+
+The mobile reader now wraps table headings, uses 8px horizontal cell padding, and allows captions to use the full width. Desktop and tablet rules remain unchanged. Wider tables retain their horizontal scroll container. The authoring guide and design system now call out table interior overflow, and the existing article integrity tests assert that both December tables fit at 375px.
+
+The production build was inspected across 24 browser states: two articles × three widths × two themes × Chrome and WebKit. Both tables measured 333px of content inside 333px containers on mobile in both browsers and themes. Screenshots were inspected for headings, figures, captions, tables, diagrams, and reading controls. The checks found no document overflow, raw formatting directives, missing section anchors, image failures, border-token mismatches, page JavaScript errors, or axe violations within the article main region. These automated checks supplement visual inspection; they do not establish exhaustive accessibility compliance.
+
+The four targeted browser tests pass, including the table-fit regression checks. Production build and repository quality checks pass. The published revision and live responsive states are verified again after deployment.

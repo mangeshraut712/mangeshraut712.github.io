@@ -316,6 +316,23 @@ body.blog-standalone-page .article-code-copy-btn {
     line-height: 1.7;
   }
 
+  body.blog-standalone-page .article-table th {
+    white-space: normal;
+  }
+
+  body.blog-standalone-page .article-table th,
+  body.blog-standalone-page .article-table td {
+    padding: 0.75rem 0.5rem;
+  }
+
+  body.blog-standalone-page .article-table caption {
+    padding: 0.875rem 0.5rem;
+  }
+
+  body.blog-standalone-page .article-table caption span {
+    width: auto;
+  }
+
   .blog-discovery {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -113,6 +113,17 @@ for (const post of blogPosts) {
           await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           `${width} ${theme}`
         ).toBe(true);
+        if (
+          width === 375 &&
+          ['openai-skydive-computer-use-2026', 'google-gemini-agent-2026'].includes(post.id)
+        ) {
+          expect(
+            await page
+              .locator('.article-table-wrap')
+              .evaluate(node => node.scrollWidth <= node.clientWidth),
+            `${post.id}: complete table visible in ${theme}`
+          ).toBe(true);
+        }
         const bodyWidth = await page
           .locator('#article-content')
           .evaluate(node => node.getBoundingClientRect().width);

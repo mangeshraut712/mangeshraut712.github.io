@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-mobile-article-tables',
+    date: '2026-12-16',
+    type: 'fix',
+    title: 'Readable December article tables on mobile',
+    summary:
+      'Live review of the Skydive and Gemini Agent articles found a hidden final table column on mobile. Narrow layouts now wrap table headings, use compact cell spacing, and give captions the full available width. The regression checks inspect table overflow independently of page overflow.',
+    tags: ['blog', 'design'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'GPT-6 / Codex',
+    ide: 'Codex',
+    purpose: 'Audit both live December articles and improve mobile table readability.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-december-agent-field-notes',
     date: '2026-12-16',
     type: 'improvement',
