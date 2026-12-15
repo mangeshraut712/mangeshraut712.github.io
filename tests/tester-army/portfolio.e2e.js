@@ -3,6 +3,7 @@ import { isolateBrowser } from './local-browser.js';
 beforeEach(isolateBrowser);
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
+import { blogPosts } from '../../src/js/modules/blog-data.js';
 
 for (const path of ['/systems', '/monitor', '/travel', '/uses', '/changelog', '/404', '/offline']) {
   test(`page ${path} presents its content`, async ({ app, browser }) => {
@@ -16,7 +17,7 @@ for (const path of ['/systems', '/monitor', '/travel', '/uses', '/changelog', '/
 
 test('writing archive opens a complete article', async ({ app, browser }) => {
   await app.open('/blog/');
-  await expect(browser.locator('#blog-posts-container .blog-card')).toHaveCount(22);
+  await expect(browser.locator('#blog-posts-container .blog-card')).toHaveCount(blogPosts.length);
   await browser
     .locator('#blog-posts-container .blog-card:not([hidden]) .blog-title-link')
     .first()

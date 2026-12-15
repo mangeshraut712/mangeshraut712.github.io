@@ -1,4 +1,4 @@
-# Project Structure & Architecture Map (November 2026)
+# Project Structure & Architecture Map (December 2026)
 
 Canonical layout for **mangeshrautarchive**. All files and directories are organized strictly by purpose and lifecycle.
 
@@ -10,7 +10,7 @@ mangeshrautarchive/
 ├── DESIGN.md                 # Apple HIG tokens, typography, component patterns & vibe
 ├── TASKS.md                  # Current maintenance roadmap and evidence limits
 ├── PROGRESS.md               # Shipped milestones, incident post-mortems & live health status
-├── AGENTS.md                 # Universal AI Agent Briefing (Linux Foundation AGENTS.md standard)
+├── AGENTS.md                 # Repository identity and current agent instructions
 ├── CONTRIBUTING.md           # Contribution guidelines, dev setup & PR rules
 ├── CODE_OF_CONDUCT.md        # Community standards (Contributor Covenant v2.1)
 ├── CITATION.cff              # Academic & open-source citation metadata (CFF v1.2.0)
@@ -28,6 +28,8 @@ mangeshrautarchive/
 ├── ruff.toml · .flake8       # Python style, linting, and formatting CLI defaults
 ├── jsconfig.json · globals.d.ts # IDE code intelligence & ambient JS type declarations
 │
+├── content/blog/             # Canonical Markdown + frontmatter for new Field Notes
+│                             # Compiles to src/js/data/markdown-blog-posts.js
 ├── src/                      # ★ Production Frontend Source (esbuild compilation target → dist/)
 │   ├── *.html                # Page shells (index, about, systems, monitor, travel, uses, changelog, 404, offline)
 │   ├── js/

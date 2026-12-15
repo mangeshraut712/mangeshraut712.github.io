@@ -6,7 +6,7 @@
   "scripts": {
     "check-node": "node scripts/utils/check-node.mjs",
     "vendor:markdown": "node scripts/build/vendor-rich-markdown.mjs",
-    "prebuild": "node scripts/utils/check-node.mjs && npm run audit:blog-content && npm run build:css && npm run assets:icons && npm run assets:blog-catalog && npm run vendor:markdown && npm run vendor:local-tools",
+    "prebuild": "node scripts/utils/check-node.mjs && npm run build:blog-content && npm run audit:blog-content && npm run build:css && npm run assets:icons && npm run assets:blog-catalog && npm run vendor:markdown && npm run vendor:local-tools",
     "test": "node scripts/utils/run-local.mjs npm run test:suites",
     "test:unit": "node scripts/utils/run-local.mjs node --test tests/unit/*.test.js",
     "build": "node scripts/build/build.js",
@@ -79,7 +79,9 @@
     "clean:apply": "node scripts/build/clean.js --apply",
     "security:staged": "node scripts/deployment/security-check.js --staged",
     "safety:check": "node scripts/safety/check-policy.mjs",
-    "vendor:local-tools": "node scripts/build/vendor-local-tools.mjs"
+    "vendor:local-tools": "node scripts/build/vendor-local-tools.mjs",
+    "build:blog-content": "node scripts/build/generate-markdown-posts.mjs",
+    "check:blog-content": "node scripts/build/generate-markdown-posts.mjs --check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -95,6 +97,7 @@
     "eslint": "^10.12.0",
     "express": "^5.2.1",
     "globals": "^17.13.0",
+    "js-yaml": "4.3.2",
     "oxlint": "^1.86.0",
     "parse5": "8.1.1",
     "prettier": "^3.9.9",

@@ -189,6 +189,7 @@ mustExist('config/vulture.toml');
 const rootEntries = readdirSync(root).filter(name => !name.startsWith('.'));
 const allowedRootDirs = new Set([
   'api',
+  'content',
   'config',
   'docs',
   'scripts',

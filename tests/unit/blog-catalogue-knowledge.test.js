@@ -12,11 +12,11 @@ const prompt = readFileSync(resolve(root, 'api/config.py'), 'utf8');
 const chatbot = readFileSync(resolve(root, 'src/js/modules/chatbot.js'), 'utf8');
 
 test('AssistMe catalogue names every published Field Note', () => {
-  assert.equal(blogPosts.length, 22);
-  assert.match(worker, /All 22 Published Articles/);
-  assert.match(worker, /authored \*\*22 technical articles\*\*/);
-  assert.match(chatbot, /22 technical articles/);
-  assert.match(prompt, /22 Field Notes posts/);
+  assert.equal(blogPosts.length, 24);
+  assert.match(worker, /All 24 Published Articles/);
+  assert.match(worker, /authored \*\*24 technical articles\*\*/);
+  assert.match(chatbot, /24 technical articles/);
+  assert.match(prompt, /24 Field Notes posts/);
 
   for (const post of blogPosts) {
     assert.ok(worker.includes(post.id), `worker catalogue missing ${post.id}`);

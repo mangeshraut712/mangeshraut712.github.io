@@ -615,6 +615,58 @@
         "originalHashMatches": true,
         "retrievedSha256": "49dbae5d5b82d54facc64d3cb312214820ef5fd828c649a1ce090b7dda093978"
       }
+    },
+    {
+      "postId": "openai-skydive-computer-use-2026",
+      "sourcePage": "https://openai.com/index/meet-skydive/",
+      "sourceUrl": "https://images.ctfassets.net/kftzwdyauwt9/6y5aYY5EyCijGgcWMLBTyH/741474c664d176a852c575a1244b08ef/meet-skydive-open-graph.png?w=1600&h=900&fit=fill",
+      "credit": "OpenAI",
+      "kind": "publisher-artwork",
+      "alt": "OpenAI's official Skydive announcement artwork",
+      "finalUrl": "https://images.ctfassets.net/kftzwdyauwt9/6y5aYY5EyCijGgcWMLBTyH/741474c664d176a852c575a1244b08ef/meet-skydive-open-graph.png?w=1600&h=900&fit=fill",
+      "originalSha256": "372c480eb54fdc6547ad3ca26cb530fc87fbec0ed72ba14540119688a379a2f6",
+      "localPath": "assets/images/blog/original-sources/openai-skydive-source.webp",
+      "localSha256": "89f91f7458afad776a575656bcf0c14348c2eae0893200b9dc519baa9720db01",
+      "width": 1600,
+      "height": 900,
+      "originalWidth": 1600,
+      "originalHeight": 900,
+      "conversion": "WebP quality 90, width limited to 1600 pixels, proportions preserved; no content edits",
+      "role": "lead",
+      "fit": "contain",
+      "verifiedAt": "2026-12-16",
+      "sourceCheckedAt": "2026-12-16",
+      "sourceCheck": {
+        "status": 200,
+        "originalHashMatches": true,
+        "retrievedSha256": "372c480eb54fdc6547ad3ca26cb530fc87fbec0ed72ba14540119688a379a2f6"
+      }
+    },
+    {
+      "postId": "google-gemini-agent-2026",
+      "sourcePage": "https://blog.google/intl/en-au/products/explore-get-answers/the-new-gemini-agent-australia/",
+      "sourceUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Screenshot_2026-12-14_3.09.13_PM.width-1300.png",
+      "credit": "Google",
+      "kind": "publisher-artwork",
+      "alt": "Google's Gemini agent launch graphic showing a phone and the invitation to try the new agent",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Screenshot_2026-12-14_3.09.13_PM.width-1300.png",
+      "originalSha256": "9ba1a895121297c1c38e0ba182e14aca366200447b02bf55defa07c21ea7de5b",
+      "localPath": "assets/images/blog/original-sources/google-gemini-agent-source.webp",
+      "localSha256": "8337d07d5b822f34f23c64197a6f1ce755e75c2a15debd7f41ba33d3c905afb9",
+      "width": 1300,
+      "height": 756,
+      "originalWidth": 1300,
+      "originalHeight": 756,
+      "conversion": "WebP quality 90, width limited to 1600 pixels, proportions preserved; no content edits",
+      "role": "lead",
+      "fit": "contain",
+      "verifiedAt": "2026-12-16",
+      "sourceCheckedAt": "2026-12-16",
+      "sourceCheck": {
+        "status": 200,
+        "originalHashMatches": true,
+        "retrievedSha256": "9ba1a895121297c1c38e0ba182e14aca366200447b02bf55defa07c21ea7de5b"
+      }
     }
   ]
 }

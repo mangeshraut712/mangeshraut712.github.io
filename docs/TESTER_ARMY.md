@@ -11,7 +11,7 @@ Reports/cache are ignored under `.e2e`; anonymous CLI telemetry is disabled by t
 | Flow                                                        | Outcome asserted                                                                |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Systems, monitor, travel, uses, changelog, 404, offline (7) | Visible main content and heading (travel uses its responsive search field)      |
-| Writing archive                                             | 20 searchable articles and navigation to a full article with section navigation |
+| Writing archive                                             | All catalogue articles and navigation to a full article with section navigation |
 | Repository preview                                          | Open and close the actual preview dialog                                        |
 | Contact save                                                | Simulated successful persistence renders the success message                    |
 | Contact validation                                          | Empty submission remains invalid and sends no request                           |

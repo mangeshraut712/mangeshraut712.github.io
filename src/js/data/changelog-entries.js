@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-december-agent-field-notes',
+    date: '2026-12-16',
+    type: 'improvement',
+    title: 'December Field Notes: Skydive and Gemini Agent',
+    summary:
+      'Two source-linked articles cover OpenAI Skydive computer use and Google Gemini Agent background work. They use the existing journal design, credited publisher artwork, original worked examples, and canonical Markdown sources. The archive, feeds, AssistMe catalogue, and authoring guide now include the December issue.',
+    tags: ['blog', 'assistme'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'GPT-6 / Codex',
+    ide: 'Codex',
+    purpose: 'Research and publish both December articles in the existing portfolio style.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-14-article-case-study-themes',
     date: '2026-12-14',
     type: 'improvement',

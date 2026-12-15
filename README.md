@@ -26,7 +26,7 @@ Real screenshots of the live website, captured November 9, 2026. [View the galle
 ## 1. The experience
 
 - **Portfolio and projects.** My background, experience, education, publications, résumé, and repository case studies, with filters and project previews.
-- **A journal with evidence.** Twenty-two technology articles across January–November 2026: primary sources, worked examples, comparison tables, credited publisher images, and reading resources. Publication dates and editorial review dates remain distinct.
+- **A journal with evidence.** Twenty-four technology articles across January–December 2026, including OpenAI Skydive and Google Gemini Agent: primary sources, worked examples, comparison tables, credited publisher images, and reading resources. New articles use [canonical Markdown sources](content/blog/) and the [Field Notes authoring guide](docs/BLOG_AUTHORING.md). Publication dates and editorial review dates remain distinct.
 - **AssistMe.** Streaming answers, Markdown, code and mathematics, supported attachments, and browser actions that help visitors find relevant work. Provider availability and voice support depend on configuration and device capabilities.
 - **Systems you can inspect.** Architecture notes, a service monitor, engineering workflows, and a changelog that records what changed and who helped build it.
 - **A personal side.** A travel atlas, the tools I use, recently played music, world clocks, and contact and calendar features.
@@ -126,6 +126,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [
 For owner updates, run the release checks and push directly to `main`. The weekly GitHub and hourly Panchang jobs publish only their own tracked data files when they change. A rejected push leaves the remote branch intact. The next scheduled run starts from the latest `main`.
 
 ### 5.1 Coding agent and purpose
+
+On 2026-12-16, GPT-6 / Codex researched and added the December OpenAI Skydive and Google Gemini Agent Field Notes, canonical Markdown authoring, publisher media provenance, and synchronized journal and AssistMe discovery. Exact model variant, reasoning mode, and token usage are unavailable.
 
 On 2026-12-14, GPT-6 / Codex audited every published article and case study across six theme and viewport combinations. Article evidence panels, table surfaces, inline-code edges, section separators and case-study evidence links now use shared theme tokens. Active article reactions use contrasting primary-action colors. Exposed runtime model gpt-6.1-sol. Reasoning mode and token usage unavailable. AssistMe retains its separate runtime model.
 

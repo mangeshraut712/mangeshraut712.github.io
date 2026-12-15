@@ -2,13 +2,11 @@
  * Blog Data Module
  * Stores technical articles and insights for the portfolio.
  *
- * Writing pattern for new posts:
- * - Open with a concrete reader promise.
- * - Give a short TL;DR before the detail.
- * - Split the article into what shines, what needs scrutiny, and what to do next.
- * - Include a practical workflow so the post feels useful, not just informative.
- * - End with a clear bottom line a reader can remember.
+ * New posts live in content/blog/*.md. See docs/BLOG_AUTHORING.md for the
+ * writing, evidence, media, design, and publication workflow.
  */
+
+import { markdownBlogPosts } from '../data/markdown-blog-posts.js';
 
 export const articlePlaybook = Object.freeze([
   'Lead with the real engineering question, not the announcement list.',
@@ -51,6 +49,7 @@ export const retiredBlogPosts = Object.freeze([
 ]);
 
 export const blogPosts = [
+  ...markdownBlogPosts,
   {
     id: 'gta-vi-launch-engineering-2026',
     title: 'GTA VI Field Notes: Building a World That Feels Continuous',

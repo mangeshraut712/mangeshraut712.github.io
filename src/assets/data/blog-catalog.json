@@ -1,5 +1,19 @@
 [
   {
+    "id": "google-gemini-agent-2026",
+    "title": "Google Gemini Agent Field Notes: Persistent Context and Background Work",
+    "date": "2026-12-16",
+    "summary": "The December Gemini agent launch puts ongoing context, background tasks, source freshness, and meaningful human approval into the same product conversation.",
+    "tags": ["Google", "Gemini", "AI Agents", "System Design"]
+  },
+  {
+    "id": "openai-skydive-computer-use-2026",
+    "title": "OpenAI Skydive Field Notes: Fast Computer Use and the Cost of Correction",
+    "date": "2026-12-16",
+    "summary": "Skydive makes desktop interaction a useful December case study in latency, human steering, recovery, and evidence of completed work.",
+    "tags": ["OpenAI", "Skydive", "AI Agents", "System Design"]
+  },
+  {
     "id": "gta-vi-launch-engineering-2026",
     "title": "GTA VI Field Notes: Building a World That Feels Continuous",
     "date": "2026-11-23",

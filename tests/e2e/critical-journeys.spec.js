@@ -1,4 +1,5 @@
 import { workEvidence } from '../../src/js/data/work-evidence.js';
+import { blogPosts } from '../../src/js/modules/blog-data.js';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './helpers/isolated-test.js';
 import { gotoSite, openChatbot } from './helpers/site.js';
@@ -17,7 +18,7 @@ test('blog archive opens a full article with its lead image', async ({ page }) =
   await gotoSite(page, '/blog/');
   await expect(page.locator('.blog-index-title')).toBeVisible();
   await expect(page.locator('.blog-featured')).toHaveCount(1);
-  await expect(page.locator('#blog-posts-container .blog-card')).toHaveCount(22);
+  await expect(page.locator('#blog-posts-container .blog-card')).toHaveCount(blogPosts.length);
   const featuredHref = await page.locator('.blog-featured-media').getAttribute('href');
   const featuredArchiveCard = page.locator(
     `#blog-posts-container .blog-card-media[href="${featuredHref}"]`

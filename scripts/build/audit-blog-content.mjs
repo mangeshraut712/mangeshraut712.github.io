@@ -26,7 +26,7 @@ for (const media of mediaManifest.media) {
   }
 }
 const monthlyCounts = new Map(
-  Array.from({ length: 11 }, (_, index) => [`2026-${String(index + 1).padStart(2, '0')}`, 0])
+  Array.from({ length: 12 }, (_, index) => [`2026-${String(index + 1).padStart(2, '0')}`, 0])
 );
 
 function validDate(value) {
@@ -43,7 +43,7 @@ for (const post of blogPosts) {
     issues.push(`${post.id}: lead media does not match its provenance record`);
   const month = post.date.slice(0, 7);
   if (!monthlyCounts.has(month))
-    issues.push(`${post.id}: outside the January–November 2026 archive`);
+    issues.push(`${post.id}: outside the January–December 2026 archive`);
   monthlyCounts.set(month, (monthlyCounts.get(month) || 0) + 1);
   const words = post.content.trim().split(/\s+/).length;
   const { html, headings } = parseBlogContent(post.content, { addHeadingIds: true });
@@ -70,7 +70,7 @@ for (const post of blogPosts) {
     ],
     [/^### Sources\b/m.test(post.content), 'missing source section'],
     [
-      /^## (?:September|October|November) 2026 evidence update$/m.test(post.content),
+      /^## (?:September|October|November|December) 2026 evidence update$/m.test(post.content),
       'missing dated evidence update',
     ],
     [sourceLinks.length >= 2, `only ${sourceLinks.length} external evidence links`],
@@ -96,7 +96,7 @@ for (const [month, count] of monthlyCounts) {
   if (count !== 2) issues.push(`${month}: expected exactly two articles; found ${count}`);
 }
 
-if (blogPosts.length !== 22) issues.push(`expected 22 articles; found ${blogPosts.length}`);
+if (blogPosts.length !== 24) issues.push(`expected 24 articles; found ${blogPosts.length}`);
 if (new Set(blogPosts.map(post => post.id)).size !== blogPosts.length)
   issues.push('duplicate article id');
 
@@ -106,6 +106,6 @@ if (issues.length) {
   process.exitCode = 1;
 } else {
   console.log(
-    'Blog content audit passed: 22 complete articles, exactly two per month from January through November 2026.'
+    'Blog content audit passed: 24 complete articles, exactly two per month from January through December 2026.'
   );
 }

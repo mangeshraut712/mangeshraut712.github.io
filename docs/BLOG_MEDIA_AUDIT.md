@@ -1,6 +1,12 @@
 # Blog media source audit
 
-## Current record — November 9, 2026
+## Current additions — December 16, 2026
+
+The 24-article archive includes two new December Field Notes. The Skydive post uses OpenAI's official announcement artwork, and the Gemini agent post uses Google's Australia launch graphic. Both lead figures preserve the publisher's proportions, show visible attribution, and have source URLs, dimensions, conversion details, and hashes in the [source manifest](../src/assets/data/blog-media-sources.json). Their timing and scheduling diagrams are explicitly editorial; illustrative arithmetic is not presented as product benchmarking.
+
+See [the December content review](qa/blog-content-review-2026-12-16.md) for source scope and verification. Earlier audit records below retain their original counts and dates.
+
+## Historical record — November 9, 2026
 
 All 20 published articles now use original publisher lead media with credits and provenance in the [source manifest](../src/assets/data/blog-media-sources.json). The Phoenix article now uses the original repository architecture diagram, replacing the former conceptual lead illustration. [The content review](qa/blog-content-review-2026-11-09.md) records current source checks and retrieval limitations. Editorial diagrams remain labeled as explanations; they are not publisher benchmarks.
 

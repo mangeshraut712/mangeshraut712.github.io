@@ -4,6 +4,8 @@ Start with the [portfolio README](../README.md) for the product and local setup.
 
 ## Current guides
 
+For journal changes, use [Field Notes authoring](BLOG_AUTHORING.md): canonical Markdown sources, research, media attribution, discovery, and publication verification.
+
 | Guide                                                                | Purpose                                                              |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [Architecture](../ARCHITECTURE.md)                                   | Runtime boundaries and browser-to-service data flow                  |
