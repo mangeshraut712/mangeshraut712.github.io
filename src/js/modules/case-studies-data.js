@@ -34,14 +34,14 @@ export const flagshipOssProjects = [
   {
     slug: 'ai-ml-portfolio',
     title: 'ai-ml-portfolio',
-    summary: 'Speech VAD, RAG evaluation, and NumPy ML from scratch',
+    summary: 'Speech detection on synthetic clips: 95.38% clean F1 and 77.39% noisy F1',
     status: 'Active',
     href: 'https://github.com/mangeshraut712/ai-ml-portfolio',
   },
   {
     slug: 'agent-console',
     title: 'agent-console',
-    summary: 'Real-time agent console with tools and observability',
+    summary: 'Replay a service incident and inspect the tools, evidence and recommended action',
     status: 'Active',
     href: 'https://github.com/mangeshraut712/agent-console',
   },

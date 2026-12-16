@@ -109,3 +109,14 @@ test('activity uses commit pagination and never mistakes contributor page count 
   assert.equal(result.commits30d, 42);
   assert.equal(result.contributors, 100);
 });
+
+test('GitHub release notes survive the project website filter', () => {
+  const g = catalog('release');
+  const url = 'https://github.com/owner/project/releases/tag/v1.2.3';
+  const release = html_url => g.normalizeReleasePayload({ tag_name: 'v1.2.3', html_url });
+  assert.equal(release(url).htmlUrl, url);
+  assert.equal(g.normalizeHomepageUrl(url), '');
+  for (const other of ['https://example.org/', 'https://github.com/owner/project', 'broken']) {
+    assert.equal(release(other).htmlUrl, '');
+  }
+});

@@ -75,7 +75,7 @@ class GitHubProjects {
 
     this.activityCacheDuration = 15 * 60 * 1000;
     this.activityStoragePrefix = `github_repo_activity_${username}_`;
-    this.activitySchemaVersion = 6;
+    this.activitySchemaVersion = 7;
     this.repoActivityCache = new Map();
 
     this.featuredProjectOrder = [
@@ -446,10 +446,26 @@ class GitHubProjects {
     const tagName = String(release.tag_name || '').trim();
     if (!tagName) return null;
 
+    // Release notes live on GitHub, which is intentionally excluded from project websites.
+    let htmlUrl = '';
+    try {
+      const url = new URL(release.html_url);
+      if (
+        url.origin === 'https://github.com' &&
+        !url.username &&
+        !url.password &&
+        /^\/[^/]+\/[^/]+\/releases\/tag\/.+/.test(url.pathname)
+      ) {
+        htmlUrl = url.href;
+      }
+    } catch {
+      // Preserve the tag and release date when no usable link was provided.
+    }
+
     return {
       tagName,
       name: String(release.name || tagName).trim(),
-      htmlUrl: this.normalizeHomepageUrl(release.html_url || ''),
+      htmlUrl,
       publishedAt: release.published_at || '',
       createdAt: release.created_at || '',
       prerelease: Boolean(release.prerelease),
