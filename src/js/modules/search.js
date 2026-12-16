@@ -490,6 +490,22 @@ class PortfolioSearch {
         tags: 'uses setup stack tools hardware software',
       },
       {
+        title: 'Privacy',
+        description: 'Manage site analytics and learn what is shared with AssistMe and Field Notes',
+        icon: 'fa-lock',
+        url: sitePath('/privacy.html'),
+        type: 'Page',
+        tags: 'privacy data settings analytics cookies storage consent voice newsletter',
+      },
+      {
+        title: 'Accessibility',
+        description: 'Choose text size, contrast and motion settings',
+        icon: 'fa-universal-access',
+        url: sitePath('/accessibility.html'),
+        type: 'Page',
+        tags: 'accessibility display settings high contrast font size reduce motion keyboard',
+      },
+      {
         title: 'Case studies',
         description: 'Browse projects and open-source fixes by topic, technology or repository',
         icon: 'fa-book-open',

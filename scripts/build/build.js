@@ -646,6 +646,13 @@ async function generateSitemap(distDir) {
     { loc: `${siteUrl}/travel.html`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
     { loc: `${siteUrl}/monitor.html`, lastmod: today, changefreq: 'daily', priority: '0.6' },
     { loc: `${siteUrl}/systems.html`, lastmod: today, changefreq: 'weekly', priority: '0.75' },
+    { loc: `${siteUrl}/privacy.html`, lastmod: today, changefreq: 'monthly', priority: '0.5' },
+    {
+      loc: `${siteUrl}/accessibility.html`,
+      lastmod: today,
+      changefreq: 'monthly',
+      priority: '0.5',
+    },
     { loc: `${siteUrl}/uses.html`, lastmod: today, changefreq: 'monthly', priority: '0.5' },
     { loc: `${siteUrl}/contact.html`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
     { loc: `${siteUrl}/changelog.html`, lastmod: today, changefreq: 'weekly', priority: '0.55' },

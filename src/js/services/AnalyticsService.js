@@ -4,6 +4,7 @@
  * Wraps Vercel Web Analytics `va('event', { name, data })` for portfolio events.
  */
 
+import { analyticsAllowed } from '../modules/vercel-analytics.js';
 import { isPerformanceAudit } from '../utils/perf-audit.js';
 
 class AnalyticsService {
@@ -11,7 +12,7 @@ class AnalyticsService {
     this._track = null;
     this._queue = [];
     this._initialized = false;
-    this._disabled = isPerformanceAudit();
+    this._disabled = isPerformanceAudit() || !analyticsAllowed();
     this._handleReady = () => this._init();
 
     if (this._disabled || typeof window === 'undefined') {
@@ -24,7 +25,7 @@ class AnalyticsService {
   }
 
   _init() {
-    if (this._disabled || isPerformanceAudit()) {
+    if (this._disabled || isPerformanceAudit() || !analyticsAllowed()) {
       return;
     }
 
@@ -48,7 +49,7 @@ class AnalyticsService {
   }
 
   _sendEvent(name, properties = {}) {
-    if (this._disabled || isPerformanceAudit()) {
+    if (this._disabled || isPerformanceAudit() || !analyticsAllowed()) {
       return;
     }
 
@@ -79,13 +80,13 @@ class AnalyticsService {
 
   /**
    * User asked a question in the chatbot.
-   * @param {string} question  Raw question text (truncated to 100 chars for privacy)
+   * @param {string} question  Used only to count characters
    * @param {string} intent    Inferred intent category (e.g. 'skills', 'projects', 'contact')
    * @param {string} model     AI model that responded
    */
   chatQuestion(question, intent = 'unknown', model = 'unknown') {
     this._sendEvent('chatbot_question', {
-      question_preview: String(question).slice(0, 100),
+      question_length: String(question).length,
       intent,
       model,
     });

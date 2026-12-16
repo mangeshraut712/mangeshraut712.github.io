@@ -606,3 +606,34 @@ html.high-contrast {
     }
   }
 }
+
+/* Links remain available when a page has no floating toolbar or JavaScript. */
+.visitor-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  padding-block: 0.5rem;
+}
+
+.visitor-links a,
+.systems-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px !important;
+  color: var(--ui-accent);
+  text-underline-offset: 0.2em;
+  font-size: 0.9375rem;
+}
+
+.visitor-links a:is(:focus-visible, :hover),
+.newsletter-privacy a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.travel-timeline .visitor-links,
+.blog-standalone-page > .visitor-links {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}

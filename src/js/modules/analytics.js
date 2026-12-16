@@ -717,6 +717,11 @@
   }
 
   async function trackSharedVisit() {
+    try {
+      if (localStorage.getItem('portfolio-analytics-disabled') === '1') return null;
+    } catch {
+      return null;
+    }
     const apiBase = getApiBase();
     if (!apiBase) return null;
 

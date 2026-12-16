@@ -19,6 +19,17 @@ function isLocalHost(hostname = '') {
   );
 }
 
+export function analyticsAllowed() {
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem('portfolio-analytics-disabled') !== '1'
+    );
+  } catch {
+    return false;
+  }
+}
+
 function shouldEnableVercelAnalytics(hostname = '') {
   if (!hostname || isLocalHost(hostname)) {
     return false;
@@ -36,7 +47,7 @@ function shouldEnableVercelAnalytics(hostname = '') {
  * @returns {Promise<void>}
  */
 export async function initializeVercelAnalytics() {
-  if (isPerformanceAudit()) {
+  if (isPerformanceAudit() || !analyticsAllowed()) {
     return;
   }
 

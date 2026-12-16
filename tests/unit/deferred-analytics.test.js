@@ -8,13 +8,14 @@ const source = readFileSync(
   'utf8'
 );
 
-function createAnalyticsPage() {
+function createAnalyticsPage(localStorage) {
   const listeners = new Map();
   const scripts = [];
   const documentListeners = new Map();
   const timers = [];
   let idle;
   const window = {
+    localStorage,
     location: {
       hostname: 'mangeshraut712.github.io',
       href: 'https://mangeshraut712.github.io/mangeshrautarchive/',
@@ -145,4 +146,32 @@ test('checkout delegation preserves real providers and their event payloads', ()
     assert.equal(event[2].provider, targets[index][1]);
     assert.equal(event[2].destination, targets[index][0]);
   });
+});
+
+test('opting out or blocking site storage prevents analytics and its deferred script', () => {
+  for (const getItem of [
+    key => (key === 'portfolio-analytics-disabled' ? '1' : null),
+    () => {
+      throw new Error('storage blocked');
+    },
+  ]) {
+    const page = createAnalyticsPage({ getItem });
+    page.emit('wheel');
+    page.emit('pagehide');
+    assert.equal(page.scripts.length, 0);
+    assert.equal(page.window.dataLayer, undefined);
+    assert.equal(page.window.trackPortfolioEvent, undefined);
+  }
+});
+
+test('a preference change before first interaction also stops pending analytics', () => {
+  let disabled = false;
+  const page = createAnalyticsPage({ getItem: () => (disabled ? '1' : null) });
+  disabled = true;
+  page.window.trackPortfolioEvent('resume_download');
+  page.emit('pointerdown');
+  page.idle();
+  page.timers[0].handler();
+  assert.equal(page.window.dataLayer.length, 2);
+  assert.equal(page.scripts.length, 0);
 });

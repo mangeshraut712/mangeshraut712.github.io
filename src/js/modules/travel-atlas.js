@@ -463,7 +463,7 @@ function renderCountryPills() {
 }
 
 function renderTimeline() {
-  const el = document.getElementById('travel-timeline');
+  const el = document.getElementById('travel-places');
   const filtered = getFilteredWaypoints();
   state.visibleIndexes = filtered.map(item => item.index);
   updateResultsSummary(filtered);

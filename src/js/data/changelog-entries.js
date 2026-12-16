@@ -54,6 +54,21 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-visitor-settings',
+    date: '2026-12-16',
+    type: 'improvement',
+    title: 'Privacy and accessibility controls',
+    summary:
+      'Choose whether to allow site analytics, see how the portfolio uses your information and adjust text size, contrast and motion in this browser.',
+    tags: ['design', 'assistme'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    purpose: 'Make visitor preferences easy to find and change.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-study-directory',
     date: '2026-12-16',
     type: 'improvement',

@@ -19,6 +19,8 @@
 - [X / Twitter](https://x.com/mrcommando712)
 - [Resume PDF](https://mangeshraut712.github.io/mangeshrautarchive/assets/files/Mangesh_Raut_Resume.pdf)
 - [Field Notes blog](https://mangeshraut712.github.io/mangeshrautarchive/blog/)
+- [Privacy](https://mangeshraut712.github.io/mangeshrautarchive/privacy.html)
+- [Accessibility](https://mangeshraut712.github.io/mangeshrautarchive/accessibility.html)
 - [Case studies](https://mangeshraut712.github.io/mangeshrautarchive/case-studies/)
 - [Systems notebook](https://mangeshraut712.github.io/mangeshrautarchive/systems)
 - [System monitor](https://mangeshraut712.github.io/mangeshrautarchive/monitor)

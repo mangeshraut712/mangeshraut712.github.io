@@ -6,7 +6,7 @@
 
 My portfolio brings together the systems I build, the decisions behind them, and the technology I write about. Built with native web standards, an Apple-inspired interface, and AssistMe, an assistant that can help you explore the work.
 
-[Explore the portfolio](https://mangeshraut712.github.io/mangeshrautarchive/) · [Projects](https://mangeshraut712.github.io/mangeshrautarchive/#projects) · [Case studies](https://mangeshraut712.github.io/mangeshrautarchive/case-studies/) · [Journal](https://mangeshraut712.github.io/mangeshrautarchive/blog/) · [Documentation](docs/README.md)
+[Explore the portfolio](https://mangeshraut712.github.io/mangeshrautarchive/) · [Projects](https://mangeshraut712.github.io/mangeshrautarchive/#projects) · [Case studies](https://mangeshraut712.github.io/mangeshrautarchive/case-studies/) · [Journal](https://mangeshraut712.github.io/mangeshrautarchive/blog/) · [Privacy](https://mangeshraut712.github.io/mangeshrautarchive/privacy.html) · [Accessibility](https://mangeshraut712.github.io/mangeshrautarchive/accessibility.html) · [Documentation](docs/README.md)
 
 [![Pages CI](https://img.shields.io/github/actions/workflow/status/mangeshraut712/mangeshrautarchive/deploy.yml?branch=main&style=flat-square&label=Pages%20CI)](https://github.com/mangeshraut712/mangeshrautarchive/actions/workflows/deploy.yml)
 [![Node 22–26](https://img.shields.io/badge/Node-22–26-339933?style=flat-square)](package.json)

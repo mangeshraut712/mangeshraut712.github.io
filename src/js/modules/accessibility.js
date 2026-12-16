@@ -864,18 +864,18 @@ export class AccessibilityEnhancer {
       // ignore
     }
 
+    this._userMotionOverride = userMotion;
     const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
     const syncMotion = () => {
-      const enabled = userMotion === null ? motionMedia.matches : userMotion;
+      const enabled = this._userMotionOverride ?? motionMedia.matches;
       this.applyReduceMotion(enabled, { persist: false, announce: false });
     };
     syncMotion();
     motionMedia.addEventListener('change', () => {
-      if (userMotion !== null) return;
+      if (this._userMotionOverride !== null) return;
       syncMotion();
       this.announce(motionMedia.matches ? 'Reduced motion enabled' : 'Animations enabled');
     });
-    this._userMotionOverride = userMotion;
 
     // High contrast — system preference + user override
     let userContrast = null;
@@ -887,18 +887,17 @@ export class AccessibilityEnhancer {
       // ignore
     }
 
+    this._userContrastOverride = userContrast;
     const contrastMedia = window.matchMedia('(prefers-contrast: more), (prefers-contrast: high)');
     const syncContrast = () => {
-      if (userContrast === null) {
-        document.documentElement.classList.toggle('high-contrast', contrastMedia.matches);
-      } else {
-        document.documentElement.classList.toggle('high-contrast', userContrast);
-      }
+      document.documentElement.classList.toggle(
+        'high-contrast',
+        this._userContrastOverride ?? contrastMedia.matches
+      );
       this.syncHighContrastButton();
     };
     syncContrast();
     contrastMedia.addEventListener('change', syncContrast);
-    this._userContrastOverride = userContrast;
   }
 
   applyReduceMotion(enabled, { persist = true, announce = true } = {}) {

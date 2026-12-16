@@ -103,7 +103,7 @@ function newsletterCard({ id, source, title }) {
       <button class="btn-primary newsletter-submit-btn" type="submit"><span class="newsletter-submit-text">Subscribe</span></button>
       <p class="newsletter-status" data-newsletter-status role="status" aria-live="polite" hidden></p>
     </form>
-    <p class="newsletter-privacy">Your email is stored securely for newsletter updates only.</p>
+    <p class="newsletter-privacy">Your email is used for Field Notes updates. <a href="../privacy.html#newsletter">Newsletter privacy</a></p>
   </aside>`;
 }
 
@@ -200,6 +200,10 @@ function pageShell({
       <a href="#main-content" class="skip-link">Skip to main content</a>
     </div>
     ${body}
+    <nav class="visitor-links" aria-label="Visitor settings">
+        <a href="../privacy.html">Privacy</a>
+        <a href="../accessibility.html">Accessibility</a>
+      </nav>
     <script type="module" src="${ASSET_PREFIX}/js/core/subpage-chrome.js?v=${ASSET_VER}"></script>
     <script type="module" src="${ASSET_PREFIX}/js/modules/blog-page.js"></script>
   </body>

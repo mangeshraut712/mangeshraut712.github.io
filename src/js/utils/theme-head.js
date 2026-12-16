@@ -36,17 +36,22 @@
     return null;
   }
 
+  var temporaryMode = null;
   function getThemeMode() {
-    var savedMode = normalizeMode(localStorage.getItem(MODE_KEY));
-    if (savedMode) {
-      return savedMode;
-    }
+    if (temporaryMode) return temporaryMode;
+    try {
+      var savedMode = normalizeMode(localStorage.getItem(MODE_KEY));
+      if (savedMode) {
+        return savedMode;
+      }
 
-    var legacy = localStorage.getItem(LEGACY_KEY);
-    if (legacy === 'light' || legacy === 'dark') {
-      return legacy;
+      var legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy === 'light' || legacy === 'dark') {
+        return legacy;
+      }
+    } catch {
+      // Theme selection still works in memory when site data is blocked.
     }
-
     return 'system';
   }
 
@@ -58,13 +63,14 @@
 
     try {
       localStorage.setItem(MODE_KEY, normalized);
+      temporaryMode = null;
       if (normalized === 'light' || normalized === 'dark') {
         localStorage.setItem(LEGACY_KEY, normalized);
       } else {
         localStorage.removeItem(LEGACY_KEY);
       }
     } catch {
-      // Ignore storage failures.
+      temporaryMode = normalized;
     }
   }
 

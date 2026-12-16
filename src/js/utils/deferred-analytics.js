@@ -30,6 +30,15 @@
     return;
   }
 
+  function optedOut() {
+    try {
+      return window.localStorage?.getItem('portfolio-analytics-disabled') === '1';
+    } catch {
+      return true;
+    }
+  }
+  if (optedOut()) return;
+
   const MEASUREMENT_ID = 'G-HVKF4N150Y';
   const LINKER_DOMAINS = [
     'mangeshraut.pro',
@@ -75,7 +84,7 @@
 
   window.dataLayer = window.dataLayer || [];
   function gtag() {
-    window.dataLayer.push(arguments);
+    if (!optedOut()) window.dataLayer.push(arguments);
   }
   window.gtag = gtag;
   gtag('js', new Date());
@@ -95,7 +104,7 @@
 
   let loaded = false;
   const loadGtag = () => {
-    if (loaded) return;
+    if (loaded || optedOut()) return;
     loaded = true;
     const script = document.createElement('script');
     script.async = true;

@@ -134,6 +134,8 @@ function renderCaseStudyBody(cs) {
         <a href="./">All case studies</a>
         <a href="${ASSET_PREFIX}/#projects">All projects</a>
         <a href="${ASSET_PREFIX}/">Portfolio home</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../accessibility.html">Accessibility</a>
       </footer>
     </main>
   `;
@@ -177,6 +179,8 @@ function renderDirectory() {
       <footer class="systems-footer-links">
         <a href="../#projects">All projects</a>
         <a href="../systems.html">Systems notebook</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../accessibility.html">Accessibility</a>
       </footer>
     </main>
     <script type="module" src="../js/modules/study-directory.js?v=${ASSET_VER}"></script>`;
