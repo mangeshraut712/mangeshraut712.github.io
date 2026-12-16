@@ -5,6 +5,10 @@ main = "src/index.js"
 compatibility_date = "2026-04-01"
 workers_dev = true
 
+# Workers Free enforces its daily AI allocation. Revisit the quota before any plan upgrade.
+[ai]
+binding = "AI"
+
 [vars]
 # Text primary: Nemotron 3 Ultra free, verified against OpenRouter catalog and inference.
 # Capability routing permits free models only; paid recovery and hosted search are disabled.

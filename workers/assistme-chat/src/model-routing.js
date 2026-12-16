@@ -126,7 +126,8 @@ export function sanitizeAttachments(attachments = [], images = []) {
   });
 }
 
-/** Hosted speech generation is paid; device speech remains available. */
-export async function getSpeechAvailability(_env) {
-  return false;
+// Only the Workers AI binding may synthesize speech. An OpenRouter key alone
+// never enables a paid speech model.
+export function getSpeechAvailability(env) {
+  return typeof env.AI?.run === 'function';
 }

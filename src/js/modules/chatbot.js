@@ -958,8 +958,14 @@ class AppleIntelligenceChatbot {
     overlay.dataset.bound = '1';
 
     overlay.querySelector('[data-voice-choice]').addEventListener('change', event => {
-      if (this.voiceMode.ttsAvailable) this.voiceMode.setVoice(event.target.value);
-      else this.voiceMode.deviceVoiceURI = event.target.value;
+      const mode = this.voiceMode;
+      const id = event.target.value;
+      if (mode.ttsAvailable && mode.getAvailableVoices().some(voice => voice.id === id)) {
+        mode.setVoice(id);
+      } else {
+        mode.deviceVoiceURI = id;
+        mode.setVoice('device');
+      }
     });
 
     overlay.querySelector('[data-voice-orb]')?.addEventListener('click', () => {
@@ -979,17 +985,17 @@ class AppleIntelligenceChatbot {
     const select = this.elements.voiceModeOverlay?.querySelector('[data-voice-choice]');
     if (!select) return;
     const mode = this.voiceMode;
-    if (mode.ttsAvailable) {
-      select.replaceChildren(...mode.getAvailableVoices().map(v => new Option(v.name, v.id)));
-      select.value = mode.selectedVoice;
-    } else {
-      const voices = mode.deviceVoices();
-      select.replaceChildren(
-        new Option('Default device voice', ''),
-        ...voices.map(v => new Option(v.name + ' · ' + v.lang, v.voiceURI))
-      );
-      select.value = mode.selectedDeviceVoice()?.voiceURI || '';
-    }
+    const hosted = mode.ttsAvailable ? mode.getAvailableVoices() : [];
+    const devices = mode.deviceVoices();
+    select.replaceChildren(
+      ...hosted.map(v => new Option(v.name + ' · Cloud', v.id)),
+      new Option('Default device voice', ''),
+      ...devices.map(v => new Option(v.name + ' · ' + v.lang, v.voiceURI))
+    );
+    select.value =
+      hosted.length && mode.selectedVoice !== 'device'
+        ? mode.selectedVoice
+        : mode.selectedDeviceVoice()?.voiceURI || '';
     select.disabled = select.options.length < 2;
   }
 
@@ -1077,6 +1083,11 @@ class AppleIntelligenceChatbot {
     }
 
     try {
+      if (this.voiceMode.speechCheckedAt && Date.now() - this.voiceMode.speechCheckedAt >= 60000) {
+        void this.voiceMode
+          .checkAvailability({ force: true })
+          .then(() => this.updateVoiceChoices());
+      }
       await this.voiceMode.startSession();
       this.updateVoiceModeOverlay(this.voiceMode.status);
       this.updateVoiceButtonState();

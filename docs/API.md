@@ -52,6 +52,9 @@ Provider logic lives under `api/integrations/`:
 
 The active Cloudflare Worker also exposes:
 
+- `GET /api/tts/health` reports hosted speech availability, voice IDs and the character limit.
+- `POST /api/tts` accepts reply text and a supported voice. It returns MP3 audio with caching disabled. The Worker uses the AI binding and [Deepgram Aura](https://developers.cloudflare.com/workers-ai/models/aura-1/) on [Workers Free](https://developers.cloudflare.com/workers-ai/platform/pricing/). Keep this account on Workers Free for the hard daily limit. Before upgrading, disable the binding or configure a separate spending limit. Device speech covers longer replies, exhausted quota, playback errors and deployments without this binding. The FastAPI compatibility routes keep paid OpenRouter speech disabled.
+
 - `GET /api/calendar/availability` — sanitized 30-minute free slots only.
 - `POST /api/calendar/book` — signed-slot booking with conflict recheck, Calendar invitation email, Google Meet, and owner reminders.
 - `GET /api/integrations/google-calendar/connect` and `GET /api/calendar/callback/google` — protected owner OAuth on the permanent Worker callback.

@@ -18,10 +18,10 @@ test('voice initialization and selection survive blocked preference storage', as
   await openChatbot(page);
   const selectedVoice = await page.evaluate(async () => {
     const { voiceModeService } = await import('/js/services/VoiceModeService.js');
-    voiceModeService.setVoice('sage');
+    voiceModeService.setVoice('asteria');
     return voiceModeService.selectedVoice;
   });
-  expect(selectedVoice).toBe('sage');
+  expect(selectedVoice).toBe('asteria');
 });
 
 test('voice preferences ignore stale IDs and tolerate a denied storage getter', async ({
@@ -39,10 +39,10 @@ test('voice preferences ignore stale IDs and tolerate a denied storage getter', 
       },
     });
     const voice = new VoiceModeService();
-    voice.setVoice('rex');
+    voice.setVoice('orion');
     return { stale, selected: voice.selectedVoice };
   });
-  expect(result).toEqual({ stale: 'eve', selected: 'rex' });
+  expect(result).toEqual({ stale: 'luna', selected: 'orion' });
 });
 
 test('hero and music controls keep 44px targets and stop decorative motion', async ({ page }) => {

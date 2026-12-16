@@ -74,7 +74,7 @@ You are the site search + knowledge layer for this entire portfolio: prefer prec
 ## Rich media (Telegram-style, free)
 - Charts: use a \`\`\`chart JSON fence with type/labels/values.
 - Media: analyze only files actually attached. Image/video generation is not connected here: offer a useful prompt instead of inventing a generated asset or URL. Device dictation and read-aloud are browser features, not proof of cloud audio inference.
-- Speech: use AssistMe Voice Mode (+ → Voice Mode) with OpenRouter TTS when configured; otherwise Read Aloud.
+- Speech: use AssistMe Voice Mode (+ → Voice Mode) with Cloudflare Workers AI speech when available; otherwise Read Aloud.
 
 ## Portfolio facts (prefer these when relevant)
 - Software Engineer at IoasiZ (Piscataway, NJ, Jul 2023 – Nov 2026) — microservices, Spring, cloud automation.
@@ -492,9 +492,18 @@ async function callOpenRouter(apiKey, model, messages, stream, env, { timeoutMs,
   }
 }
 
-/** Best-effort per-isolate TTS throttle (mirrors FastAPI ~40/min). */
+const SPEECH_MODEL = '@cf/deepgram/aura-1';
+const SPEECH_VOICES = ['luna', 'asteria', 'orion', 'angus'];
+const MAX_SPEECH_LENGTH = 1500;
+let speechRetryAt = 0;
+
+function speechReady(env) {
+  return getSpeechAvailability(env) && Date.now() >= speechRetryAt;
+}
+
+/** Best-effort per-isolate throttle in addition to the account's daily free quota. */
 const TTS_RATE_WINDOW_MS = 60_000;
-const TTS_RATE_MAX = 40;
+const TTS_RATE_MAX = 10;
 const ttsRateBuckets = new Map();
 
 function clientIpFromRequest(request) {
@@ -529,25 +538,58 @@ function enforceTtsRateLimit(request) {
 async function handleTts(request, env, cors) {
   if (!enforceTtsRateLimit(request)) {
     return json(
-      {
-        success: false,
-        error: 'TTS rate limit exceeded. Please try again later.',
-      },
+      { success: false, error: 'Too many speech requests.', fallback: 'browser-speechSynthesis' },
       429,
       cors
     );
   }
+  const unavailable = () =>
+    json(
+      {
+        success: false,
+        available: false,
+        error: 'Hosted speech is unavailable. Use device read-aloud.',
+        fallback: 'browser-speechSynthesis',
+      },
+      503,
+      cors
+    );
+  if (!speechReady(env)) return unavailable();
+  if (!cors['Access-Control-Allow-Origin'])
+    return json({ success: false, error: 'Origin not allowed.' }, 403, cors);
 
-  return json(
-    {
-      success: false,
-      available: false,
-      error: 'Hosted speech is disabled by the free-only policy. Use device read-aloud.',
-      fallback: 'browser-speechSynthesis',
-    },
-    503,
-    cors
-  );
+  const body = await request.json().catch(() => null);
+  const text = typeof body?.text === 'string' ? body.text.trim() : '';
+  if (!text || text.length > MAX_SPEECH_LENGTH) {
+    return json(
+      { success: false, error: `Speech requires 1 to ${MAX_SPEECH_LENGTH} characters.` },
+      400,
+      cors
+    );
+  }
+  const speaker = SPEECH_VOICES.includes(body.voice) ? body.voice : SPEECH_VOICES[0];
+  try {
+    const upstream = await env.AI.run(
+      SPEECH_MODEL,
+      { text, speaker, encoding: 'mp3' },
+      { returnRawResponse: true }
+    );
+    if (
+      !upstream.ok ||
+      !upstream.body ||
+      !/^audio\/(mpeg|mp3)\b/i.test(upstream.headers.get('content-type') || '')
+    ) {
+      await upstream.body?.cancel();
+      speechRetryAt = Date.now() + 60_000;
+      return unavailable();
+    }
+    return new Response(upstream.body, {
+      headers: { ...cors, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' },
+    });
+  } catch {
+    speechRetryAt = Date.now() + 60_000;
+    return unavailable();
+  }
 }
 
 function streamLocal(answer, cors, meta = {}) {
@@ -1636,18 +1678,20 @@ const worker = {
     }
 
     if (request.method === 'GET' && (path === '/api/tts/health' || path === '/api/tts/status')) {
-      const available = await getSpeechAvailability(env);
+      const available = speechReady(env);
       return json(
         {
           success: true,
           available,
-          provider: 'openrouter',
+          provider: 'workers-ai',
           mode: 'modular-stt-llm-tts',
           host: 'cloudflare-worker',
-          model: available ? env.OPENROUTER_TTS_MODEL || 'x-ai/grok-voice-tts-1.0' : null,
-          voice: available ? env.OPENROUTER_TTS_VOICE || 'eve' : null,
+          model: available ? SPEECH_MODEL : null,
+          voice: available ? SPEECH_VOICES[0] : null,
+          voices: available ? SPEECH_VOICES : [],
+          maxCharacters: MAX_SPEECH_LENGTH,
           message: available
-            ? 'OpenRouter TTS ready for AssistMe Voice Mode.'
+            ? 'Cloudflare Workers AI speech is configured for AssistMe Voice Mode.'
             : 'Cloud speech is unavailable; use device dictation and read-aloud.',
         },
         200,

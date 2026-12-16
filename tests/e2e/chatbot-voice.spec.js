@@ -4,7 +4,7 @@ import { gotoSite, openChatbot, sendChatbotDraft } from './helpers/site.js';
 test.use({ serviceWorkers: 'block' });
 
 // Keep microphone input synthetic, even when this suite targets the published site.
-async function openWithSpeech(page, path = '/', theme = 'light', supported = true) {
+async function openWithSpeech(page, path = '/', theme = 'light', supported = true, hosted = false) {
   await page.addInitScript(
     ({ theme, supported }) => {
       localStorage.setItem('theme', theme);
@@ -111,7 +111,7 @@ async function openWithSpeech(page, path = '/', theme = 'light', supported = tru
     { theme, supported }
   );
   await page.route('**/api/chat/health', r => r.fulfill({ json: { online: true } }));
-  await page.route('**/api/tts/health', r => r.fulfill({ json: { available: false } }));
+  await page.route('**/api/tts/health', r => r.fulfill({ json: { available: hosted } }));
   await gotoSite(page, path);
   await openChatbot(page);
   expect(await page.evaluate(() => window.speechTest?.devices === navigator.mediaDevices)).toBe(
@@ -327,12 +327,9 @@ test('hosted speech failure falls back to device audio and a completed reply res
   await page.route('**/api/tts', route =>
     route.fulfill({ status: 503, json: { message: 'Unavailable' } })
   );
-  await openWithSpeech(page);
-  await page.evaluate(() => {
-    window.appleIntelligenceChatbot.voiceMode.ttsAvailable = true;
-  });
+  await openWithSpeech(page, '/', 'light', true, true);
   await startVoice(page);
-  await page.locator('[data-voice-choice]').selectOption('sage');
+  await page.locator('[data-voice-choice]').selectOption('asteria');
   await page.evaluate(() => window.speechTest.say('Tell me about projects'));
   await expect.poll(() => page.evaluate(() => window.speechTest.spoken.length)).toBe(1);
   await page.evaluate(() => window.speechTest.audio.onend());
@@ -340,5 +337,89 @@ test('hosted speech failure falls back to device audio and a completed reply res
   await expect(page.locator('[data-voice-choice]')).toContainText('Local test voice');
   await page.keyboard.press('Escape');
   await expect(page.locator('#chatbot-voice-mode')).toBeHidden();
+  await assertMicReleased(page);
+});
+
+test('a device voice skips hosted synthesis even when cloud voices are available', async ({
+  page,
+}) => {
+  let uploads = 0;
+  await page.route('**/api/tts', route => {
+    uploads++;
+    return route.abort();
+  });
+  await openWithSpeech(page, '/', 'light', true, true);
+  await startVoice(page);
+  const select = page.locator('[data-voice-choice]');
+  await expect(select).toContainText('Luna · Cloud');
+  await select.selectOption('test-india');
+  await page.evaluate(() => window.speechTest.say('Tell me about projects'));
+  await expect
+    .poll(() => page.evaluate(() => window.speechTest.spoken))
+    .toEqual([['Let me show you two projects.', 'test-india']]);
+  expect(uploads).toBe(0);
+  await page.locator('[data-voice-end]').click();
+  await assertMicReleased(page);
+});
+
+test('voice mode waits for corrected words when the recognizer flushes a partial question', async ({
+  page,
+}) => {
+  await openWithSpeech(page);
+  await startVoice(page);
+  await page.evaluate(() => {
+    const state = window.speechTest;
+    state.lastWords = 'Tell me about projects';
+    state.current.onresult({
+      resultIndex: 0,
+      results: [Object.assign([{ transcript: 'Tell me' }], { isFinal: false })],
+    });
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.speechTest.turns))
+    .toEqual(['Tell me about projects']);
+  await page.locator('[data-voice-end]').click();
+  await assertMicReleased(page);
+});
+
+test('hosted voice plays the chosen MP3 and releases playback when interrupted', async ({
+  page,
+}) => {
+  let payload;
+  await page.route('**/api/tts', route => {
+    payload = route.request().postDataJSON();
+    return route.fulfill({ contentType: 'audio/mpeg', body: 'ID3' });
+  });
+  await openWithSpeech(page, '/', 'light', true, true);
+  await page.evaluate(() => {
+    window.Audio = class {
+      constructor(url) {
+        this.src = url;
+      }
+      play() {
+        window.speechTest.playing = this.src.startsWith('blob:');
+        return Promise.resolve();
+      }
+      pause() {
+        window.speechTest.playing = false;
+      }
+    };
+  });
+  await startVoice(page);
+  await page.locator('[data-voice-choice]').selectOption('orion');
+  await page.evaluate(() => window.speechTest.say('Tell me about projects'));
+  await expect.poll(() => page.evaluate(() => window.speechTest.playing)).toBe(true);
+  expect(payload).toEqual({
+    text: 'Let me show you two projects.',
+    voice: 'orion',
+    response_format: 'mp3',
+  });
+  await assertMicReleased(page);
+  await page.locator('[data-voice-orb]').click();
+  await expect(page.locator('[data-voice-status]')).toHaveText('Listening…');
+  expect(
+    await page.evaluate(() => [window.speechTest.playing, window.speechTest.spoken.length])
+  ).toEqual([false, 0]);
+  await page.locator('[data-voice-end]').click();
   await assertMicReleased(page);
 });

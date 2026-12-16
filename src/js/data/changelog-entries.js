@@ -59,7 +59,7 @@ export const changelogEntries = [
     type: 'fix',
     title: 'Voice Mode and dictation',
     summary:
-      'Choose a browser voice for spoken replies. Mute or interrupt a conversation, review a dictated message, or discard it to restore the original draft. Switch tabs to stop listening.',
+      'Choose a cloud or device voice for spoken replies. AssistMe switches to device speech when cloud audio is unavailable. Mute or interrupt a conversation, review a dictated message, or discard it to restore the original draft. Switch tabs to stop listening.',
     tags: ['assistme', 'voice'],
     sha: null,
     commitVerified: false,

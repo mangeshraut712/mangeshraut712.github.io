@@ -2,6 +2,8 @@
 import { buildApiUrl } from '../core/chat.js';
 
 const SILENCE_TIMEOUT_MS = 800;
+const INTERIM_SILENCE_MS = 1700;
+const FINALIZATION_GRACE_MS = 1200;
 const MIN_TRANSCRIPT_CHARS = 2;
 function resolveSpeechRecognition() {
   if (typeof window === 'undefined') return null;
@@ -42,16 +44,16 @@ class VoiceModeService {
     this.ttsAvailable = false;
     this.muted = false;
     this.sessionActive = false;
-    this.selectedVoice = 'eve';
-    this.availableVoices = [
-      { id: 'eve', name: 'Eve', desc: 'Natural & Balanced' },
-      { id: 'rex', name: 'Rex', desc: 'Crisp & Direct' },
-      { id: 'leo', name: 'Leo', desc: 'Warm & Authoritative' },
-      { id: 'sage', name: 'Sage', desc: 'Calm & Reflective' },
-    ];
+    this.selectedVoice = 'luna';
+    this.availableVoices = ['luna', 'asteria', 'orion', 'angus'].map(id => ({
+      id,
+      name: id[0].toUpperCase() + id.slice(1),
+    }));
+    this.maxHostedCharacters = 1500;
+    this.speechCheckedAt = 0;
     try {
       const savedVoice = globalThis.localStorage?.getItem('assistme_voice');
-      if (this.availableVoices.some(voice => voice.id === savedVoice)) {
+      if (savedVoice === 'device' || this.availableVoices.some(voice => voice.id === savedVoice)) {
         this.selectedVoice = savedVoice;
       }
     } catch {
@@ -111,13 +113,16 @@ class VoiceModeService {
       if (res.ok) {
         const payload = await res.json();
         ttsOk = Boolean(payload?.available);
+        if (Number.isInteger(payload?.maxCharacters) && payload.maxCharacters > 0) {
+          this.maxHostedCharacters = payload.maxCharacters;
+        }
       }
     } catch {
       ttsOk = false;
     }
 
     this.ttsAvailable = ttsOk;
-    // Voice Mode can run with browser TTS fallback when OpenRouter TTS is down.
+    this.speechCheckedAt = Date.now();
     this.available = true;
     return this.available;
   }
@@ -133,10 +138,10 @@ class VoiceModeService {
   setVoice(voiceId) {
     if (!voiceId) return;
     const match = this.availableVoices.find(v => v.id === voiceId);
-    if (match) {
-      this.selectedVoice = match.id;
+    if (match || voiceId === 'device') {
+      this.selectedVoice = voiceId;
       try {
-        globalThis.localStorage?.setItem('assistme_voice', match.id);
+        globalThis.localStorage?.setItem('assistme_voice', voiceId);
       } catch {
         // The selected voice remains usable for this session without persistence.
       }
@@ -254,33 +259,17 @@ class VoiceModeService {
 
     recognition.onresult = event => {
       if (this._recognition !== recognition || this.muted || this._processing) return;
-      let interim = '';
-      let finals = '';
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        const result = event.results[i];
-        const piece = result[0]?.transcript || '';
-        if (result.isFinal) {
-          finals += `${piece} `;
-        } else {
-          interim += piece;
-        }
+      // The list is cumulative. A browser can revise earlier interim words
+      // when the final result arrives, including punctuation and numbers.
+      const finals = [];
+      const interim = [];
+      for (const result of Array.from(event.results)) {
+        (result.isFinal ? finals : interim).push(result[0]?.transcript || '');
       }
-
-      if (finals.trim()) {
-        this._finalBuffer = `${this._finalBuffer} ${finals}`.trim();
-        this.onTranscript?.({ text: this._finalBuffer, interim: '', final: false });
-        this._armSilenceCommit();
-      }
-
-      this._interim = interim.trim();
-      if (this._interim) {
-        this.onTranscript?.({
-          text: this._finalBuffer,
-          interim: this._interim,
-          final: false,
-        });
-        this._armSilenceCommit();
-      }
+      this._finalBuffer = finals.join(' ').trim();
+      this._interim = interim.join(' ').trim();
+      this.onTranscript?.({ text: this._finalBuffer, interim: this._interim, final: false });
+      this._armSilenceCommit();
     };
 
     recognition.onerror = event => {
@@ -316,9 +305,28 @@ class VoiceModeService {
 
   _armSilenceCommit() {
     this._clearSilenceTimer();
-    this._silenceTimer = setTimeout(() => {
-      void this._commitUtterance();
-    }, SILENCE_TIMEOUT_MS);
+    const recognition = this._recognition;
+    this._silenceTimer = setTimeout(
+      () => {
+        if (this._recognition !== recognition) return;
+        if (this._interim) {
+          // stop() asks the recognizer to flush pending words. abort() would
+          // throw those away. Usually onend commits before the grace timer.
+          this._silenceTimer = setTimeout(
+            () => void this._commitUtterance(),
+            FINALIZATION_GRACE_MS
+          );
+          try {
+            recognition.stop();
+          } catch {
+            // An already-ending recognizer can still deliver a final result.
+          }
+          return;
+        }
+        void this._commitUtterance();
+      },
+      this._interim ? INTERIM_SILENCE_MS : SILENCE_TIMEOUT_MS
+    );
   }
 
   _clearSilenceTimer() {
@@ -399,14 +407,20 @@ class VoiceModeService {
     if (signal.aborted || !this.sessionActive || this.muted) return;
     this._setStatus('speaking');
 
-    if (this.ttsAvailable) {
+    if (
+      this.ttsAvailable &&
+      this.selectedVoice !== 'device' &&
+      text.length <= this.maxHostedCharacters
+    ) {
       try {
-        await this._speakOpenRouter(text);
+        await this._speakHosted(text);
         return;
       } catch (error) {
         if (signal.aborted) return;
         this._cancelPlayback();
-        console.warn('OpenRouter TTS failed, falling back to browser speech:', error);
+        this.ttsAvailable = false;
+        this.speechCheckedAt = Date.now();
+        console.warn('Using device speech for this conversation:', error.name);
       }
     }
 
@@ -414,12 +428,12 @@ class VoiceModeService {
     if (!signal.aborted) await this._speakBrowser(text);
   }
 
-  async _speakOpenRouter(text) {
+  async _speakHosted(text) {
     this._cancelPlayback();
     this._abortTts();
     const controller = new AbortController();
     this._ttsAbort = controller;
-    const timeout = AbortSignal.timeout(45000);
+    const timeout = AbortSignal.timeout(12000);
     const signal =
       typeof AbortSignal.any === 'function'
         ? AbortSignal.any([controller.signal, timeout])
@@ -434,7 +448,7 @@ class VoiceModeService {
       body: JSON.stringify({
         text,
         response_format: 'mp3',
-        voice: this.selectedVoice || 'eve',
+        voice: this.selectedVoice,
       }),
       signal,
     });
@@ -443,20 +457,11 @@ class VoiceModeService {
       throw new DOMException('Aborted', 'AbortError');
     }
 
-    if (!res.ok) {
-      const detail = await res.text().catch(() => '');
-      if (
-        res.status === 402 ||
-        res.status === 503 ||
-        res.status === 429 ||
-        /insufficient credits|payment|billing/i.test(detail)
-      ) {
-        this.ttsAvailable = false;
-      }
-      throw new Error(`TTS HTTP ${res.status}: ${detail.slice(0, 200)}`);
+    if (!res.ok || !res.headers.get('Content-Type')?.startsWith('audio/')) {
+      throw new Error(`Speech unavailable (HTTP ${res.status})`);
     }
-
     const blob = await res.blob();
+    if (!blob.size) throw new Error('Empty speech response');
     if (!this.sessionActive || controller.signal.aborted) {
       throw new DOMException('Aborted', 'AbortError');
     }
