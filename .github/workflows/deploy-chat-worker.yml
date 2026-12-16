@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Probe OpenRouter free model
+      - name: Verify OpenRouter key without running inference
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
@@ -46,20 +46,17 @@ jobs:
             echo "::error::OPENROUTER_API_KEY secret is missing."
             exit 1
           fi
-          HTTP=$(curl -sS --connect-timeout 10 --max-time 30 -o /tmp/or.json -w "%{http_code}" \
-            -X POST "https://openrouter.ai/api/v1/chat/completions" \
+          # The post-deployment smoke test exercises chat. Check authentication
+          # independently here so a busy inference queue cannot stall deployment.
+          HTTP=$(curl -sS --connect-timeout 5 --max-time 15 --retry 2 --retry-max-time 55 \
+            -o /dev/null -w "%{http_code}" \
             -H "Authorization: Bearer ${OPENROUTER_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -H "HTTP-Referer: https://mangeshraut712.github.io/mangeshrautarchive" \
-            -H "X-Title: AssistMe CI Probe" \
-            -d '{"model":"nvidia/nemotron-3-ultra-550b-a55b:free","messages":[{"role":"user","content":"Reply with exactly: ok"}],"max_tokens":256}')
-          echo "OpenRouter HTTP $HTTP"
+            "https://openrouter.ai/api/v1/key")
           if [ "$HTTP" != "200" ]; then
-            echo "::warning::OpenRouter free probe HTTP $HTTP — worker still deploys."
-          else
-            echo "## OpenRouter" >> "$GITHUB_STEP_SUMMARY"
-            echo "- Secret OK; free model probe HTTP 200." >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::OpenRouter key verification returned HTTP $HTTP."
+            exit 1
           fi
+          echo "OpenRouter authentication verified." >> "$GITHUB_STEP_SUMMARY"
 
   deploy-worker:
     name: Deploy Cloudflare Worker
