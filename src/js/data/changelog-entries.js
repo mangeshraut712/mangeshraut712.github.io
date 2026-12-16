@@ -54,6 +54,21 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-study-directory',
+    date: '2026-12-16',
+    type: 'improvement',
+    title: 'Searchable case studies and better small-screen layouts',
+    summary:
+      'Browse project stories and open-source fixes together. The Uses filters, media tabs and Changelog search now fit smaller screens and landscape windows.',
+    tags: ['design', 'systems'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    purpose: 'Make engineering work easier to find and read across screen sizes.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-work-evidence-crosscheck',
     date: '2026-12-16',
     type: 'fix',

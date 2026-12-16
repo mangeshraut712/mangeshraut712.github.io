@@ -577,15 +577,20 @@ const staticOpts = {
 // Generated at dev start (not in src/) — serve before the src static root.
 // Explicit index routes: mount + no-trailing-slash + redirect:false otherwise 404s /blog.
 // Express/send rejects bare absolute paths here — always use { root } + relative path.
-app.get(['/blog', '/blog/'], (req, res) => {
-  res.sendFile('blog/index.html', { root: distPath }, err => {
+app.get(['/blog', '/case-studies'], (req, res) => {
+  if (!req.path.endsWith('/')) {
+    const query = new URL(req.originalUrl, 'http://local.invalid').search;
+    return res.redirect(308, `${req.path}/${query}`);
+  }
+  const directory = req.path === '/blog/' ? 'blog' : 'case-studies';
+  res.sendFile(`${directory}/index.html`, { root: distPath }, err => {
     if (err) {
-      console.error('Failed to serve /blog:', err.message);
+      console.error(`Failed to serve /${directory}`, err.message);
       if (!res.headersSent) {
         res
           .status(err.statusCode || 404)
           .type('text')
-          .send('Blog index not found');
+          .send('Directory index not found');
       }
     }
   });

@@ -20,6 +20,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // OpenRouter configuration must not redirect it to an unavailable app host.
 const SITE_URL = CANONICAL_SITE_URL.replace(/\/$/, '');
 const ASSET_PREFIX = '..';
+export const allStudies = [...upstreamStudies, ...caseStudies];
 
 function escapeHTML(value) {
   return String(value ?? '')
@@ -53,29 +54,33 @@ function renderVideo(cs) {
   </div>`;
 }
 
-function renderCaseStudyBody(cs) {
+function renderNavigation(title, directory = false) {
   return `
     <nav class="monitor-page-nav case-study-nav" aria-label="Case study navigation">
       <div class="monitor-page-nav__left">
         <a class="monitor-page-nav__home" href="${ASSET_PREFIX}/" aria-label="Home">
           <img src="${ASSET_PREFIX}/assets/images/profile-icon.png" alt="" width="28" height="28" />
         </a>
-        <a class="monitor-page-nav__back" href="${ASSET_PREFIX}/systems.html#projects" aria-label="Back to Systems notebook">
+        <a class="monitor-page-nav__back" aria-label="Back to ${directory ? 'Projects' : 'Systems notebook'}" href="${ASSET_PREFIX}/${directory ? '#projects' : 'systems.html#projects'}">
           <i class="fas fa-chevron-left" aria-hidden="true"></i>
-          <span>Notebook</span>
+          <span>${directory ? 'Projects' : 'Notebook'}</span>
         </a>
       </div>
       <div class="monitor-page-nav__brand">
-        <span class="monitor-page-nav__kicker">Case study</span>
-        <span class="monitor-page-nav__label">${escapeHTML(cs.title)}</span>
+        <span class="monitor-page-nav__kicker">${directory ? 'Portfolio' : 'Case study'}</span>
+        <span class="monitor-page-nav__label">${escapeHTML(title)}</span>
       </div>
       <div class="monitor-page-nav__actions">
         <button id="theme-toggle" class="monitor-page-nav__theme" type="button" aria-label="Toggle theme">
           <span id="theme-toggle-icon" aria-hidden="true"></span>
         </button>
       </div>
-    </nav>
+    </nav>`;
+}
 
+function renderCaseStudyBody(cs) {
+  return `
+    ${renderNavigation(cs.title)}
     <main class="systems-container case-study-page" id="main-content">
       <header class="case-study-header">
         <p class="systems-eyebrow">Project story</p>
@@ -126,6 +131,7 @@ function renderCaseStudyBody(cs) {
       }
 
       <footer class="systems-footer-links">
+        <a href="./">All case studies</a>
         <a href="${ASSET_PREFIX}/#projects">All projects</a>
         <a href="${ASSET_PREFIX}/">Portfolio home</a>
       </footer>
@@ -133,7 +139,50 @@ function renderCaseStudyBody(cs) {
   `;
 }
 
-function pageShell({ title, description, canonical, body }) {
+function renderDirectory() {
+  const items = allStudies.map(study => {
+    const upstream = upstreamStudies.includes(study);
+    const repo = (study.prUrl || study.repoUrl || '')
+      .replace('https://github.com/', '')
+      .split('/pull/')[0];
+    const keywords = [repo, ...(study.stack || [])].join(' ');
+    return `<li data-kind="${upstream ? 'upstream' : 'project'}" data-keywords="${escapeHTML(keywords)}">
+      <a href="./${escapeHTML(study.slug)}.html">
+        <span class="study-kind">${upstream ? 'Open source' : 'Project'}</span>
+        <div>
+          <h2>${escapeHTML(study.title)}</h2>
+          <p>${escapeHTML(study.tagline)}</p>
+        </div>
+        <span class="study-chevron" aria-hidden="true">›</span>
+      </a>
+    </li>`;
+  });
+  return `${renderNavigation('Case studies', true)}
+    <main class="systems-container study-directory" id="main-content">
+      <header class="case-study-header">
+        <h1>Case studies</h1>
+        <p class="case-study-tagline">How I built my projects and fixed bugs in open-source software.</p>
+      </header>
+      <div class="study-tools" hidden>
+        <input type="search" id="study-search" aria-label="Search case studies" placeholder="Search topics, tools or repos" />
+        <div role="group" aria-label="Filter case studies">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="project" aria-pressed="false">Projects</button>
+          <button type="button" data-filter="upstream" aria-pressed="false">Open source</button>
+        </div>
+        <span role="status" id="study-count"></span>
+        <button type="button" id="study-reset" hidden>Clear filters</button>
+      </div>
+      <ul class="study-list">${items.join('')}</ul>
+      <footer class="systems-footer-links">
+        <a href="../#projects">All projects</a>
+        <a href="../systems.html">Systems notebook</a>
+      </footer>
+    </main>
+    <script type="module" src="../js/modules/study-directory.js?v=${ASSET_VER}"></script>`;
+}
+
+function pageShell({ title, description, canonical, body, directory = false }) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -144,7 +193,7 @@ function pageShell({ title, description, canonical, body }) {
     <meta name="author" content="Mangesh Raut" />
     <link rel="canonical" href="${canonical}" />
     <title>${escapeHTML(title)}</title>
-    <meta property="og:type" content="article" />
+    <meta property="og:type" content="${directory ? 'website' : 'article'}" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:title" content="${escapeHTML(title)}" />
     <meta property="og:description" content="${escapeHTML(description)}" />
@@ -159,7 +208,7 @@ function pageShell({ title, description, canonical, body }) {
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "TechArticle",
+        "@type": "${directory ? 'CollectionPage' : 'TechArticle'}",
         "headline": "${escapeHTML(title)}",
         "description": "${escapeHTML(description)}",
         "url": "${canonical}",
@@ -213,9 +262,21 @@ export async function generateCaseStudyPages(distDir) {
   const outDir = resolve(distDir, 'case-studies');
   await mkdir(outDir, { recursive: true });
 
+  await writeFile(
+    resolve(outDir, 'index.html'),
+    pageShell({
+      title: 'Case studies | Mangesh Raut',
+      description:
+        'Explore engineering projects and open-source fixes by Mangesh Raut. Search by topic, technology or repository.',
+      canonical: `${SITE_URL}/case-studies/`,
+      body: renderDirectory(),
+      directory: true,
+    })
+  );
+
   await Promise.all(
-    [...caseStudies, ...upstreamStudies].map(async cs => {
-      const canonical = `${SITE_URL}/case-studies/${cs.slug}`;
+    allStudies.map(async cs => {
+      const canonical = `${SITE_URL}/case-studies/${cs.slug}.html`;
       const html = pageShell({
         title: `${cs.title} | Mangesh Raut`,
         description: cs.tagline,
@@ -226,9 +287,7 @@ export async function generateCaseStudyPages(distDir) {
     })
   );
 
-  console.log(
-    `📐 Generated ${caseStudies.length + upstreamStudies.length} case study pages in case-studies/`
-  );
+  console.log(`📐 Generated ${allStudies.length} case studies and directory in case-studies/`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

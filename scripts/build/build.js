@@ -9,8 +9,7 @@ import { blogCards, retiredBlogPosts } from '../../src/js/modules/blog-cards.js'
 import { blogPosts } from '../../src/js/modules/blog-data.js';
 import { changelogEntries, getChangelogUpdatedAt } from '../../src/js/data/changelog-entries.js';
 import { generateBlogPages } from './generate-blog-pages.mjs';
-import { generateCaseStudyPages } from './generate-case-study-pages.mjs';
-import { caseStudies } from '../../src/js/modules/case-studies-data.js';
+import { allStudies, generateCaseStudyPages } from './generate-case-study-pages.mjs';
 import { ASSET_VER } from './asset-version.mjs';
 import { rewriteDiscoveryHosts } from './discovery-hosts.mjs';
 
@@ -651,7 +650,8 @@ async function generateSitemap(distDir) {
     { loc: `${siteUrl}/contact.html`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
     { loc: `${siteUrl}/changelog.html`, lastmod: today, changefreq: 'weekly', priority: '0.55' },
     { loc: `${siteUrl}/blog/`, lastmod: latestPostDate, changefreq: 'weekly', priority: '0.8' },
-    ...caseStudies.map(cs => ({
+    { loc: `${siteUrl}/case-studies/`, lastmod: today, changefreq: 'weekly', priority: '0.75' },
+    ...allStudies.map(cs => ({
       loc: `${siteUrl}/case-studies/${cs.slug}.html`,
       lastmod: today,
       changefreq: 'monthly',
@@ -747,7 +747,18 @@ async function generateAgentMaps(distDir) {
       console.warn(`⚠️  ${name} missing in dist — skipped discovery rewrite`);
       continue;
     }
-    const next = rewriteDiscoveryHosts(await readFile(filePath, 'utf8'), siteUrl);
+    let next = rewriteDiscoveryHosts(await readFile(filePath, 'utf8'), siteUrl);
+    if (name === 'llms-full.txt') {
+      const studies = allStudies.map(
+        cs => `- [${cs.title}](${siteUrl}/case-studies/${cs.slug}.html)`
+      );
+      const articles = getSortedBlogPosts().map(
+        post => `- [${post.title}](${siteUrl}/blog/${post.id}.html)`
+      );
+      next = next
+        .replace('<!-- case-study-links -->', () => studies.join('\n'))
+        .replace('<!-- field-note-links -->', () => articles.join('\n'));
+    }
     await writeFile(filePath, next, 'utf8');
     console.log(`🤖 ${name} discovery URLs → ${siteUrl}`);
   }

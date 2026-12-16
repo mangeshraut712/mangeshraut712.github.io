@@ -1394,6 +1394,27 @@ html body #contact .currently-tab {
   white-space: nowrap !important;
 }
 
+@media (width <= 768px) {
+  html body #contact .currently-tabs {
+    align-items: stretch !important;
+  }
+
+  html body #contact .currently-tab {
+    flex: 1 1 auto;
+    min-width: min-content;
+    min-height: 44px;
+    padding-inline: 0.4rem !important;
+    white-space: normal !important;
+    line-height: 1.25;
+  }
+}
+
+@media (width <= 420px) {
+  html body #contact .currently-tab > [aria-hidden='true'] {
+    display: none !important;
+  }
+}
+
 html.dark body #contact .currently-tab {
   color: #98989d !important;
 }
@@ -2022,5 +2043,15 @@ html.dark .chat-attachment-preview {
     right: var(--fab-edge) !important;
     bottom: calc(var(--fab-bottom) + var(--fab-size) + var(--fab-gap)) !important;
     max-width: calc(100vw - var(--fab-edge) * 2) !important;
+  }
+}
+
+/* Leave room for the vertical floating controls on short landscape screens. */
+@media (width > 768px) and (height <= 540px) {
+  body.uses-page main.systems-shell.uses-keynote-shell,
+  body.changelog-page main.systems-shell.changelog-shell {
+    padding-inline-end: calc(
+      var(--theme-fab-size, 48px) + max(2rem, env(safe-area-inset-right))
+    ) !important;
   }
 }

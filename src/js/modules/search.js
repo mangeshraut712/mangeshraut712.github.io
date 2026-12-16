@@ -1,4 +1,5 @@
 import { blogCards } from './blog-cards.js';
+import { upstreamStudies } from '../data/upstream-studies.js';
 import { caseStudies } from './case-studies-data.js';
 import { sitePath } from '../utils/site-base.js';
 
@@ -489,6 +490,14 @@ class PortfolioSearch {
         tags: 'uses setup stack tools hardware software',
       },
       {
+        title: 'Case studies',
+        description: 'Browse projects and open-source fixes by topic, technology or repository',
+        icon: 'fa-book-open',
+        url: sitePath('/case-studies/'),
+        type: 'Page',
+        tags: 'case studies projects open source engineering',
+      },
+      {
         title: 'Changelog',
         description: 'Releases, improvements, and retirements across the portfolio',
         icon: 'fa-clock-rotate-left',
@@ -530,11 +539,11 @@ class PortfolioSearch {
   }
 
   indexCaseStudies() {
-    caseStudies.forEach(cs => {
+    [...caseStudies, ...upstreamStudies].forEach(cs => {
       this.addSearchableEntry({
         title: `Case study: ${cs.title}`,
         description: cs.tagline,
-        tags: `${cs.slug} case study architecture demo ${(cs.stack || []).join(' ')}`,
+        tags: `${cs.slug} case study ${cs.prUrl || cs.repoUrl || ''} ${cs.prUrl ? 'open source' : 'architecture demo'} ${(cs.stack || []).join(' ')}`,
         type: 'Case Study',
         icon: 'fa-book-open',
         url: sitePath(`/case-studies/${cs.slug}.html`),

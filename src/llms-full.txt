@@ -1,5 +1,5 @@
 # Mangesh Raut — Expanded site map for AI agents (llms-full.txt)
-# Companion to https://mangeshraut712.github.io/mangeshrautarchive/llms.txt · Updated 2026-10-28
+# Companion to https://mangeshraut712.github.io/mangeshrautarchive/llms.txt · Updated 2026-12-16
 
 ## Homepage sections (SPA anchors on /)
 
@@ -18,38 +18,15 @@
 
 ## Case studies
 
-- https://mangeshraut712.github.io/mangeshrautarchive/case-studies/portfolio
-- https://mangeshraut712.github.io/mangeshrautarchive/case-studies/hindai
-- https://mangeshraut712.github.io/mangeshrautarchive/case-studies/ces-energy
-- https://mangeshraut712.github.io/mangeshrautarchive/case-studies/assistme-va
-- https://mangeshraut712.github.io/mangeshrautarchive/case-studies/bug-tracker
+- [Search projects and open-source fixes](https://mangeshraut712.github.io/mangeshrautarchive/case-studies/)
+
+<!-- case-study-links -->
 
 ## Field notes (blog)
 
-Canonical index: https://mangeshraut712.github.io/mangeshrautarchive/blog
+- [Browse all articles](https://mangeshraut712.github.io/mangeshrautarchive/blog/)
 
-Articles (all 20 published slugs under /blog/):
-
-- apple-september-event-2026
-- openai-devday-2026
-- cursor-origin-agent-native-code-hosting
-- razorpay-vulcan-payments-foundation-model
-- openrouter-ai-usb-hub-routing-2026
-- grok-4-5-grok-build-open-source-2026
-- wwdc-2026-apple-intelligence-siri-ai
-- notebooklm-2026-ai-research-agent
-- google-io-2026-developer-insights
-- grok-x-algorithm-systems-2026
-- anthropic-mythos-2026
-- apple-50th-anniversary-2026
-- ai-code-editors-revolution-2026
-- ai-models-global-race-2026
-- nvidia-ai-dominance-2026
-- wispr-flow-dictation-2026
-- openclaw-revolution-2026
-- google-ai-ecosystem-2026
-- gemini-4-argon-and-carbon-deepmind-2026
-- macbook-pro-touchscreen-proled-xdr-2026
+<!-- field-note-links -->
 
 ## API surfaces (not for training scrapes)
 

@@ -1,7 +1,7 @@
 # Mangesh Raut — Portfolio & Archive
 
 > Official site for AI agents, answer engines, and tools that need accurate context about Mangesh Raut and this portfolio.
-> Last updated: 2026-10-28
+> Last updated: 2026-12-16
 
 ## Identity
 
@@ -19,6 +19,7 @@
 - [X / Twitter](https://x.com/mrcommando712)
 - [Resume PDF](https://mangeshraut712.github.io/mangeshrautarchive/assets/files/Mangesh_Raut_Resume.pdf)
 - [Field Notes blog](https://mangeshraut712.github.io/mangeshrautarchive/blog/)
+- [Case studies](https://mangeshraut712.github.io/mangeshrautarchive/case-studies/)
 - [Systems notebook](https://mangeshraut712.github.io/mangeshrautarchive/systems)
 - [System monitor](https://mangeshraut712.github.io/mangeshrautarchive/monitor)
 - [Uses / stack](https://mangeshraut712.github.io/mangeshrautarchive/uses)
@@ -46,7 +47,8 @@ There is **no React, Vue, Angular, or Svelte runtime**. Tailwind CSS is build-ti
 | `/uses` | Hardware, software, and AI stack colophon |
 | `/changelog` | Product changelog — releases, improvements, retirements |
 | `/travel` | Travel atlas |
-| `/case-studies/{slug}` | Deep dives (portfolio, HindAI, CES Energy, AssistMe, bug tracker) |
+| `/case-studies/` | Searchable directory of projects and open-source fixes |
+| `/case-studies/{slug}.html` | Individual case studies |
 
 ## AI assistant on-site
 

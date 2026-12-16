@@ -915,6 +915,7 @@ body.uses-page .uses-featured-card__note {
 /* Toolbar: search + filters */
 body.uses-page .uses-toolbar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.7rem;
   position: sticky;
   top: var(--subpage-sticky-top, 86px);
