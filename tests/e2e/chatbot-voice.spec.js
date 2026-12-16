@@ -423,3 +423,45 @@ test('hosted voice plays the chosen MP3 and releases playback when interrupted',
   await page.locator('[data-voice-end]').click();
   await assertMicReleased(page);
 });
+
+test('a decoded hosted reply ends without starting another media load', async ({ page }) => {
+  // WebKit routes in-memory media URLs through the local-only network filter.
+  await page.route(/^blob:/, route => route.continue());
+  // A quarter second of silent mono PCM keeps this test offline while exercising
+  // the browser decoder, the native ended event and the blob URL lifecycle.
+  const wav = Buffer.alloc(4044);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8000, 24);
+  wav.writeUInt32LE(16000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(wav.length - 44, 40);
+  await page.route('**/api/tts', route => route.fulfill({ contentType: 'audio/wav', body: wav }));
+  await openWithSpeech(page, '/', 'light', true, true);
+  await page.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play;
+    window.speechTest.events = [];
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.startsWith('blob:')) {
+        this.muted = true;
+        for (const name of ['playing', 'ended', 'error'])
+          this.addEventListener(name, () => window.speechTest.events.push(name));
+      }
+      return play.call(this);
+    };
+  });
+  await startVoice(page);
+  await expect(page.locator('[data-voice-choice]')).toHaveValue('luna');
+  await page.evaluate(() => window.speechTest.say('Tell me about projects'));
+  await expect.poll(() => page.evaluate(() => window.speechTest.starts)).toBe(2);
+  await page.locator('[data-voice-end]').click();
+  expect(await page.evaluate(() => window.speechTest.events)).toEqual(['playing', 'ended']);
+  expect(await page.evaluate(() => window.speechTest.spoken)).toEqual([]);
+  await assertMicReleased(page);
+});

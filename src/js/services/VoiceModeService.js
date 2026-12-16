@@ -524,8 +524,11 @@ class VoiceModeService {
   _cancelPlayback() {
     if (this._audioEl) {
       try {
+        // Assigning an empty src starts another media load and raises an
+        // error after a successful reply. Drop handlers and revoke the blob.
+        this._audioEl.onended = null;
+        this._audioEl.onerror = null;
         this._audioEl.pause();
-        this._audioEl.src = '';
       } catch {
         /* ignore */
       }
