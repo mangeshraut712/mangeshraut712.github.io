@@ -151,11 +151,15 @@ test('slow assistant styles preserve the first tap and failed requests can retry
   page,
 }) => {
   let attempts = 0;
+  let releaseStyles;
+  const gate = new Promise(resolve => {
+    releaseStyles = resolve;
+  });
   await page.route('**/assets/css/ai-assistant.css*', async route => {
     attempts++;
     if (attempts === 1) return route.abort('failed');
     // Simulate a stylesheet response arriving after the old two-second cutoff.
-    await new Promise(resolve => setTimeout(resolve, 2500));
+    await Promise.all([gate, new Promise(resolve => setTimeout(resolve, 2500))]);
     await route.continue();
   });
   await gotoSite(page);
@@ -164,8 +168,13 @@ test('slow assistant styles preserve the first tap and failed requests can retry
   await launch.click();
   await expect.poll(() => attempts).toBe(1);
   await expect(launch).not.toHaveAttribute('aria-busy', 'true');
-  await launch.click();
-  await expect(launch).toHaveAttribute('aria-busy', 'true');
+  try {
+    await launch.click();
+    await expect.poll(() => attempts).toBe(2);
+    await expect(launch).toHaveAttribute('aria-busy', 'true');
+  } finally {
+    releaseStyles();
+  }
   await expect(page.locator('#chatbot-input')).toBeVisible({ timeout: 20000 });
   await expect(launch).toHaveAttribute('aria-expanded', 'true');
   await expect(launch).not.toHaveAttribute('aria-busy', 'true');

@@ -446,6 +446,10 @@ function ensureDeferredStylesheetLoaded(link) {
     return Promise.resolve(true);
   }
 
+  if (deferredStyleLoads.has(href)) {
+    return deferredStyleLoads.get(href);
+  }
+
   const promote = () => {
     if (link.media === 'print') {
       link.media = 'all';
@@ -470,10 +474,6 @@ function ensureDeferredStylesheetLoaded(link) {
     return Promise.resolve(true);
   }
 
-  if (deferredStyleLoads.has(href)) {
-    return deferredStyleLoads.get(href);
-  }
-
   const pending = new Promise(resolve => {
     let settled = false;
     const settle = success => {
@@ -491,31 +491,25 @@ function ensureDeferredStylesheetLoaded(link) {
       return;
     }
 
-    link.addEventListener('load', () => settle(true), { once: true });
-    link.addEventListener(
-      'error',
-      () => {
-        if (link.dataset.href && !link.sheet) link.removeAttribute('href');
-        settle(false);
-      },
-      { once: true }
-    );
+    // A failed stylesheet can still expose an empty CSSStyleSheet before
+    // the error event. For a new request, wait for load or error explicitly.
+    const onLoad = () => {
+      link.removeEventListener('error', onError);
+      settle(true);
+    };
+    const onError = () => {
+      link.removeEventListener('load', onLoad);
+      if (link.dataset.href) link.removeAttribute('href');
+      delete link.dataset.styleLoaded;
+      settle(false);
+    };
+    link.addEventListener('load', onLoad, { once: true });
+    link.addEventListener('error', onError, { once: true });
 
     if (!link.getAttribute('href')) {
       link.setAttribute('href', href);
     }
 
-    // Hang-safety: load may have fired before listeners attached
-    const trySheet = () => {
-      if (settled) return;
-      if (link.sheet || (link.media === 'all' && link.dataset.styleLoaded === 'true')) {
-        settle(true);
-      }
-    };
-    requestAnimationFrame(trySheet);
-    window.setTimeout(trySheet, 0);
-    window.setTimeout(trySheet, 50);
-    window.setTimeout(trySheet, 200);
     // Keep the first chat tap pending on slow connections. A failed attempt
     // must not poison subsequent taps with a cached false result.
     const timeout = link.matches('[data-lazy-style-key~="assistant"]') ? 15000 : 2000;

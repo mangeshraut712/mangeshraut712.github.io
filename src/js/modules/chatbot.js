@@ -41,7 +41,7 @@ import {
 } from '../chatbot/experience.js';
 import { realtimeVoiceService } from '../services/RealtimeVoiceService.js';
 import { speechInputError, voiceModeService } from '../services/VoiceModeService.js';
-import { lockBodyScroll, unlockBodyScroll } from '../utils/scroll-lock.js';
+import { lockBodyScroll, releaseBodyScrollStyles } from '../utils/scroll-lock.js';
 import { decodeImageBitmap } from '../utils/image-bitmap.js';
 import { getSubmissionContext, submitStoredForm } from '../services/form-submission.js';
 import appleSounds from './apple-sounds.js';
@@ -1815,7 +1815,10 @@ class AppleIntelligenceChatbot {
       lockBodyScroll();
       this._mobileScrollLocked = true;
     } else if (!wantLock && this._mobileScrollLocked) {
-      unlockBodyScroll();
+      // Restore once. Delayed menu-style retries override scrolling or link
+      // navigation immediately after the visitor closes chat.
+      const { scrollY } = releaseBodyScrollStyles();
+      window.scrollTo({ top: scrollY, left: 0, behavior: 'instant' });
       this._mobileScrollLocked = false;
     }
   }
