@@ -1927,7 +1927,8 @@ export const workEvidence = {
     repository({
       id: 932363156,
       name: 'Starlight-Blogging-Website',
-      description: 'Full-stack blogging platform (Angular frontend + Flask backend).',
+      description:
+        'Browse and sort posts in the Starlight demo. Retry a page after an interrupted request without losing your place.',
       homepage: 'https://mangeshraut712.github.io/Starlight-Blogging-Website/',
       language: 'Python',
       topics: ['angular', 'blog', 'flask', 'full-stack', 'python', 'tinymce', 'typescript'],
@@ -2028,7 +2029,7 @@ export const workEvidence = {
       id: 1207626099,
       name: 'Hindai',
       description:
-        'Hind AI digital gurukul — interactive learning for Indic scriptures with local Gemma via Ollama (Next.js).',
+        'Search Indic scriptures offline, bookmark verses and track consecutive study days on your device.',
       homepage: 'https://mangeshraut712.github.io/Hindai/',
       language: 'TypeScript',
       topics: [
@@ -2139,9 +2140,9 @@ export const workEvidence = {
     repository({
       id: 820679555,
       name: 'Real-Time-Face-Emotion-Recognition-System',
-      description: 'Real-time face emotion recognition using TensorFlow with a React dashboard.',
-      homepage:
-        'https://github.com/mangeshraut712/Real-Time-Face-Emotion-Recognition-System#readme',
+      description:
+        'Compare two expression classifiers in the browser. Move a mask over a sample portrait to see which regions change each prediction.',
+      homepage: 'https://mangeshraut712.github.io/Real-Time-Face-Emotion-Recognition-System/',
       language: 'Python',
       topics: [
         'computer-vision',

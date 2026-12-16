@@ -10,15 +10,17 @@ const DEFAULT_USERNAME = 'mangeshraut712';
 const PREVIEW_CARD_MIN = 3;
 const PREVIEW_CARD_MAX = 6;
 const DEFAULT_PROJECT_LENS = 'all';
-const LENS_KEYS = ['all', 'stars', 'forks', 'active'];
+const LENS_KEYS = ['all', 'sites', 'stars', 'forks', 'active'];
 const LENS_LABELS = {
   all: 'All',
+  sites: 'Websites',
   stars: 'Stars',
   forks: 'Forks',
   active: 'Active',
 };
 const LENS_HINTS = {
   all: 'Every showcase repository',
+  sites: 'Projects with a website you can open',
   stars: 'Repositories with GitHub stars',
   forks: 'Repositories that have been forked',
   active: 'Pushed or updated within the last 14 days',
@@ -457,6 +459,7 @@ function normalizeLens(value) {
 
 function getLensLabel(lens) {
   const labels = {
+    sites: 'projects with websites',
     stars: 'starred projects',
     forks: 'forked projects',
     active: 'active projects',
@@ -474,6 +477,9 @@ function createLensMatcher(lens, githubProjects) {
   if (normalizedLens === DEFAULT_PROJECT_LENS) return () => true;
 
   return repo => {
+    if (normalizedLens === 'sites') {
+      return Boolean(githubProjects.normalizeHomepageUrl(repo.homepage, repo.html_url));
+    }
     if (normalizedLens === 'stars') {
       return Number(repo?.stargazers_count || 0) > 0;
     }
@@ -542,19 +548,10 @@ function createTechMatcher(tech) {
 }
 
 function countLensDistribution(repos, githubProjects) {
-  const counts = {
-    all: repos.length,
-    stars: 0,
-    forks: 0,
-    active: 0,
-  };
-
-  repos.forEach(repo => {
-    if (Number(repo?.stargazers_count || 0) > 0) counts.stars += 1;
-    if (Number(repo?.forks_count || 0) > 0) counts.forks += 1;
-    if (isActiveRepo(repo, githubProjects)) counts.active += 1;
-  });
-
+  const counts = {};
+  for (const key of LENS_KEYS) {
+    counts[key] = repos.filter(createLensMatcher(key, githubProjects)).length;
+  }
   return counts;
 }
 
