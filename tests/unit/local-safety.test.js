@@ -45,6 +45,10 @@ test('cleanup refuses escapes and links, preserves dry-run, and deletes only pla
     await assert.rejects(inspectDeletion(root, '.git'));
     await symlink(base, join(root, 'linked'));
     await assert.rejects(inspectDeletion(root, 'linked/outside'));
+    const alias = join(base, 'repo-alias');
+    await symlink(root, alias);
+    assert.equal((await inspectDeletion(alias, 'dist')).count, 1);
+    assert.equal((await inspectDeletion(root, join(root, 'dist'))).count, 1);
     const plan = await removeWithinRepo(root, 'dist');
     assert.equal(plan.count, 1);
     assert.equal(await readFile(join(root, 'dist/file'), 'utf8'), 'keep');

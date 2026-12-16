@@ -3,8 +3,11 @@ import { resolve, relative, sep } from 'node:path';
 
 export async function inspectDeletion(root, target) {
   const canonicalRoot = await realpath(root);
-  const absolute = resolve(root, target);
-  const rel = relative(canonicalRoot, absolute);
+  // Resolve the target relative to the declared root before canonicalizing it.
+  // macOS exposes temporary directories through /var -> /private/var.
+  const requestedRoot = resolve(root);
+  const rel = relative(requestedRoot, resolve(requestedRoot, target));
+  const absolute = resolve(canonicalRoot, rel);
   if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || resolve(absolute) === sep) {
     throw new Error('WARNING: deletion target is outside the repository or is its root. Refusing.');
   }

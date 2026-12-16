@@ -12,6 +12,7 @@ import { generateCaseStudyPages } from '../build/generate-case-study-pages.mjs';
 import { generateBlogPages } from '../build/generate-blog-pages.mjs';
 import { blogPosts } from '../../src/js/modules/blog-data.js';
 import { createApiProxyUrl } from './proxy-target.mjs';
+import { createDirectoryIndexRouter } from './directory-index.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -577,24 +578,7 @@ const staticOpts = {
 // Generated at dev start (not in src/) — serve before the src static root.
 // Explicit index routes: mount + no-trailing-slash + redirect:false otherwise 404s /blog.
 // Express/send rejects bare absolute paths here — always use { root } + relative path.
-app.get(['/blog', '/case-studies'], (req, res) => {
-  if (!req.path.endsWith('/')) {
-    const query = new URL(req.originalUrl, 'http://local.invalid').search;
-    return res.redirect(308, `${req.path}/${query}`);
-  }
-  const directory = req.path === '/blog/' ? 'blog' : 'case-studies';
-  res.sendFile(`${directory}/index.html`, { root: distPath }, err => {
-    if (err) {
-      console.error(`Failed to serve /${directory}`, err.message);
-      if (!res.headersSent) {
-        res
-          .status(err.statusCode || 404)
-          .type('text')
-          .send('Directory index not found');
-      }
-    }
-  });
-});
+app.use(createDirectoryIndexRouter(distPath));
 app.use('/blog', express.static(join(distPath, 'blog'), staticOpts));
 app.use('/case-studies', express.static(join(distPath, 'case-studies'), staticOpts));
 app.use(express.static(staticPath, staticOpts));
