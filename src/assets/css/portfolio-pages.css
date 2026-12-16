@@ -13,7 +13,7 @@ html body.travel-body #travel-sidebar .travel-sidebar__header h1 {
   color: var(--ui-text) !important;
   -webkit-text-fill-color: currentColor !important;
   font-size: clamp(1.9rem, 3.6vw, 2.8rem) !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   letter-spacing: -0.04em !important;
   line-height: 1.12 !important;
   text-wrap: balance;
@@ -49,7 +49,7 @@ html
   ) {
   color: var(--ui-text) !important;
   -webkit-text-fill-color: currentColor !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   letter-spacing: -0.025em !important;
   text-wrap: balance;
 }
@@ -139,7 +139,7 @@ html body.systems-page #main-content .systems-hero-stat:is(:hover, :focus-visibl
 html body.systems-page #main-content :is(.keynote-metric-card__value, .systems-hero-stat-value) {
   color: var(--ui-text) !important;
   font-size: clamp(1.18rem, 2.25vw, 1.72rem) !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   line-height: 1.25;
   letter-spacing: -0.03em;
 }
@@ -372,7 +372,7 @@ html body.monitor-page #public-status .status-hero {
 html body.monitor-page #public-status #public-status-title {
   color: var(--ui-text) !important;
   -webkit-text-fill-color: currentColor !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   font-size: clamp(1.3rem, 2.5vw, 1.875rem) !important;
   line-height: 1.22 !important;
   margin: 0 0 0.45rem !important;
@@ -478,8 +478,7 @@ html body.travel-body #country-pills .country-pill.active {
 }
 html body.travel-body #main-content .travel-map-layer:has(#travel-map-prompt:not([hidden])) {
   background-color: var(--page-fill) !important;
-  background-image: radial-gradient(var(--page-rule) 1px, transparent 1px) !important;
-  background-size: 22px 22px !important;
+  background-image: none !important;
 }
 #main-content .travel-map-layer .maplibregl-ctrl-group button.maplibregl-ctrl-zoom-in::after {
   content: '+';
@@ -614,7 +613,7 @@ html body.travel-body #main-content .travel-map-layer:has(#travel-map-prompt:not
   body.travel-body #travel-sidebar h1 {
     color: var(--ui-text) !important;
     -webkit-text-fill-color: currentColor !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
   }
   body.changelog-page #changelog-timeline .changelog-entry__title-link {
     color: var(--ui-accent) !important;

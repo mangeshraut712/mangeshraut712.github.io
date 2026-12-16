@@ -61,8 +61,8 @@ export const changelogEntries = [
     summary:
       'Compare Codex and WhoBurnedMore snapshots, jump to a chapter in Uses, browse travel stops and inspect the status of each service. Search this history by editor, model or commit.',
     tags: ['design', 'systems', 'monitor'],
-    sha: null,
-    commitVerified: false,
+    sha: 'e88d2742',
+    commitVerified: true,
     ide: 'Codex desktop',
     model: 'GPT-6',
     purpose:
