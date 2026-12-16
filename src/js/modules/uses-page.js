@@ -5,6 +5,8 @@
 
 import { usesCatalog, getUsesStats, TEST_COUNTS } from '../data/portfolio-public-data.js';
 import './control-center.js';
+import { renderUsageProfiles } from './usage-profiles.js';
+import { whoburnedmoreProfile as usage } from '../data/whoburnedmore-data.js';
 import { escapeHtml } from '../utils/escape-html.js';
 
 const state = {
@@ -89,6 +91,14 @@ function renderFilters() {
   const el = document.getElementById('uses-filters');
   if (!el) return;
 
+  if (el.childElementCount) {
+    for (const chip of el.querySelectorAll('[data-filter]')) {
+      const selected = chip.dataset.filter === state.filter;
+      chip.classList.toggle('is-active', selected);
+      chip.setAttribute('aria-pressed', String(selected));
+    }
+    return;
+  }
   const chips = [
     { id: 'all', label: 'All', icon: 'fa-border-all' },
     ...usesCatalog.map(category => ({
@@ -235,10 +245,13 @@ function bindChrome() {
   const handleFeaturedActivation = event => {
     const card = event.target.closest('[data-category]');
     if (!card) return;
+    state.query = '';
+    if (search) search.value = '';
+    clear?.classList.remove('is-visible');
     state.filter = card.dataset.category || 'all';
     paint();
     document.getElementById(`uses-${state.filter}`)?.scrollIntoView({
-      behavior: 'smooth',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start',
     });
   };
@@ -271,10 +284,12 @@ function initKeynoteDeck() {
   function updateSlide(index, isInitial = false) {
     if (index < 0 || index >= slides.length) return;
     currentSlide = index;
+    if (!isInitial) history.replaceState(null, '', '#' + slides[index].id);
 
     slides.forEach((slide, i) => {
       const isActive = i === currentSlide;
       slide.classList.toggle('is-active', isActive);
+      slide.hidden = !isActive;
       slide.setAttribute('aria-hidden', isActive ? 'false' : 'true');
     });
 
@@ -283,10 +298,13 @@ function initKeynoteDeck() {
       pill.classList.toggle('is-active', isActive);
       pill.setAttribute('aria-selected', isActive ? 'true' : 'false');
       pill.setAttribute('tabindex', isActive ? '0' : '-1');
-      if (isActive && !isInitial) {
+      if (isActive) {
         pillsContainer.scrollTo({
           left: pill.offsetLeft - pillsContainer.offsetWidth / 2 + pill.offsetWidth / 2,
-          behavior: 'smooth',
+          behavior:
+            isInitial || matchMedia('(prefers-reduced-motion: reduce)').matches
+              ? 'instant'
+              : 'smooth',
         });
       }
     });
@@ -328,21 +346,17 @@ function initKeynoteDeck() {
     }
   });
 
-  window.addEventListener('keydown', event => {
-    const activeTag = document.activeElement?.tagName?.toLowerCase();
-    if (activeTag === 'input' || activeTag === 'textarea') return;
-    if (document.activeElement?.closest('.keynote-code-snippet, .uses-filters, [role="textbox"]'))
-      return;
-
-    if (event.key === 'ArrowRight') {
-      if (currentSlide < slides.length - 1) {
-        updateSlide(currentSlide + 1);
-      }
-    } else if (event.key === 'ArrowLeft') {
-      if (currentSlide > 0) {
-        updateSlide(currentSlide - 1);
-      }
-    }
+  pillsContainer.addEventListener('keydown', event => {
+    const index = {
+      ArrowRight: (currentSlide + 1) % slides.length,
+      ArrowLeft: (currentSlide + slides.length - 1) % slides.length,
+      Home: 0,
+      End: slides.length - 1,
+    }[event.key];
+    if (!Number.isInteger(index)) return;
+    event.preventDefault();
+    updateSlide(index);
+    pills[index].focus({ preventScroll: true });
   });
 
   let touchStartX = 0;
@@ -380,7 +394,17 @@ function initKeynoteDeck() {
     { passive: true }
   );
 
+  function followChapter() {
+    const index = slides.findIndex(slide => '#' + slide.id === location.hash);
+    if (index < 0) return;
+    updateSlide(index, true);
+    requestAnimationFrame(() =>
+      pillsContainer.closest('nav').scrollIntoView({ block: 'start', behavior: 'instant' })
+    );
+  }
   updateSlide(0, true);
+  followChapter();
+  window.addEventListener('hashchange', followChapter);
 }
 
 export function initUsesPage() {
@@ -389,6 +413,9 @@ export function initUsesPage() {
   if (testMetric) {
     testMetric.textContent = `${TEST_COUNTS.pytest} + ${TEST_COUNTS.criticalBrowser}`;
   }
+  renderUsageProfiles();
+  document.querySelector('[data-usage-date]').textContent = usage.lastSynced;
+  document.querySelector('#usage-tool-count').textContent = String(usage.tools.length);
   initKeynoteDeck();
   renderStats();
   renderFeatured();

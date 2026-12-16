@@ -293,6 +293,7 @@
     <noscript
       ><link rel="stylesheet" href="assets/css/subpage-layout-polish.css?v=20261029release"
     /></noscript>
+    <link rel="stylesheet" href="assets/css/portfolio-pages.css" />
   </head>
   <body class="systems-page monitor-page systems-evidence-page">
     <div class="skip-links" role="navigation" aria-label="Skip links">
@@ -340,7 +341,7 @@
     <main class="systems-shell" id="main-content">
       <nav class="systems-section-rail" id="systems-section-rail" aria-label="Page sections">
         <a href="#overview" data-section-link class="is-active" aria-current="true">Overview</a>
-        <a href="#tokenization" data-section-link>Tokenization</a>
+        <a href="#tokenization" data-section-link>AI usage</a>
         <a href="#production" data-section-link>Production</a>
         <a href="#architecture" data-section-link>Architecture</a>
         <a href="#projects" data-section-link>Case studies</a>
@@ -367,17 +368,16 @@
             aria-label="Key engineering metrics"
           >
             <a class="systems-hero-stat" href="#production"
-              ><span class="systems-hero-stat-value systems-hero-stat-value--long"
-                >100/100/100/100</span
-              ><span class="systems-hero-stat-label">Lighthouse CI gate</span></a
+              ><span class="systems-hero-stat-value">100<small>/100</small></span
+              ><span class="systems-hero-stat-label">Performance target</span></a
             ><a class="systems-hero-stat" href="#architecture"
               ><span class="systems-hero-stat-value">22</span
               ><span class="systems-hero-stat-label">WebMCP tools</span></a
             ><a class="systems-hero-stat" href="#tokenization"
-              ><span class="systems-hero-stat-value">23.21B</span
-              ><span class="systems-hero-stat-label">AI tokens burned</span></a
+              ><span class="systems-hero-stat-value">—</span
+              ><span class="systems-hero-stat-label">WhoBurnedMore tokens</span></a
             ><a class="systems-hero-stat" href="#writing"
-              ><span class="systems-hero-stat-value">22</span
+              ><span class="systems-hero-stat-value">24</span
               ><span class="systems-hero-stat-label">Technical articles</span></a
             ><a class="systems-hero-stat" href="#open-source"
               ><span class="systems-hero-stat-value">—</span
@@ -431,33 +431,22 @@
         aria-labelledby="tokenization-title"
       >
         <div class="systems-section-head">
-          <p class="systems-eyebrow">Telemetry · whoburnedmore.com</p>
-          <div class="systems-token-title-wrap">
-            <h2 class="systems-section-title" id="tokenization-title">
-              Tokenization &amp; AI Burn
-            </h2>
-            <div class="systems-token-verified-badge" title="Verified on whoburnedmore.com">
-              <span class="systems-token-pulse"></span>
-              <span>Leaderboard #61 · Top 17%</span>
-            </div>
-          </div>
+          <h2 class="systems-section-title" id="tokenization-title">AI coding activity</h2>
           <p class="systems-section-desc">
-            Verified public record of AI coding token burn, multi-IDE fleet telemetry, and model
-            economics powering this portfolio, tracked live on whoburnedmore.com. Explore the
-            interactive 6-act breakdown in the
-            <a href="uses.html#keynote-slide-3">Uses &amp; Stack Keynote</a>.
+            My Codex activity overlaps with the multi-tool figures on WhoBurnedMore. Both cover work
+            across projects. The breakdown below uses only WhoBurnedMore data.
           </p>
         </div>
-
-        <!-- Telemetry Headline Bento: 4 Apple Glass Cards -->
+        <div class="usage-profiles" data-usage-profiles></div>
+        <p class="usage-caption" id="usage-caption"></p>
         <div class="systems-token-bento" id="systems-token-bento"></div>
 
-        <!-- Interactive Segmented Control Tabs (By Tool / IDE vs By AI Model vs Cache Economics) -->
+        <!-- Interactive Segmented Control Tabs (Tools vs Models vs Cache) -->
         <div class="systems-token-controls">
           <div
             class="systems-arch-tabs systems-token-tabs"
             role="tablist"
-            aria-label="Token burn views"
+            aria-label="Usage breakdown"
           >
             <button
               type="button"
@@ -467,7 +456,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="token-tab-full">By Tool / IDE</span>
+              <span class="token-tab-full">Tools</span>
               <span class="token-tab-short">Tools</span>
             </button>
             <button
@@ -478,7 +467,7 @@
               role="tab"
               aria-selected="false"
             >
-              <span class="token-tab-full">By AI Model</span>
+              <span class="token-tab-full">Models</span>
               <span class="token-tab-short">Models</span>
             </button>
             <button
@@ -489,7 +478,7 @@
               role="tab"
               aria-selected="false"
             >
-              <span class="token-tab-full">Cache Economics</span>
+              <span class="token-tab-full">Cache</span>
               <span class="token-tab-short">Cache</span>
             </button>
           </div>
@@ -656,7 +645,7 @@
 
       <section class="systems-keynote-section" id="projects" aria-labelledby="projects-heading">
         <div class="systems-section-head">
-          <h2 id="projects-heading">Architectural Case studies</h2>
+          <h2 id="projects-heading">Case studies</h2>
           <p class="systems-section-desc">
             Problem → constraints → architecture → tradeoffs → benchmarks → failures → lessons →
             result.
@@ -708,10 +697,10 @@
 
       <section class="systems-keynote-section" id="writing" aria-labelledby="writing-heading">
         <div class="systems-section-head">
-          <h2 id="writing-heading">Engineering Field Notes</h2>
+          <h2 id="writing-heading">Field Notes</h2>
           <p class="systems-section-desc">
-            Technical domain index &amp; architecture notes. Read all 22 articles on the
-            <a href="index.html#blog">homepage</a> or <a href="blog/">blog archive</a>.
+            Read the latest articles on the
+            <a href="index.html#blog">homepage</a> or browse the <a href="blog/">blog archive</a>.
           </p>
         </div>
         <div class="systems-writing-grid" id="systems-writing-grid"></div>

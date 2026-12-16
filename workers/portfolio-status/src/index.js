@@ -42,7 +42,15 @@ export async function collect(env, fetcher = fetch, now = Date.now()) {
     .bind(slot)
     .first();
   if (existing?.n === TARGETS.length) return;
-  const results = await Promise.all(TARGETS.map(target => probe(target, fetcher)));
+  // The API belongs to a sibling Worker. Use its service binding so internal
+  // calls reach that Worker rather than the public workers.dev zone router.
+  const check = (url, options) => {
+    if (env.ASSISTME && new URL(url).origin === EDGE) {
+      return env.ASSISTME.fetch(new Request(url, options));
+    }
+    return fetcher(url, options);
+  };
+  const results = await Promise.all(TARGETS.map(target => probe(target, check)));
   const checkedAt = Date.now();
   await env.DB.batch(
     results.map(result =>

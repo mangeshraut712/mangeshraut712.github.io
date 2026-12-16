@@ -94,6 +94,11 @@ form.append(
         compatibility_date: config.compatibility_date,
         observability: config.observability,
         bindings: [
+          ...config.services.map(({ binding, service }) => ({
+            type: 'service',
+            name: binding,
+            service,
+          })),
           { type: 'd1', name: database.binding, id: database.database_id },
           { type: 'plain_text', name: 'RELEASE_SHA', text: process.env.GITHUB_SHA || 'local' },
         ],

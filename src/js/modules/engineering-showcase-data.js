@@ -26,12 +26,17 @@ export const heroLead =
   'Follow a request from the browser to the edge, explore the tradeoffs behind AssistMe, and see how I test and monitor the site.';
 
 export const heroStats = [
-  { value: deployLighthouse, unit: '', label: 'Lighthouse CI gate', href: '#production' },
+  {
+    value: String(mobileGate.performance),
+    unit: '/100',
+    label: 'Performance target',
+    href: '#production',
+  },
   { value: String(WEBMCP_TOOL_COUNT), unit: '', label: 'WebMCP tools', href: '#architecture' },
   {
     value: whoburnedmoreProfile.lifetimeBurn,
     unit: '',
-    label: 'AI tokens burned',
+    label: 'WhoBurnedMore tokens',
     href: '#tokenization',
   },
   { value: String(BLOG_POST_COUNT), unit: '', label: 'Technical articles', href: '#writing' },
@@ -98,13 +103,13 @@ export const hiringEvidence = [
 ];
 
 export const productionSnapshot = [
-  { label: 'Current deployment', value: 'Operational', liveKey: 'health' },
+  { label: 'Current deployment', value: '—', liveKey: 'health' },
   { label: 'Response time', value: '—', unit: 'ms', liveKey: 'apiP95' },
   { label: 'Lighthouse CI gate', value: deployLighthouse },
   { label: 'Deployments', value: 'Automatic' },
   { label: 'AI streaming', value: 'Enabled' },
   { label: 'Provider', value: 'OpenRouter' },
-  { label: 'Models', value: 'Claude · Gemma · Grok' },
+  { label: 'Model selection', value: 'Automatic' },
   { label: 'Tool calls', value: 'Enabled' },
 ];
 
@@ -113,7 +118,7 @@ export const productionMetricGroups = [
     id: 'deploy',
     title: 'Production',
     rows: [
-      { label: 'Status', value: 'Operational', liveKey: 'health' },
+      { label: 'Status', value: '—', liveKey: 'health' },
       { label: 'Response time', value: '—', unit: 'ms', liveKey: 'apiP95' },
       { label: 'Lighthouse CI gate', value: deployLighthouse },
       { label: 'Deployments', value: 'Automatic' },
@@ -126,34 +131,24 @@ export const productionMetricGroups = [
     rows: [
       { label: 'Streaming', value: 'Enabled' },
       { label: 'Provider', value: 'OpenRouter' },
-      { label: 'Models', value: 'Claude · Gemma · Grok' },
+      { label: 'Model selection', value: 'Automatic' },
       { label: 'Tool calls', value: 'Enabled' },
-      { label: 'First token', value: '~1.2s', liveKey: 'chatTtft' },
-      { label: 'Context window', value: '128k' },
     ],
   },
   {
     id: 'frontend',
-    title: 'Frontend',
+    title: 'Lighthouse targets',
     rows: [
       { label: 'Lighthouse Performance', value: String(mobileGate.performance) },
       { label: 'Accessibility', value: String(mobileGate.accessibility) },
       { label: 'Best Practices', value: String(mobileGate.bestPractices) },
       { label: 'SEO', value: String(mobileGate.seo) },
-      { label: 'CLS', value: '0.00' },
-      { label: 'INP', value: '<100ms' },
     ],
   },
   {
     id: 'agent',
     title: 'Local agent',
-    rows: [
-      { label: 'WebMCP tools', value: String(WEBMCP_TOOL_COUNT) },
-      { label: 'Navigate', value: '<30ms' },
-      { label: 'Theme toggle', value: '<15ms' },
-      { label: 'Resume download', value: '<10ms' },
-      { label: 'Search / filter', value: '<35ms' },
-    ],
+    rows: [{ label: 'WebMCP tools', value: String(WEBMCP_TOOL_COUNT) }],
   },
 ];
 
@@ -236,6 +231,14 @@ export const writingTopics = [
 ];
 
 export const engineeringTimeline = [
+  {
+    year: 'December 2026',
+    items: [
+      'Published the case study directory, privacy controls and accessibility settings.',
+      'Added conversation search, a follow-up queue and voice controls to AssistMe.',
+      'Expanded the critical browser suite to 90 journeys and added recent music recovery.',
+    ],
+  },
   {
     year: 'August 2026',
     items: [
@@ -394,7 +397,7 @@ export const staticBenchmarks = [
     label: 'Uptime',
     value: '—',
     unit: '',
-    context: 'Health probes (30d)',
+    context: 'Service runtime reported by the API',
     liveKey: 'uptime',
   },
   {

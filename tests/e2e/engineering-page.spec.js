@@ -1,3 +1,4 @@
+import { whoburnedmoreProfile } from '../../src/js/data/whoburnedmore-data.js';
 import { expect, test } from './helpers/isolated-test.js';
 import { PAGES, gotoSite, pathPrefix } from './helpers/site.js';
 
@@ -39,7 +40,9 @@ test.describe('Engineering evidence dashboard', () => {
 
     await expect(page.locator('#systems-metrics-grid .systems-metric-panel')).toHaveCount(4);
     await expect(page.locator('#systems-case-flows .systems-case-flow').first()).toBeVisible();
-    await expect(page.locator('#systems-token-grid .systems-token-row')).toHaveCount(10);
+    await expect(page.locator('#systems-token-grid .systems-token-row')).toHaveCount(
+      whoburnedmoreProfile.tools.length
+    );
     await assertNoHorizontalOverflow(page);
   });
 
@@ -54,7 +57,9 @@ test.describe('Engineering evidence dashboard', () => {
   test('mobile engineering page has no horizontal overflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await waitForSystemsReady(page);
-    await expect(page.locator('#systems-token-grid .systems-token-row')).toHaveCount(10);
+    await expect(page.locator('#systems-token-grid .systems-token-row')).toHaveCount(
+      whoburnedmoreProfile.tools.length
+    );
     await assertNoHorizontalOverflow(page);
 
     const shellBox = await page.locator('.systems-shell').boundingBox();

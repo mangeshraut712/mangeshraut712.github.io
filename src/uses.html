@@ -279,6 +279,7 @@
       ><link rel="stylesheet" href="assets/css/subpage-layout-polish.css?v=20261029release"
     /></noscript>
     <link rel="stylesheet" href="assets/css/uses-stack.css?v=20261029release" />
+    <link rel="stylesheet" href="assets/css/portfolio-pages.css" />
   </head>
   <body class="systems-page systems-evidence-page uses-page">
     <div class="skip-links" role="navigation" aria-label="Skip links">
@@ -332,28 +333,15 @@
         </div>
         <h1 class="keynote-hero__title">Tools behind this portfolio</h1>
         <p class="keynote-hero__lead">
-          I use vanilla JavaScript for the interface, FastAPI for the backend, and Cloudflare
-          Workers at the edge. Explore the tools below or compare the
-          <a href="systems.html#tokenization">usage breakdown</a> with my profile on
-          <a
-            href="https://whoburnedmore.com/u/mrcommando712"
-            rel="noopener noreferrer"
-            target="_blank"
-            >whoburnedmore.com</a
-          >.
+          Explore the <a href="#uses-catalog-section">tool catalog</a>, follow a release from code
+          to production, or compare my <a href="#keynote-slide-2">coding profiles</a>.
         </p>
-
         <!-- Keynote Big Metrics Strip -->
         <div class="keynote-metric-strip" aria-label="Keynote engineering metrics">
           <div class="keynote-metric-card">
-            <span class="keynote-metric-card__value">23.21B</span>
-            <span class="keynote-metric-card__label">Tokens burned</span>
-            <span class="keynote-metric-card__sub">November 2026 snapshot</span>
-          </div>
-          <div class="keynote-metric-card">
-            <span class="keynote-metric-card__value">10 / 6</span>
-            <span class="keynote-metric-card__label">Tools &amp; models</span>
-            <span class="keynote-metric-card__sub">Agentic stack</span>
+            <span class="keynote-metric-card__value" id="usage-tool-count">16</span>
+            <span class="keynote-metric-card__label">Tracked tools</span>
+            <span class="keynote-metric-card__sub">WhoBurnedMore</span>
           </div>
           <div class="keynote-metric-card">
             <span class="keynote-metric-card__value">0 KB</span>
@@ -361,14 +349,14 @@
             <span class="keynote-metric-card__sub">Vanilla ESM</span>
           </div>
           <div class="keynote-metric-card">
-            <span class="keynote-metric-card__value" data-quality-test-count>241 + 45</span>
+            <span class="keynote-metric-card__value" data-quality-test-count>241 + 90</span>
             <span class="keynote-metric-card__label">Automated tests</span>
             <span class="keynote-metric-card__sub">Pytest + critical browser</span>
           </div>
           <div class="keynote-metric-card">
-            <span class="keynote-metric-card__value">100%</span>
-            <span class="keynote-metric-card__label">Lighthouse gates</span>
-            <span class="keynote-metric-card__sub">100/100/100/100 CI</span>
+            <span class="keynote-metric-card__value">100</span>
+            <span class="keynote-metric-card__label">Lighthouse target</span>
+            <span class="keynote-metric-card__sub">Per audit category</span>
           </div>
         </div>
       </header>
@@ -392,7 +380,7 @@
             aria-controls="keynote-slide-1"
           >
             <span class="keynote-chapter-pill__num">01</span>
-            <span class="keynote-chapter-pill__title">Strategy</span>
+            <span class="keynote-chapter-pill__title">Interface</span>
           </button>
           <button
             type="button"
@@ -405,7 +393,7 @@
             aria-controls="keynote-slide-2"
           >
             <span class="keynote-chapter-pill__num">02</span>
-            <span class="keynote-chapter-pill__title">Intelligence</span>
+            <span class="keynote-chapter-pill__title">Profiles</span>
           </button>
           <button
             type="button"
@@ -418,7 +406,7 @@
             aria-controls="keynote-slide-3"
           >
             <span class="keynote-chapter-pill__num">03</span>
-            <span class="keynote-chapter-pill__title">Scaffolding</span>
+            <span class="keynote-chapter-pill__title">Tools</span>
           </button>
           <button
             type="button"
@@ -431,7 +419,7 @@
             aria-controls="keynote-slide-4"
           >
             <span class="keynote-chapter-pill__num">04</span>
-            <span class="keynote-chapter-pill__title">Quality Gates</span>
+            <span class="keynote-chapter-pill__title">Testing</span>
           </button>
           <button
             type="button"
@@ -444,7 +432,7 @@
             aria-controls="keynote-slide-5"
           >
             <span class="keynote-chapter-pill__num">05</span>
-            <span class="keynote-chapter-pill__title">Global Edge</span>
+            <span class="keynote-chapter-pill__title">Hosting</span>
           </button>
           <button
             type="button"
@@ -457,7 +445,7 @@
             aria-controls="keynote-slide-6"
           >
             <span class="keynote-chapter-pill__num">06</span>
-            <span class="keynote-chapter-pill__title">Studio Gear</span>
+            <span class="keynote-chapter-pill__title">Workspace</span>
           </button>
         </div>
 
@@ -488,7 +476,6 @@
 
       <!-- ─── The 6 Apple Keynote Presentation Slides ─── -->
       <div class="keynote-presentation-stage" id="keynote-stage">
-        <!-- Slide 01: Understand & Architecture Strategy -->
         <section
           class="keynote-slide is-active"
           id="keynote-slide-1"
@@ -497,75 +484,29 @@
           aria-labelledby="keynote-tab-1"
         >
           <div class="keynote-slide__header">
-            <span class="keynote-slide__kicker">Act I · Philosophy &amp; Architecture</span>
-            <h2 class="keynote-slide__headline">Zero framework runtime. Pure web fundamentals.</h2>
+            <h2 class="keynote-slide__headline">How the interface works</h2>
             <p class="keynote-slide__desc">
-              Why no React, Angular, or Vue runtime? By relying on native ES modules, vanilla CSS
-              custom properties, and esbuild bundling, we eliminated hydration lag, bloated virtual
-              DOM overhead, and layout shifts. Native browser features keep the interface lean. I
-              check loading, responsiveness, and layout stability against the production build.
+              The browser starts with HTML. JavaScript adds search, maps and AssistMe as you use
+              them.
             </p>
           </div>
-
-          <div class="keynote-bento-grid keynote-bento-grid--strategy">
-            <article class="keynote-bento-card keynote-bento-card--accent">
-              <div class="keynote-bento-card__badge">Performance Standard</div>
-              <h3 class="keynote-bento-card__title">Sub-800ms LCP &amp; Instant Paint</h3>
-              <p class="keynote-bento-card__copy">
-                Zero client hydration pause. HTML5 renders directly on arrival, accelerated by
-                inlined critical styling and speculative resource preloading.
-              </p>
-              <div class="keynote-spec-pill-row">
-                <span class="keynote-spec-pill"
-                  ><i class="fas fa-bolt" aria-hidden="true"></i> 0.6s LCP</span
-                >
-                <span class="keynote-spec-pill"
-                  ><i class="fas fa-gauge-high" aria-hidden="true"></i> 0 CLS</span
-                >
-                <span class="keynote-spec-pill"
-                  ><i class="fas fa-microchip" aria-hidden="true"></i> 0ms TBT</span
-                >
-              </div>
-            </article>
-
-            <article class="keynote-bento-card">
-              <div class="keynote-bento-card__badge">Web Fundamentals</div>
-              <h3 class="keynote-bento-card__title">Vanilla ES Modules &amp; Standards</h3>
-              <p class="keynote-bento-card__copy">
-                Modular JavaScript architecture with strict type-safety, single-responsibility
-                modules, and native browser ES modules.
-              </p>
-              <div
-                class="keynote-code-snippet"
-                tabindex="0"
-                role="region"
-                aria-label="Module import code example"
-              >
-                <code>import { usesCatalog } from './data/portfolio-public-data.js';</code>
-              </div>
-            </article>
-
-            <article class="keynote-bento-card">
-              <div class="keynote-bento-card__badge">Visual Language</div>
-              <h3 class="keynote-bento-card__title">Apple Human Interface (HIG)</h3>
-              <p class="keynote-bento-card__copy">
-                Solid white/black surfaces (#fff / #000), continuous squircle radii (18px), specular
-                metallic highlights, and authentic glassmorphism.
-              </p>
-            </article>
-
-            <article class="keynote-bento-card">
-              <div class="keynote-bento-card__badge">Resilience</div>
-              <h3 class="keynote-bento-card__title">Installable PWA Manifest</h3>
-              <p class="keynote-bento-card__copy">
-                Standalone web app manifest with home-screen shortcuts, graceful offline fallback
-                page, and optimized reconnection flow.
-              </p>
-            </article>
+          <div class="usage-profiles">
+            <a class="usage-profile" href="systems.html#architecture"
+              ><span>Architecture ↗</span><strong>Native JavaScript</strong
+              ><span
+                >ES modules keep the navigation, theme controls and interactive sections
+                independent.</span
+              ></a
+            >
+            <a class="usage-profile" href="accessibility.html"
+              ><span>Accessibility ↗</span><strong>Display preferences</strong
+              ><span
+                >CSS variables adapt text, borders and controls to your theme. Motion preferences
+                also apply to navigation.</span
+              ></a
+            >
           </div>
         </section>
-
-        <!-- Slide 02: Research & Frontier Intelligence -->
         <section
           class="keynote-slide"
           id="keynote-slide-2"
@@ -575,81 +516,17 @@
           aria-hidden="true"
         >
           <div class="keynote-slide__header">
-            <span class="keynote-slide__kicker">Act II · Research &amp; Deep Reasoning</span>
-            <h2 class="keynote-slide__headline">
-              Frontier brains behind every architectural decision.
-            </h2>
+            <h2 class="keynote-slide__headline">My coding profiles</h2>
             <p class="keynote-slide__desc">
-              Every system contract, CSS geometry refactoring, and automated test suite is powered
-              by specialized frontier AI models. Verified by 22.89 billion tokens burned across
-              real-world coding sessions.
+              Codex shows my OpenAI activity. WhoBurnedMore counts usage across tools, including
+              Codex. These totals overlap and cover work beyond this site.
             </p>
           </div>
-
-          <div class="keynote-bento-grid keynote-bento-grid--intelligence">
-            <article class="keynote-bento-card keynote-bento-card--featured">
-              <div class="keynote-bento-card__header-flex">
-                <div>
-                  <span class="keynote-bento-card__badge">Lead Visual &amp; Audit Brain</span>
-                  <h3 class="keynote-bento-card__title">Gemini 3.8 Flash (High)</h3>
-                </div>
-                <span class="keynote-token-badge">Google AGY</span>
-              </div>
-              <p class="keynote-bento-card__copy">
-                Autonomous agentic assistant for visual layout auditing, multi-viewport Playwright
-                screenshot analysis, CSS grid refactoring, and zero-overflow enforcement.
-              </p>
-              <div class="keynote-tag-list">
-                <span class="keynote-tag">Visual Auditing</span>
-                <span class="keynote-tag">CSS Refactoring</span>
-                <span class="keynote-tag">A11y Remediation</span>
-                <span class="keynote-tag">CI Verification</span>
-              </div>
-            </article>
-
-            <article class="keynote-bento-card">
-              <div class="keynote-bento-card__header-flex">
-                <div>
-                  <span class="keynote-bento-card__badge">Deep Architectural Reasoning</span>
-                  <h3 class="keynote-bento-card__title">Claude 3.7 Sonnet / Opus 4.6</h3>
-                </div>
-                <span class="keynote-token-badge">4.93B Tokens</span>
-              </div>
-              <p class="keynote-bento-card__copy">
-                Conceptual blueprints, complex API contracts, multi-storefront artwork pipelines,
-                and high-fidelity technical field notes.
-              </p>
-            </article>
-
-            <article class="keynote-bento-card">
-              <div class="keynote-bento-card__header-flex">
-                <div>
-                  <span class="keynote-bento-card__badge">Live Edge Assistant</span>
-                  <h3 class="keynote-bento-card__title">AssistMe</h3>
-                </div>
-                <span class="keynote-token-badge">OpenRouter</span>
-              </div>
-              <p class="keynote-bento-card__copy">
-                AssistMe streams replies and can use 22 WebMCP tools. The default text model is
-                NVIDIA Nemotron 3 Ultra. Image requests use a separate model.
-              </p>
-            </article>
-
-            <article class="keynote-bento-card keynote-bento-card--telemetry">
-              <div class="keynote-telemetry-box">
-                <span class="keynote-telemetry-box__kicker">WhoBurnedMore Telemetry</span>
-                <strong class="keynote-telemetry-box__stat"
-                  >23.21B tokens · $19,649 estimated cost</strong
-                >
-                <span class="keynote-telemetry-box__sub"
-                  >November 2026 snapshot · 255 active days · 61-day longest streak</span
-                >
-              </div>
-            </article>
-          </div>
+          <div class="usage-profiles" data-usage-profiles></div>
+          <a class="usage-more" href="systems.html#tokenization"
+            >Explore usage by model and cache activity →</a
+          >
         </section>
-
-        <!-- Slide 03: Implement & AI-Native IDE Stack -->
         <section
           class="keynote-slide"
           id="keynote-slide-3"
@@ -659,295 +536,16 @@
           aria-hidden="true"
         >
           <div class="keynote-slide__header">
-            <span class="keynote-slide__kicker">Act III · Implementation &amp; Tooling</span>
-            <h2 class="keynote-slide__headline">
-              The autonomous workshop where code gets crafted.
-            </h2>
+            <h2 class="keynote-slide__headline">Coding tools by usage</h2>
             <p class="keynote-slide__desc">
-              AI pair-programming across specialized IDEs, shell agents, and autonomous coding
-              loops. From interactive planning modes to surgical terminal diffs.
+              Lifetime tokens and share of all usage recorded by
+              <a href="https://whoburnedmore.com/u/mrcommando712">WhoBurnedMore</a> as of
+              <span data-usage-date></span>. The <a href="#uses-catalog-section">catalog</a> also
+              lists tools that do not report usage.
             </p>
           </div>
-
-          <div class="keynote-tools-grid">
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/antigravity.svg"
-                  alt="Google Antigravity"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">Google Antigravity (AGY)</h3>
-                  <span class="keynote-tool-card__pill">Primary Agent</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Autonomous agentic pair programmer. Spawns specialized subagents, analyzes full
-                  workspaces, manages background tasks, and executes multi-step plans.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>Active Orchestrator</strong> · Live multi-agent fleet
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/codex.svg"
-                  alt="OpenAI Codex"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">OpenAI Codex</h3>
-                  <span class="keynote-tool-card__pill">Scaffolding &amp; Core</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Primary codebase generation, unit test scaffolding, and multi-file code synthesis
-                  across Python and modern ESM modules.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>12.40B tokens burned</strong> · $11,996 spend (54.2%)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/cursor.svg"
-                  alt="Cursor"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">Cursor</h3>
-                  <span class="keynote-tool-card__pill">AI-Native IDE</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Full-repo context orchestration, multi-file surgical edits, smart copilot
-                  predictions, and keyboard-driven refactors.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>9.75B tokens burned</strong> · $7,594 spend (42.6%)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/copilot.svg"
-                  alt="GitHub Copilot"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">GitHub Copilot</h3>
-                  <span class="keynote-tool-card__pill">Pair Assistant</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Real-time editor completions, PR code reviews, and workspace pair programming
-                  across all repositories.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>1.20B+ tokens burned</strong> · Enterprise (Daily Active)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/kilo.svg"
-                  alt="KiloChat &amp; Code"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">KiloChat &amp; Code</h3>
-                  <span class="keynote-tool-card__pill">Terminal Chat</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Multi-model evaluation, fast interactive chat interface, and prompt
-                  experimentation across frontier reasoning architectures.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>611.0M tokens burned</strong> · $0 spend (3.9%)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/claude.svg"
-                  alt="Claude Code"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">Claude Code</h3>
-                  <span class="keynote-tool-card__pill">Deep Reasoning</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Anthropic terminal coding agent, longform architectural reasoning, deep refactors,
-                  and security auditing.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>388.8M tokens burned</strong> · $346 spend (2.5%)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/cline.svg"
-                  alt="Cline"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">Cline</h3>
-                  <span class="keynote-tool-card__pill">Autonomous Agent</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Autonomous terminal execution, browser testing automation, and surgical file
-                  modifications via tool-use protocols.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>61.4M tokens burned</strong> · $7.47 spend (0.4%)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/droid.svg"
-                  alt="Droid"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">Droid</h3>
-                  <span class="keynote-tool-card__pill">CLI Agent</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Autonomous terminal command runner, CLI scripting automation, and background task
-                  execution loops.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>38.2M tokens burned</strong> · $4.94 spend (0.2%)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/openclaw.svg"
-                  alt="OpenClaw"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">OpenClaw</h3>
-                  <span class="keynote-tool-card__pill">Web Agent</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Headless browser exploration, automated DOM inspection, and multi-source grounded
-                  information retrieval.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>26.4M tokens burned</strong> · $0 spend (0.2%)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/opencode.svg"
-                  alt="OpenCode"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">OpenCode</h3>
-                  <span class="keynote-tool-card__pill">Utility Agent</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Lightweight terminal assistant for rapid utility scripting, scratchpad code, and
-                  routine repository maintenance.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>882.9K tokens burned</strong> · $0.09 spend (&lt;0.1%)
-                </div>
-              </div>
-            </article>
-
-            <article class="keynote-tool-card">
-              <div class="keynote-tool-card__icon-wrap">
-                <img
-                  src="assets/images/vibe-tools/figma.svg"
-                  alt="Figma"
-                  width="36"
-                  height="36"
-                  loading="lazy"
-                />
-              </div>
-              <div class="keynote-tool-card__content">
-                <div class="keynote-tool-card__top">
-                  <h3 class="keynote-tool-card__name">Figma</h3>
-                  <span class="keynote-tool-card__pill">Design System</span>
-                </div>
-                <p class="keynote-tool-card__desc">
-                  Apple HIG component wireframing, fluid responsive breakpoints, color palette
-                  exploration, and layout mockups.
-                </p>
-                <div class="keynote-tool-card__stat">
-                  <strong>Apple HIG Architecture</strong> · High-fidelity UI/UX specs
-                </div>
-              </div>
-            </article>
-          </div>
+          <ul class="usage-tools" data-usage-tools></ul>
         </section>
-
-        <!-- Slide 04: Test & Verification Matrix -->
         <section
           class="keynote-slide"
           id="keynote-slide-4"
@@ -957,79 +555,30 @@
           aria-hidden="true"
         >
           <div class="keynote-slide__header">
-            <span class="keynote-slide__kicker">Act IV · Quality Gates &amp; Testing</span>
-            <h2 class="keynote-slide__headline">Never ship broken code. Ever.</h2>
+            <h2 class="keynote-slide__headline">What the test suite covers</h2>
             <p class="keynote-slide__desc">
-              Every push to main runs 241 API tests and 45 critical browser journeys, including
-              accessibility and mobile layout. Additional Playwright tests cover 16 configured
-              browser and device profiles on demand.
+              The release suite includes 241 API tests and 90 critical browser journeys. Other
+              checks exercise the edge services and individual modules.
             </p>
           </div>
-
-          <div class="keynote-bento-grid keynote-bento-grid--testing">
-            <article class="keynote-bento-card keynote-bento-card--gate">
-              <div class="keynote-gate-header">
-                <span class="keynote-gate-badge">Gate 01</span>
-                <span class="keynote-gate-status"
-                  ><i class="fas fa-check-circle" aria-hidden="true"></i> Passing</span
-                >
-              </div>
-              <h3 class="keynote-bento-card__title">Critical Browser Journeys</h3>
-              <p class="keynote-bento-card__copy">
-                Playwright tests check writing, article images, contact storage, chat streaming,
-                accessibility, and mobile layout.
-              </p>
-              <div class="keynote-gate-stat"><strong>45</strong> critical journeys</div>
-            </article>
-
-            <article class="keynote-bento-card keynote-bento-card--gate">
-              <div class="keynote-gate-header">
-                <span class="keynote-gate-badge">Gate 02</span>
-                <span class="keynote-gate-status"
-                  ><i class="fas fa-check-circle" aria-hidden="true"></i> Passing</span
-                >
-              </div>
-              <h3 class="keynote-bento-card__title">Pytest API &amp; Security Suite</h3>
-              <p class="keynote-bento-card__copy">
-                241 API tests verifying FastAPI endpoints, streaming chat, rate limits, prompt
-                injection guards, and health probes.
-              </p>
-              <div class="keynote-gate-stat"><strong>241 / 241</strong> contracts verified</div>
-            </article>
-
-            <article class="keynote-bento-card keynote-bento-card--gate">
-              <div class="keynote-gate-header">
-                <span class="keynote-gate-badge">Gate 03</span>
-                <span class="keynote-gate-status"
-                  ><i class="fas fa-check-circle" aria-hidden="true"></i> Passing</span
-                >
-              </div>
-              <h3 class="keynote-bento-card__title">Playwright 16-Browser Matrix</h3>
-              <p class="keynote-bento-card__copy">
-                End-to-end browser tests across Desktop Chrome, Safari, Firefox, Edge, iPhone 17 Pro
-                Max, Pixel 7, and iPad Pro with zero layout shifts.
-              </p>
-              <div class="keynote-gate-stat"><strong>16</strong> device environments</div>
-            </article>
-
-            <article class="keynote-bento-card keynote-bento-card--gate">
-              <div class="keynote-gate-header">
-                <span class="keynote-gate-badge">Gate 04</span>
-                <span class="keynote-gate-status"
-                  ><i class="fas fa-check-circle" aria-hidden="true"></i> Passing</span
-                >
-              </div>
-              <h3 class="keynote-bento-card__title">Axe-Core Accessibility (WCAG AAA)</h3>
-              <p class="keynote-bento-card__copy">
-                Strict WCAG 2.1 AA/AAA compliance: high-contrast text ratios (&gt; 7:1), non-color
-                differentiators, focus indicators, and ARIA tree parity.
-              </p>
-              <div class="keynote-gate-stat"><strong>0</strong> blocking violations</div>
-            </article>
+          <div class="usage-profiles">
+            <a
+              class="usage-profile"
+              href="https://github.com/mangeshraut712/mangeshrautarchive/tree/main/tests/api"
+              ><span>API tests ↗</span><strong>241 tests</strong
+              ><span>FastAPI request handling, streaming responses and fallback behavior.</span></a
+            >
+            <a
+              class="usage-profile"
+              href="https://github.com/mangeshraut712/mangeshrautarchive/tree/main/tests/e2e"
+              ><span>Browser tests ↗</span><strong>90 critical journeys</strong
+              ><span
+                >Navigation, chat, voice and layout checks. Playwright has 16 configurations for
+                broader testing.</span
+              ></a
+            >
           </div>
         </section>
-
-        <!-- Slide 05: Deploy & Global Edge Delivery -->
         <section
           class="keynote-slide"
           id="keynote-slide-5"
@@ -1039,58 +588,27 @@
           aria-hidden="true"
         >
           <div class="keynote-slide__header">
-            <span class="keynote-slide__kicker">Act V · Deployment &amp; Global Edge</span>
-            <h2 class="keynote-slide__headline">Deployed worldwide in milliseconds.</h2>
+            <h2 class="keynote-slide__headline">From main to the browser</h2>
             <p class="keynote-slide__desc">
-              Resilient dual-surface architecture combining GitHub Pages static CDN delivery with
-              Cloudflare Workers edge intelligence and automated GitHub Actions CI/CD gates.
+              GitHub Actions builds the static site and checks it before publishing. The status page
+              tracks services independently of the release.
             </p>
           </div>
-
-          <div class="keynote-bento-grid keynote-bento-grid--deploy">
-            <article class="keynote-bento-card keynote-bento-card--edge">
-              <div class="keynote-bento-card__badge">Primary Static CDN</div>
-              <h3 class="keynote-bento-card__title">GitHub Pages Edge</h3>
-              <p class="keynote-bento-card__copy">
-                Global static delivery with TLS termination, atomic artifact deployment, and custom
-                deployment pipeline at mangeshraut712.github.io/mangeshrautarchive.
-              </p>
-              <div class="keynote-pill-tag">HTTP/3 · Anycast CDN · 99.99% Uptime</div>
-            </article>
-
-            <article class="keynote-bento-card keynote-bento-card--edge">
-              <div class="keynote-bento-card__badge">AI Edge Proxy</div>
-              <h3 class="keynote-bento-card__title">Cloudflare Workers</h3>
-              <p class="keynote-bento-card__copy">
-                Runs AssistMe live chat streaming, model fallback cascades, rate limiting, and
-                WebSocket routing within 50ms of any visitor worldwide.
-              </p>
-              <div class="keynote-pill-tag">assistme-chat.mangeshraut712.workers.dev</div>
-            </article>
-
-            <article class="keynote-bento-card keynote-bento-card--edge">
-              <div class="keynote-bento-card__badge">Continuous Integration</div>
-              <h3 class="keynote-bento-card__title">GitHub Actions CI/CD</h3>
-              <p class="keynote-bento-card__copy">
-                Automated security vulnerability audit, secret leakage scanning, ESLint, Stylelint,
-                Prettier, API and critical browser tests, and Lighthouse score verification.
-              </p>
-              <div class="keynote-pill-tag">Automated Release Notes &amp; Tagging</div>
-            </article>
-
-            <article class="keynote-bento-card keynote-bento-card--edge">
-              <div class="keynote-bento-card__badge">Deploy Gate</div>
-              <h3 class="keynote-bento-card__title">Lighthouse 100/100/100/100</h3>
-              <p class="keynote-bento-card__copy">
-                Strict deploy gate enforcing perfect scores on Performance, Accessibility, Best
-                Practices, and SEO on every production build.
-              </p>
-              <div class="keynote-pill-tag">100 / 100 / 100 / 100 Perfect Gate</div>
-            </article>
+          <div class="usage-profiles">
+            <a
+              class="usage-profile"
+              href="https://github.com/mangeshraut712/mangeshrautarchive/actions/workflows/deploy.yml"
+              ><span>Deployment history ↗</span><strong>GitHub Pages</strong
+              ><span
+                >The portfolio, articles and case studies ship as versioned static assets.</span
+              ></a
+            >
+            <a class="usage-profile" href="monitor.html"
+              ><span>Service status ↗</span><strong>Cloudflare Workers</strong
+              ><span>AssistMe, recent music and service checks use separate API requests.</span></a
+            >
           </div>
         </section>
-
-        <!-- Slide 06: Physical Studio & Everyday Carry -->
         <section
           class="keynote-slide"
           id="keynote-slide-6"
@@ -1100,13 +618,9 @@
           aria-hidden="true"
         >
           <div class="keynote-slide__header">
-            <span class="keynote-slide__kicker">Act VI · The Physical Workshop</span>
-            <h2 class="keynote-slide__headline">
-              Hardware built for focus and sustained velocity.
-            </h2>
+            <h2 class="keynote-slide__headline">My workspace</h2>
             <p class="keynote-slide__desc">
-              A carefully curated physical environment designed for deep flow states, silent
-              performance, and retina visual clarity.
+              The devices and shortcuts I use for development, testing and review.
             </p>
           </div>
 
@@ -1117,11 +631,8 @@
               </div>
               <h3 class="keynote-bento-card__title">MacBook Pro (Apple Silicon)</h3>
               <p class="keynote-bento-card__copy">
-                Primary daily machine. Unified memory architecture enables running multiple local
-                Docker containers, browser instances, and background compiler daemons without fan
-                noise.
+                I run local development servers, browser profiles and builds on this laptop.
               </p>
-              <span class="keynote-spec-badge">Apple Silicon · Unified Memory</span>
             </article>
 
             <article class="keynote-bento-card keynote-bento-card--hardware">
@@ -1130,10 +641,8 @@
               </div>
               <h3 class="keynote-bento-card__title">Apple Studio Display (5K)</h3>
               <p class="keynote-bento-card__copy">
-                Single massive 27-inch 5K Retina canvas. Provides pixel-accurate Apple typography
-                rendering (SF Pro), side-by-side terminal splits, and live browser previews.
+                I keep editor and browser windows side by side to check spacing and typography.
               </p>
-              <span class="keynote-spec-badge">5K Retina · 218 PPI</span>
             </article>
 
             <article class="keynote-bento-card keynote-bento-card--hardware">
@@ -1142,10 +651,8 @@
               </div>
               <h3 class="keynote-bento-card__title">AirPods Pro (2nd Gen)</h3>
               <p class="keynote-bento-card__copy">
-                Active Noise Cancellation for uninterrupted focus, Spatial Audio for the permanent
-                hero music player, and walk-and-think debugging sessions.
+                I check the music player and AssistMe audio through headphones.
               </p>
-              <span class="keynote-spec-badge">Spatial Audio · Active ANC</span>
             </article>
 
             <article class="keynote-bento-card keynote-bento-card--hardware">
@@ -1154,10 +661,8 @@
               </div>
               <h3 class="keynote-bento-card__title">Raycast &amp; macOS Shortcuts</h3>
               <p class="keynote-bento-card__copy">
-                Supercharged window management, clipboard history, quick script runners, and custom
-                git commands executed directly via hotkeys.
+                I use keyboard shortcuts for window management, clipboard history and scripts.
               </p>
-              <span class="keynote-spec-badge">Zero Friction Navigation</span>
             </article>
           </div>
         </section>
@@ -1167,11 +672,8 @@
       <section class="uses-catalog-section" id="uses-catalog-section">
         <header class="uses-catalog-header">
           <span class="uses-catalog-eyebrow">Full directory</span>
-          <h2 class="uses-catalog-title">Explore the Complete Toolkit Catalog</h2>
-          <p class="uses-catalog-lead">
-            Filter all tools, hardware devices, libraries, and utilities categorized across 8
-            engineering domains.
-          </p>
+          <h2 class="uses-catalog-title">Tool catalog</h2>
+          <p class="uses-catalog-lead">Filter the tools I use by product, category or task.</p>
           <div class="uses-stats" id="uses-stats" aria-label="Stack summary"></div>
         </header>
 

@@ -1,3 +1,6 @@
+import { whoburnedmoreProfile as usage } from '../../src/js/data/whoburnedmore-data.js';
+import { TEST_COUNTS } from '../../src/js/data/portfolio-public-data.js';
+import { codexProfile } from '../../src/js/modules/usage-profiles.js';
 import { expect, test } from './helpers/isolated-test.js';
 import {
   gotoSite,
@@ -691,47 +694,30 @@ test.describe('Chrome smoke tests', () => {
     expect(musicState.recentArtwork.includes('/34s/')).toBe(false);
   });
 
-  test('uses page renders all 11 individual tool cards, quality gates, and zero overflow', async ({
+  test('uses page renders profile sources, all recorded tools and release checks', async ({
     page,
   }) => {
-    await gotoSite(page, '/uses.html');
-    await page.waitForLoadState('domcontentloaded');
-
-    // Verify all 11 individual tool cards render
-    const toolCards = page.locator('.keynote-tool-card');
-    await expect(toolCards).toHaveCount(11);
-
-    // Verify individual telemetry values
-    await expect(page.locator('.keynote-tool-card', { hasText: 'OpenAI Codex' })).toContainText(
-      '12.40B tokens burned'
-    );
-    await expect(page.locator('.keynote-tool-card', { hasText: 'Cursor' })).toContainText(
-      '9.75B tokens burned'
-    );
-    await expect(page.locator('.keynote-tool-card', { hasText: 'GitHub Copilot' })).toContainText(
-      '1.20B+ tokens burned'
-    );
-    await expect(page.locator('.keynote-tool-card', { hasText: 'Claude Code' })).toContainText(
-      '388.8M tokens burned'
-    );
-    await expect(
-      page.locator('.keynote-tool-card', { hasText: 'Google Antigravity' })
-    ).toContainText('Active Orchestrator');
-
-    // Switch to Quality Gates tab and verify verified quality gate counts
+    await gotoSite(page, '/uses.html#keynote-slide-3');
+    const tools = page.locator('[data-usage-tools] li');
+    await expect(tools).toHaveCount(usage.tools.length);
+    await expect(tools.first()).toBeVisible();
+    for (const [index, tool] of usage.tools.entries()) {
+      await expect(tools.nth(index)).toContainText(tool.name);
+      await expect(tools.nth(index)).toContainText(tool.tokens);
+    }
+    await page.locator('#keynote-tab-2').click();
+    const profiles = page.locator('[data-usage-profiles] a');
+    await expect(profiles.first()).toHaveAttribute('href', codexProfile.url);
+    await expect(profiles.first()).toContainText(codexProfile.lifetime);
+    await expect(profiles.last()).toHaveAttribute('href', usage.profileUrl);
+    await expect(profiles.last()).toContainText(usage.lifetimeBurn);
     await page.locator('#keynote-tab-4').click();
-    await expect(
-      page.locator('.keynote-bento-card--gate', { hasText: 'Critical Browser Journeys' })
-    ).toBeVisible();
-    await expect(page.locator('.keynote-bento-card--gate', { hasText: 'Pytest' })).toContainText(
-      '241 / 241'
-    );
-
-    // Verify zero horizontal overflow on tools grid
-    const overflowPx = await page.evaluate(() => {
-      const grid = document.querySelector('.keynote-tools-grid');
-      return grid ? grid.scrollWidth - grid.clientWidth : 0;
-    });
-    expect(overflowPx).toBeLessThanOrEqual(2);
+    const checks = page.locator('#keynote-slide-4');
+    await expect(checks).toBeVisible();
+    await expect(checks).toContainText(TEST_COUNTS.pytest + ' tests');
+    await expect(checks).toContainText(TEST_COUNTS.criticalBrowser + ' critical journeys');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    ).toBeLessThanOrEqual(2);
   });
 });

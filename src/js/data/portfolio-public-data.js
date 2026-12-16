@@ -43,10 +43,10 @@ export const LIGHTHOUSE_VERCEL_GATES = {
   mobile: { performance: 55, accessibility: 90, bestPractices: 90, seo: 90 },
 };
 
-/** Verified December 14, 2026 against `pytest` (241) and `npm run test:e2e:critical -- --list` (45). */
+/** Verified December 17, 2026 against `pytest` (241) and `npm run test:e2e:critical -- --list` (90). */
 export const TEST_COUNTS = {
   pytest: 241,
-  criticalBrowser: 45,
+  criticalBrowser: 90,
   playwrightProjects: 16,
 };
 
@@ -141,7 +141,7 @@ export const usesCatalog = [
       },
       {
         name: 'OpenRouter',
-        note: 'Model gateway for AssistMe and server-side chat routing (Grok 4.3, Gemma, Nemotron).',
+        note: 'Routes AssistMe requests to available models.',
         tag: 'API',
         featured: true,
       },

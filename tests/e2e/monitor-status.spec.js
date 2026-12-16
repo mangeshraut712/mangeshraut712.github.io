@@ -116,3 +116,31 @@ test('old results never appear operational and refreshing cannot overlap request
   expect(calls).toBe(2);
   await expect(page.locator('.status-label[data-state="healthy"]')).toHaveCount(0);
 });
+
+test('status shows recovery pending while an incident still needs confirmation', async ({
+  page,
+}) => {
+  const now = Date.now();
+  const history = storedHistory();
+  history.active_incidents = [
+    {
+      id: 'lastfm:100',
+      service_id: 'lastfm',
+      started_at: now - 900000,
+      confirmed_at: now - 600000,
+      last_failure_at: now - 300000,
+      http_status: 404,
+      resolved_at: null,
+    },
+  ];
+  await page.route('**/api/history', route => route.fulfill({ json: history }));
+  await page.route('**/api/monitor/status', route => route.fulfill({ json: snapshot() }));
+  await page.goto('/monitor.html');
+  await expect(page.locator('#public-status-title')).toContainText('Recovery pending');
+  await expect(page.locator('#public-status-description')).toContainText('1 open incident');
+  history.active_incidents = [];
+  await page.reload();
+  await expect(page.locator('#public-status-title')).toHaveText(
+    'All monitored services operational'
+  );
+});

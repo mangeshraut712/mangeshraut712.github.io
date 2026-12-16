@@ -198,38 +198,29 @@ function renderEntry(entry, eyebrow) {
     ? `<a class="changelog-entry__title-link" href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayTitle)}</a>`
     : escapeHtml(displayTitle);
   const typeLabel = (TYPE_LABELS[entry.type] || entry.type).toUpperCase();
-  const hasAttribution = Boolean(entry.ide || entry.model || entry.purpose);
-  const isRecorded = value => Boolean(value && !/^unavailable$/i.test(value));
-  const attribution = hasAttribution
-    ? [
-        ['Coding tool', entry.ide || 'Not recorded'],
-        ['Recorded model', entry.model || 'Not recorded'],
-        ...(isRecorded(entry.reasoning) ? [['Recorded reasoning mode', entry.reasoning]] : []),
-        ...(isRecorded(entry.usage) ? [['Recorded token usage', entry.usage]] : []),
-        ['Engineering scope', entry.purpose || 'Not recorded'],
-      ]
-    : [];
-  const missingMetrics = [
-    ...(!isRecorded(entry.reasoning) ? ['reasoning mode'] : []),
-    ...(!isRecorded(entry.usage) ? ['token usage'] : []),
-  ];
-  const attributionNote = hasAttribution
-    ? [
-        entry.status === 'unreleased'
-          ? 'Coding attribution is recorded for the current session; the implementation commit is pending.'
-          : entry.attributionSource === 'commit-message'
-            ? 'Coding attribution is contributor-reported in the linked commit; runtime identity is not independently verified.'
-            : 'Coding tool and model are not supported by the available commit evidence. No model is inferred from the change.',
-        ...(missingMetrics.length ? [`Not recorded: ${missingMetrics.join(' and ')}.`] : []),
-      ].join(' ')
+  const recorded = value =>
+    value && !/^(unavailable|not recorded|unknown)$/i.test(value) ? value : '';
+  const ide = recorded(entry.ide);
+  const model = recorded(entry.model);
+  const byline = [ide, model].filter(Boolean).join(' · ');
+  const attribution = [
+    ['IDE or coding tool', ide || 'Not recorded'],
+    ['Model', model || 'Not recorded'],
+    ['Reasoning mode', recorded(entry.reasoning)],
+    ['Token usage', recorded(entry.usage)],
+    ['Purpose', entry.purpose],
+  ].filter(([, value]) => value);
+  const attributionNote = byline
+    ? entry.attributionSource === 'commit-message'
+      ? 'Credits from the commit message.'
+      : 'Credits from the project record.'
     : '';
-
   return `
     <article class="changelog-entry" data-type="${escapeHtml(entry.type)}" data-area="${escapeHtml(areas[0])}" data-areas="${escapeHtml(areas.join(' '))}" data-id="${escapeHtml(entry.id)}">
       <div class="changelog-entry__meta">
         <time datetime="${escapeHtml(entry.date)}">${escapeHtml(eyebrow)}</time>
         <span class="changelog-entry__badge">${escapeHtml(typeLabel)}</span>
-        ${entry.status === 'unreleased' ? '<span class="changelog-entry__status">Unreleased</span>' : ''}
+        ${byline ? `<span class="change-credit">${escapeHtml(byline)}</span>` : ''}
       </div>
       <div class="changelog-entry__main">
         <h3 class="changelog-entry__title">${titleInner}</h3>
@@ -249,7 +240,7 @@ function renderEntry(entry, eyebrow) {
             ${attribution.length ? `<dl class="changelog-entry__attribution">${attribution.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
             ${attributionNote ? `<p class="changelog-entry__provenance">${escapeHtml(attributionNote)}</p>` : ''}
             ${entry.verificationNote ? `<p class="changelog-entry__provenance">${escapeHtml(entry.verificationNote)}</p>` : ''}
-            ${commitUrl ? `<a class="changelog-entry__commit" href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer">View commit <span aria-hidden="true">↗</span></a>` : ''}
+            ${commitUrl ? `<a class="changelog-entry__commit" href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer">View commit ${escapeHtml(entry.sha.slice(0, 8))} <span aria-hidden="true">↗</span></a>` : ''}
           </div>
         </details>`
           : ''
@@ -264,19 +255,19 @@ function renderTimeline() {
     String(b.date).localeCompare(String(a.date))
   );
   root.innerHTML = renderEntriesByMonth(entries)
-    .map(([month, monthEntries]) => {
+    .map(([month, monthEntries], index) => {
       const id = monthSlug(month);
       return `
-      <section class="changelog-month" id="${escapeHtml(id)}" aria-label="${escapeHtml(month)}">
+      <section class="changelog-month${index ? ' is-collapsed' : ''}" id="${escapeHtml(id)}" aria-label="${escapeHtml(month)}">
         <h2 class="changelog-month__heading">
           <button
             type="button"
             class="changelog-month__title"
             data-month-toggle="${escapeHtml(id)}"
-            aria-expanded="true"
+            aria-expanded="${!index}"
             aria-controls="${escapeHtml(id)}-list"
           >
-            <span>${escapeHtml(month)}</span>
+            <span>${escapeHtml(month)}</span><small class="change-count">${monthEntries.length}</small>
             <i class="fas fa-chevron-down" aria-hidden="true"></i>
           </button>
         </h2>
@@ -298,6 +289,7 @@ function renderTimeline() {
         entry.title,
         entry.detailTitle,
         entry.summary,
+        entry.sha,
         entry.model,
         entry.ide,
         entry.purpose,
@@ -337,6 +329,12 @@ function updateResults(root, count) {
 let pending;
 function filterTimeline() {
   clearTimeout(pending);
+  if (state.query || state.type !== 'all' || state.tag !== 'all') expandMonths();
+  else
+    state.months.forEach(({ section }, i) => {
+      section.classList.toggle('is-collapsed', i !== 0);
+      section.querySelector('[data-month-toggle]').setAttribute('aria-expanded', String(i === 0));
+    });
   const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
   const root = document.getElementById('changelog-timeline');
   if (!root) return;
@@ -350,6 +348,7 @@ function filterTimeline() {
   let nextMonth = null;
   for (let m = state.months.length - 1; m >= 0; m--) {
     const { section, list, rows } = state.months.at(m);
+    const initialCount = count;
     let nextRow = null;
     // Walk backwards so a returning row can be inserted before its next visible sibling.
     for (let r = rows.length - 1; r >= 0; r--) {
@@ -366,6 +365,7 @@ function filterTimeline() {
         article.remove();
       }
     }
+    section.querySelector('.change-count').textContent = String(count - initialCount);
     if (nextRow) {
       if (!section.parentNode) root.insertBefore(section, nextMonth);
       nextMonth = section;

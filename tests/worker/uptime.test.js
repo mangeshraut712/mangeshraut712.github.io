@@ -229,3 +229,32 @@ test('database failure returns unavailable instead of an empty incident history'
   assert.equal(response.status, 503);
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
+
+test('the collector checks Pages publicly and all five API routes through the service binding', async () => {
+  const env = database();
+  const internal = [];
+  const external = [];
+  env.ASSISTME = {
+    async fetch(request) {
+      internal.push(request.url);
+      return new Response(null, { status: 200 });
+    },
+  };
+  try {
+    await collect(env, async url => {
+      external.push(url);
+      return new Response(null, { status: 200 });
+    });
+    assert.deepEqual(external, [TARGETS[0].url]);
+    assert.deepEqual(
+      internal,
+      TARGETS.slice(1).map(t => t.url)
+    );
+    assert.equal(
+      env.sqlite.prepare("SELECT COUNT(*) AS n FROM samples WHERE state='healthy'").get().n,
+      6
+    );
+  } finally {
+    env.sqlite.close();
+  }
+});

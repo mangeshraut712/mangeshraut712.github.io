@@ -291,7 +291,7 @@
             "@type": "ImageObject",
             "url": "https://mangeshraut712.github.io/mangeshrautarchive/assets/images/home.png"
           },
-          "dateModified": "2026-05-18",
+          "dateModified": "2026-12-17",
           "inLanguage": "en-US"
         },
         {
@@ -329,6 +329,7 @@
       ><link rel="stylesheet" href="assets/css/subpage-layout-polish.css?v=20261029release"
     /></noscript>
     <link rel="stylesheet" href="assets/css/portfolio-status.css" />
+    <link rel="stylesheet" href="assets/css/portfolio-pages.css" />
   </head>
   <body class="systems-page monitor-page systems-evidence-page">
     <div class="skip-links" role="navigation" aria-label="Skip links">
@@ -1043,7 +1044,7 @@
               <div class="benchmark-badges-row">
                 <div class="benchmark-pill">
                   <i class="fas fa-check-double text-accent-green" aria-hidden="true"></i>
-                  <span>45 Critical Browser Journeys</span>
+                  <span>90 Critical Browser Journeys</span>
                 </div>
                 <div class="benchmark-pill">
                   <i class="fas fa-vial-circle-check text-accent-green" aria-hidden="true"></i>
@@ -1051,7 +1052,10 @@
                 </div>
                 <div class="benchmark-pill">
                   <i class="fas fa-shield-halved text-accent-blue" aria-hidden="true"></i>
-                  <span>0 Secrets · A+ Security</span>
+                  <a
+                    href="https://github.com/mangeshraut712/mangeshrautarchive/actions/workflows/deploy.yml"
+                    >View deployment checks ↗</a
+                  >
                 </div>
               </div>
             </div>
@@ -1114,19 +1118,18 @@
           </div>
         </section>
 
-        <!-- Claude Code & Agentic Insights Section -->
+        <!-- Release checks -->
         <section class="section" id="claude-insights-section">
           <div class="section-header">
-            <h2 class="section-title">Claude Code &amp; Agentic Insights</h2>
-            <div class="section-actions">
-              <span class="status-badge healthy">
-                <span class="status-dot"></span> Telemetry Active
-              </span>
-            </div>
+            <h2 class="section-title">Release checks and capabilities</h2>
           </div>
           <p class="monitor-section-lead">
-            Automated codebase analytics, test velocity, and autonomous agent metrics generated via
-            <code>npm run insights</code>.
+            These are configured checks and targets. See the
+            <a
+              href="https://github.com/mangeshraut712/mangeshrautarchive/actions/workflows/deploy.yml"
+              >deployment runs</a
+            >
+            for measured results.
           </p>
           <div class="overview-grid" id="claude-insights-grid">
             <div class="overview-card">
@@ -1134,10 +1137,10 @@
                 <div class="overview-card__icon">
                   <i class="fas fa-microchip" aria-hidden="true"></i>
                 </div>
-                <span class="overview-card__status badge-healthy">Pristine</span>
+                <span class="overview-card__status badge-healthy">CI target</span>
               </div>
               <div class="overview-card__value">100/100</div>
-              <div class="overview-card__label">Lighthouse Suite</div>
+              <div class="overview-card__label">Lighthouse target</div>
               <div class="overview-card__meta">Performance · A11y · SEO · Best Practices</div>
             </div>
             <div class="overview-card">
@@ -1147,10 +1150,10 @@
                 </div>
                 <span class="overview-card__status badge-healthy">CI Configured</span>
               </div>
-              <div class="overview-card__value">241 + 45 Tests</div>
+              <div class="overview-card__value">241 + 90 Tests</div>
               <div class="overview-card__label">Automated Test Suites</div>
               <div class="overview-card__meta">
-                241 Pytest · 45 critical browser journeys · 16 Playwright projects
+                241 Pytest · 90 critical browser journeys · 16 Playwright projects
               </div>
             </div>
             <div class="overview-card">
@@ -1171,11 +1174,11 @@
                 <div class="overview-card__icon">
                   <i class="fas fa-sliders-h" aria-hidden="true"></i>
                 </div>
-                <span class="overview-card__status badge-healthy">4 Lenses</span>
+                <span class="overview-card__status badge-healthy">History</span>
               </div>
-              <div class="overview-card__value">Hyper-Personalization</div>
-              <div class="overview-card__label">Visitor Lens Engine</div>
-              <div class="overview-card__meta">Recruiter · Engineer · Founder · All-Around</div>
+              <div class="overview-card__value"><a href="changelog.html">Changelog ↗</a></div>
+              <div class="overview-card__label">Release history</div>
+              <div class="overview-card__meta">Updates, commit links, editors and models</div>
             </div>
           </div>
         </section>
@@ -1415,12 +1418,7 @@
               aria-live="polite"
             >
               <div class="terminal-line">
-                <span class="terminal-tag tag-info">[SYSTEM]</span> Connected to live operations
-                telemetry stream (/api/monitor/events)...
-              </div>
-              <div class="terminal-line">
-                <span class="terminal-tag tag-success">[HEALTH]</span> Probes synchronized: 100%
-                services online.
+                <span class="terminal-tag tag-info">[SYSTEM]</span> Waiting for monitoring events.
               </div>
             </div>
           </div>

@@ -655,13 +655,13 @@ function renderSummary(statusData, metricsData, healthData, servicesData, hostin
     String(apiOrigin || '').includes('workers.dev') ||
     String(statusData?.host || metricsData?.host || '').includes('cloudflare');
   if (degradedChecks > 0 || degradedSurfaces > 0) {
-    summaryText.textContent = `${degradedChecks} backend checks and ${degradedSurfaces} deployment surfaces need attention.`;
+    summaryText.textContent = `Checks needing attention · backend ${degradedChecks} · hosting ${degradedSurfaces}.`;
   } else if (onEdge) {
     summaryText.textContent =
       'Edge probes look healthy for Pages + Worker APIs. FastAPI-only security/AI ledgers remain unavailable.';
   } else {
     summaryText.textContent =
-      'All backend services, integration APIs, and hosting surfaces are operational.';
+      'No failures reported by the available runtime checks. See Status for public availability.';
   }
 
   uptime.textContent = uptimeText;
@@ -1359,7 +1359,7 @@ function renderOverallStatus(healthData, servicesData, hostingData, portfolioCat
     ...(portfolioCatalog?.items || []).map(item => item.status),
   ].filter(Boolean);
 
-  let overallStatus = 'healthy';
+  let overallStatus = statuses.length ? 'healthy' : 'unknown';
   if (apiUnavailable || statuses.some(status => status === 'unhealthy' || status === 'critical')) {
     overallStatus = 'unhealthy';
   } else if (statuses.some(status => status === 'degraded' || status === 'unknown')) {
@@ -1372,11 +1372,13 @@ function renderOverallStatus(healthData, servicesData, hostingData, portfolioCat
                 ${
                   apiUnavailable
                     ? 'Monitor API Unavailable'
-                    : overallStatus === 'healthy'
-                      ? 'All Systems Operational'
-                      : overallStatus === 'degraded'
-                        ? 'Monitoring Attention Needed'
-                        : 'System Issues Detected'
+                    : overallStatus === 'unknown'
+                      ? 'Awaiting runtime checks'
+                      : overallStatus === 'healthy'
+                        ? 'Runtime checks passed'
+                        : overallStatus === 'degraded'
+                          ? 'Monitoring Attention Needed'
+                          : 'System Issues Detected'
                 }
             `;
 }
@@ -2107,7 +2109,7 @@ function renderBackendSystemDashboard({
             <div class="ops-card__header">
               <div>
                 <p class="ops-card__kicker">Deployment Surfaces</p>
-                <h3>Vercel + GitHub Pages</h3>
+                <h3>Hosting and edge services</h3>
               </div>
               <span class="ops-pill ${deploymentSummary.unhealthy ? 'unhealthy' : deploymentSummary.degraded ? 'degraded' : 'healthy'}">
                 ${deploymentSummary.healthy}/${deploymentSummary.total || 0} online
@@ -3102,7 +3104,7 @@ function renderAIMetrics(data) {
             <div class="empty-state">
               <i class="fas fa-brain"></i>
               <h3>AI metrics unavailable</h3>
-              <p>Backend API not reachable — try again from Vercel or localhost.</p>
+              <p>The API could not be reached. Try refreshing the service checks.</p>
             </div>`;
     return;
   }
@@ -3538,7 +3540,10 @@ function initMonitorDashboardTabs() {
 
   const handleHashRouting = () => {
     const rawHash = (window.location.hash || '').slice(1).trim();
-    if (!rawHash) return;
+    if (!rawHash) {
+      activateTab('tab-status', false);
+      return;
+    }
 
     // Check direct tab / panel match
     const tabMatch = tabs.find(

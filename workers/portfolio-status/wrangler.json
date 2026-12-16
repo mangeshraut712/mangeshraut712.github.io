@@ -5,6 +5,7 @@
   "workers_dev": true,
   "observability": { "enabled": true },
   "triggers": { "crons": ["*/5 * * * *"] },
+  "services": [{ "binding": "ASSISTME", "service": "assistme-chat" }],
   "d1_databases": [
     {
       "binding": "DB",

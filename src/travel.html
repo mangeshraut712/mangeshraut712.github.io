@@ -342,6 +342,7 @@
     <noscript
       ><link rel="stylesheet" href="assets/css/subpage-layout-polish.css?v=20261029release"
     /></noscript>
+    <link rel="stylesheet" href="assets/css/portfolio-pages.css" />
   </head>
 
   <body class="travel-body">
@@ -364,7 +365,9 @@
             <i class="fas fa-globe" aria-hidden="true"></i>
             <span data-map-load-label>Load interactive map</span>
           </button>
-          <p id="travel-map-prompt-status" role="status">Explore the places on a world map.</p>
+          <p id="travel-map-prompt-status" role="status">
+            Explore my stops on the map or choose a place from the list.
+          </p>
         </div>
       </div>
 
@@ -410,8 +413,8 @@
               id="travel-projection-toggle"
               class="travel-nav__projection"
               type="button"
-              aria-label="Switch to flat map"
-              aria-pressed="true"
+              aria-label="Switch to globe map"
+              aria-pressed="false"
             >
               <i class="fas fa-globe" aria-hidden="true"></i>
             </button>
@@ -458,15 +461,13 @@
           </button>
           <div class="travel-sidebar__header">
             <h1>Travel atlas</h1>
-            <p class="travel-sidebar__subtitle">
-              Countries, cities, culture, and places I have visited
-            </p>
+            <p class="travel-sidebar__subtitle">Places I’ve visited, from Pune to Philadelphia.</p>
 
             <!-- Summary stats -->
             <div class="travel-stats" id="travel-stats">
               <div class="travel-stat">
                 <span class="travel-stat__value" id="stat-countries">—</span>
-                <span class="travel-stat__label">Countries</span>
+                <span class="travel-stat__label">Destinations</span>
               </div>
               <div class="travel-stat">
                 <span class="travel-stat__value" id="stat-cities">—</span>
@@ -616,7 +617,7 @@
         </section>
 
         <div class="travel-map-status" id="travel-map-status" aria-live="polite">
-          <span id="travel-status-projection">Globe</span>
+          <span id="travel-status-projection">Flat</span>
           <span id="travel-status-route">Route ready</span>
           <span id="travel-status-active">Select a place</span>
         </div>

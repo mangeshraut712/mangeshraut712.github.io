@@ -40,12 +40,24 @@ export function renderPublicStatus(data, { record = true } = {}) {
   const root = document.getElementById('public-status');
   if (!root) return;
   root.dataset.state = model.state;
-  document.getElementById('public-status-title').textContent = headlines[model.state];
-  document.getElementById('public-status-description').textContent = model.fresh
-    ? 'Live availability checks for the services behind this portfolio.'
-    : 'Fresh monitoring data is unavailable. This does not confirm a website outage. Try refreshing.';
+  const openCount = historyData?.active_incidents?.length || 0;
+  const conflicting = model.state === 'healthy' && openCount > 0;
+  const pendingRecovery =
+    openCount + ' open incident' + (openCount === 1 ? '' : 's') + ' awaiting recovery checks';
+  if (conflicting) root.dataset.state = 'degraded';
+  document.getElementById('public-status-title').textContent = conflicting
+    ? 'Live checks pass. Recovery pending.'
+    : headlines[model.state];
+  document.getElementById('public-status-description').textContent = conflicting
+    ? pendingRecovery +
+      '. The collector needs two consecutive successful checks to close an incident.'
+    : model.fresh && model.state === 'unknown'
+      ? 'The latest response does not include every service check. Refresh to try again.'
+      : model.fresh
+        ? 'Live availability checks for the services behind this portfolio.'
+        : 'Fresh monitoring data is unavailable. This does not confirm a website outage. Try refreshing.';
   document.getElementById('public-status-updated').textContent = model.fresh
-    ? `Checked ${time(model.timestamp)} · refreshes every 30 seconds`
+    ? `Checked ${time(model.timestamp)} local time · refreshes every 30 seconds`
     : `No fresh result${lastAttempt ? ` · last attempt ${time(lastAttempt)}` : ''}`;
   const focusedService = document.activeElement?.closest('details[data-service]')?.dataset.service;
   const focusedDaily = document.activeElement?.matches('.status-daily summary');
@@ -121,7 +133,9 @@ export function renderPublicStatus(data, { record = true } = {}) {
             `<article class="status-issue"><span class="status-label" data-state="${service.state}">${labels[service.state]}</span><h3>${service.name}</h3><p>${escape(service.detail)}</p><p class="status-caption">Observed ${escape(time(model.timestamp))}. This is an automated probe result, not a confirmed incident report.</p></article>`
         )
         .join('')
-    : `<p class="status-empty">${unknown ? 'Current issues cannot be confirmed until all monitoring results are available.' : model.state !== 'healthy' ? 'The monitoring API reports a broader service warning. Open Diagnostics for details.' : 'No issues detected by the latest availability checks.'}</p>`;
+    : conflicting
+      ? `<p class="status-empty">${escape(pendingRecovery)}. <a href="#incident-history-heading">Review incident history</a></p>`
+      : `<p class="status-empty">${unknown ? 'Current issues cannot be confirmed until all monitoring results are available.' : model.state !== 'healthy' ? 'The monitoring API reports a broader service warning. Open Diagnostics for details.' : 'No issues detected by the latest availability checks.'}</p>`;
   const latestStored = Math.max(
     0,
     ...(historyData?.services || []).map(service => service.last_checked || 0)

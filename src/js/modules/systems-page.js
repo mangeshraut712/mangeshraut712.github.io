@@ -1,3 +1,4 @@
+import { renderUsageProfiles } from './usage-profiles.js';
 import {
   architectureDecisions,
   builderProfile,
@@ -74,7 +75,10 @@ function initSectionRail() {
         const railRect = rail.getBoundingClientRect();
         const linkRect = link.getBoundingClientRect();
         const offset = linkRect.left - railRect.left - railRect.width / 2 + linkRect.width / 2;
-        rail.scrollTo({ left: rail.scrollLeft + offset, behavior: 'smooth' });
+        rail.scrollTo({
+          left: rail.scrollLeft + offset,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
       }
     });
   };
@@ -94,7 +98,10 @@ function initSectionRail() {
       if (window.history?.replaceState) {
         window.history.replaceState(null, '', href);
       }
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'start',
+      });
       if (scrollTimeout) clearTimeout(scrollTimeout);
       scrollTimeout = setTimeout(() => {
         isScrollingTo = null;
@@ -133,7 +140,10 @@ function initSectionRail() {
     const targetEl = document.getElementById(targetId);
     if (targetEl) {
       setTimeout(() => {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        targetEl.scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          block: 'start',
+        });
         setActive(targetId);
       }, 150);
     }
@@ -382,24 +392,35 @@ function renderTokenization() {
   // 1. Render Headline Bento if container exists
   if (bentoRoot && whoburnedmoreProfile) {
     const p = whoburnedmoreProfile;
+    renderUsageProfiles();
+    document.querySelector('#usage-caption').textContent =
+      'WhoBurnedMore · ' +
+      p.lastSynced +
+      ' · ' +
+      p.tools.length +
+      ' tools · Top ' +
+      p.models.length +
+      ' of ' +
+      p.modelCount +
+      ' model labels. Costs are estimates, not invoices.';
     bentoRoot.innerHTML = `
       <div class="systems-token-bento-tile lg-glass-card">
         <div class="systems-token-tile-top">
-          <span class="systems-token-tile-kicker">Lifetime Burn</span>
+          <span class="systems-token-tile-kicker">Lifetime tokens</span>
           <span class="systems-token-metric-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
           </span>
         </div>
         <div class="systems-token-tile-val font-mono">${escapeHtml(p.lifetimeBurn)}</div>
-        <div class="systems-token-tile-sub">${escapeHtml(p.estimatedCost)} est. spend · ${p.activeDays} active days</div>
+        <div class="systems-token-tile-sub">${escapeHtml(p.estimatedCost)} estimated · ${p.activeDays} active days</div>
         <div class="systems-token-tile-pill systems-token-pill--accent">
           <span class="systems-token-pill-dot"></span>
-          <span>${escapeHtml(p.benchmarks.burnRatio)} vs avg dev</span>
+          <span>${p.tools.length} tracked tools</span>
         </div>
       </div>
       <div class="systems-token-bento-tile lg-glass-card">
         <div class="systems-token-tile-top">
-          <span class="systems-token-tile-kicker">Leaderboard Standing</span>
+          <span class="systems-token-tile-kicker">Overall rank</span>
           <span class="systems-token-metric-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </span>
@@ -408,12 +429,12 @@ function renderTokenization() {
         <div class="systems-token-tile-sub">All-time (#${p.rankings.weekly} weekly · #${p.rankings.daily} daily)</div>
         <div class="systems-token-tile-pill systems-token-pill--success">
           <span class="systems-token-pill-dot"></span>
-          <span>${escapeHtml(p.rankings.percentile)} of ${p.rankings.totalDevs} devs</span>
+          <span>${escapeHtml(p.lastSynced)}</span>
         </div>
       </div>
       <div class="systems-token-bento-tile lg-glass-card">
         <div class="systems-token-tile-top">
-          <span class="systems-token-tile-kicker">Velocity &amp; Streak</span>
+          <span class="systems-token-tile-kicker">Active streak</span>
           <span class="systems-token-metric-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           </span>
@@ -426,16 +447,16 @@ function renderTokenization() {
       </div>
       <div class="systems-token-bento-tile lg-glass-card">
         <div class="systems-token-tile-top">
-          <span class="systems-token-tile-kicker">Prompt Cache ROI</span>
+          <span class="systems-token-tile-kicker">Cache hit rate</span>
           <span class="systems-token-metric-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           </span>
         </div>
         <div class="systems-token-tile-val font-mono systems-token-val--green">${escapeHtml(p.cache.hitRate)}</div>
-        <div class="systems-token-tile-sub">${escapeHtml(p.cache.cacheReads)} cache reads · ${escapeHtml(p.cache.inputTokens)} inputs</div>
+        <div class="systems-token-tile-sub">${escapeHtml(p.cacheTelemetry[0].value)} cache reads · ${escapeHtml(p.cacheTelemetry[2].value)} inputs</div>
         <div class="systems-token-tile-pill systems-token-pill--cache">
           <span class="systems-token-pill-dot"></span>
-          <span>${escapeHtml(p.cache.dollarsSaved)} saved</span>
+          <span>${escapeHtml(p.cache.dollarsSaved)} estimated savings</span>
         </div>
       </div>
     `;
@@ -484,20 +505,7 @@ function renderTokenization() {
             )
             .join('')}
         </div>
-        <div class="systems-token-cache-summary lg-glass-card">
-          <div class="systems-token-cache-summary-head">
-            <span class="systems-token-label">Economic Multiplier: Capital Saved vs Capital Invested</span>
-            <span class="systems-token-spend font-mono">2.16× Financial Leverage</span>
-          </div>
-          <div class="systems-token-ratio-bar" aria-hidden="true">
-            <div class="systems-token-ratio-saved" style="width: 68.3%" title="Capital Saved: ${escapeHtml(whoburnedmoreProfile?.cache?.dollarsSaved || '$33,260')} (68.3%)"></div>
-            <div class="systems-token-ratio-spent" style="width: 31.7%" title="Capital Invested: ${escapeHtml(whoburnedmoreProfile?.estimatedCost || '$15,429')} (31.7%)"></div>
-          </div>
-          <div class="systems-token-ratio-legend">
-            <span><strong class="systems-token-val--green">${escapeHtml(whoburnedmoreProfile?.cache?.dollarsSaved || '$33,260')} Saved</strong> via ${escapeHtml(whoburnedmoreProfile?.cache?.hitRate || '94.15%')} cache hit rate</span>
-            <span><strong>${escapeHtml(whoburnedmoreProfile?.estimatedCost || '$15,429')} Spend</strong> on model generation</span>
-          </div>
-        </div>
+        <p class="usage-caption">Each percentage shows a share of total tokens. The cache hit rate measures reuse of eligible input. Estimated savings depend on model pricing.</p>
       `;
       return;
     }
@@ -506,12 +514,12 @@ function renderTokenization() {
     const items = isTools
       ? whoburnedmoreProfile?.tools || tokenizationStack
       : whoburnedmoreProfile?.models || [];
-    const maxVal = Math.max(...items.map(t => parseTokens(t.tokensRaw || t.tokens)), 1);
+    const maxVal = whoburnedmoreProfile.lifetimeBurnRaw;
 
     gridRoot.innerHTML = items
       .map(item => {
         const val = parseTokens(item.tokensRaw || item.tokens);
-        const width = val ? Math.max(8, Math.min(100, Math.round((val / maxVal) * 100))) : 15;
+        const width = val ? Math.min(100, (val / maxVal) * 100) : 15;
         const isLive = !item.tokens;
         const metaSpend =
           item.spend && item.spend !== '$0' && item.spend !== 'Live'
@@ -573,17 +581,30 @@ function renderTokenization() {
     { btn: tabCacheBtn, id: 'cache' },
   ];
 
-  allTabs.forEach(({ btn, id }) => {
+  allTabs.forEach(({ btn, id }, index) => {
     if (!btn) return;
+    btn.tabIndex = index === 0 ? 0 : -1;
+    btn.setAttribute('aria-controls', gridRoot.id);
+    btn.addEventListener('keydown', event => {
+      const target = { ArrowLeft: (index + 2) % 3, ArrowRight: (index + 1) % 3, Home: 0, End: 2 }[
+        event.key
+      ];
+      if (!Number.isInteger(target)) return;
+      event.preventDefault();
+      allTabs[target].btn.focus();
+      allTabs[target].btn.click();
+    });
     btn.addEventListener('click', () => {
       if (activeTab === id) return;
       activeTab = id;
       allTabs.forEach(({ btn: b }) => {
         if (!b) return;
+        b.tabIndex = -1;
         b.classList.remove('is-active');
         b.setAttribute('aria-selected', 'false');
       });
       btn.classList.add('is-active');
+      btn.tabIndex = 0;
       btn.setAttribute('aria-selected', 'true');
       renderGridContent(id);
     });
@@ -602,7 +623,7 @@ function renderTokenization() {
             <strong class="systems-token-footer-name">@${escapeHtml(p.username)} on whoburnedmore.com</strong>
             <span class="systems-token-verified-chip">
               <span class="systems-token-pulse"></span>
-              Verified Profile
+              Public profile
             </span>
           </div>
           <span class="systems-token-footer-meta">Leaderboard #${p.rankings.allTime} All-Time · ${escapeHtml(p.lifetimeBurn)} tokens burned · Synced ${escapeHtml(p.lastSynced)}</span>
@@ -610,7 +631,7 @@ function renderTokenization() {
       </div>
       <div class="systems-token-footer-actions">
         <a class="engineering-open-btn btn-primary systems-token-profile-btn" href="${escapeHtml(p.profileUrl)}" target="_blank" rel="noopener noreferrer">
-          <span>View Verified Profile</span>
+          <span>View profile</span>
           <span aria-hidden="true">↗</span>
         </a>
         <a class="engineering-open-btn btn-secondary systems-token-uses-btn" href="uses.html#keynote-slide-3">
@@ -907,7 +928,10 @@ function initCaseStudyRails() {
     railSteps.forEach((railStep, index) => {
       railStep.style.cursor = 'pointer';
       railStep.addEventListener('click', () => {
-        flowSteps[index]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        flowSteps[index]?.scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          block: 'center',
+        });
       });
     });
 

@@ -16,7 +16,7 @@ const VISITED_PIN_COLOR = '#ff3b30';
 const MAPLIBRE_VERSION = '5.24.0';
 const MAPLIBRE_CSS = `https://cdn.jsdelivr.net/npm/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.css`;
 const MAPLIBRE_JS = `https://cdn.jsdelivr.net/npm/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`;
-const TRAVEL_MAP_AUTO_START_MS = 8_000;
+const TRAVEL_MAP_AUTO_START_MS = 4500;
 const mapWarningMessages = new Set();
 const waypointSearchCache = new WeakMap();
 const waypointCategoryCache = new WeakMap();
@@ -34,7 +34,7 @@ const state = {
   activeCategories: new Set(),
   advancedSearchExpanded: false,
   routeVisible: true,
-  projectionType: 'globe',
+  projectionType: 'mercator',
   mapInteractionsBound: false,
   mapInitPromise: null,
 };
@@ -324,7 +324,7 @@ function updateResultsSummary(filtered) {
 
   el.textContent = hasActiveFilters()
     ? `${count} of ${total} places shown · ${parts.join(' · ')}`
-    : `${total} places across ${travelData.summary.countries} countries · city guides, landmarks, and local highlights`;
+    : `${total} places across ${travelData.summary.countries} destinations · Select a place for details`;
 }
 
 function getActiveWaypoint() {
@@ -356,6 +356,8 @@ function applyFilterChange({ focusSearch = false, animate = true } = {}) {
   stopMapMotion();
   const update = () => {
     syncFilterControls();
+    const timeline = document.getElementById('travel-timeline');
+    if (timeline) timeline.scrollTop = 0;
     renderTimeline();
     fitMapToVisiblePlaces();
   };
@@ -421,7 +423,7 @@ function updateTravelStatus() {
   if (projection) projection.textContent = state.projectionType === 'globe' ? 'Globe' : 'Flat';
   if (route) {
     route.textContent = state.routeVisible
-      ? `${state.visibleIndexes.length} stop route`
+      ? `${state.visibleIndexes.length} stops`
       : 'Route hidden';
   }
   if (active) {
@@ -432,6 +434,8 @@ function updateTravelStatus() {
 }
 
 function resetFilters({ focusSearch = false } = {}) {
+  state.activeIndex = null;
+  clearActiveMarker();
   state.activeCountry = null;
   state.searchTerm = '';
   state.featuredOnly = false;
@@ -443,13 +447,15 @@ function resetFilters({ focusSearch = false } = {}) {
 function renderCountryPills() {
   const el = document.getElementById('country-pills');
   el.innerHTML = travelData.countryChapters
-    .map(
-      country => `
-        <button class="country-pill" data-country="${escapeHtml(country.name)}" title="${escapeHtml(country.mood)}" aria-pressed="false">
-          <span>${escapeHtml(country.emoji)} ${escapeHtml(country.name)}</span>
-          <strong>${country.cityCount}</strong>
-        </button>`
-    )
+    .map(country => {
+      const count = travelData.waypoints.filter(w => w.locality.country === country.name).length;
+      const label = country.name === 'Puerto Rico' ? 'PR' : country.name;
+      return `
+        <button class="country-pill" aria-label="${escapeHtml(country.name)}, ${count} places" data-country="${escapeHtml(country.name)}" title="${escapeHtml(country.mood)}" aria-pressed="false">
+          <span>${escapeHtml(country.emoji)} ${escapeHtml(label)}</span>
+          <strong>${count}</strong>
+        </button>`;
+    })
     .join('');
 
   el.addEventListener('click', event => {
@@ -515,10 +521,11 @@ function renderTimeline() {
       if (event.target.closest('button, a, input, select, textarea, .card-read-toolbar')) {
         return;
       }
+      if (!event.target.closest('.travel-stop__main')) return;
       const stop = event.target.closest('.travel-stop');
       if (!stop) return;
       stopTour();
-      setActive(Number(stop.dataset.index));
+      toggleStop(stop);
     });
 
     el.addEventListener('keydown', event => {
@@ -532,7 +539,7 @@ function renderTimeline() {
       if (!stop) return;
       event.preventDefault();
       stopTour();
-      setActive(Number(stop.dataset.index));
+      toggleStop(stop);
     });
 
     el.addEventListener(
@@ -613,7 +620,8 @@ function renderStopCard(waypoint, index, countryGroupHeader) {
   const placeContext = stopContext
     ? `<div class="travel-stop__place-name">${escapeHtml(stopContext)}</div>`
     : '';
-  const experience = waypoint.editorial.experience || '';
+  const experience =
+    waypoint.editorial.highlight || waypoint.editorial.tagline || waypoint.locality.city;
   const whyVisit = waypoint.editorial.whyVisit || '';
   const wikiSummary =
     waypoint.editorial.wikiSummary ||
@@ -858,6 +866,17 @@ function bindFilters() {
   const advancedContent = document.getElementById('advanced-search-content');
   const categoryChips = document.querySelectorAll('.travel-filter-chip');
 
+  search?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && state.searchTerm) {
+      event.preventDefault();
+      clear?.click();
+    } else if (event.key === 'Enter' && state.visibleIndexes.length) {
+      event.preventDefault();
+      const first = document.querySelector('.travel-stop__main');
+      first?.focus({ preventScroll: true });
+      setActive(state.visibleIndexes[0]);
+    }
+  });
   search?.addEventListener('input', event => {
     state.searchTerm = event.target.value;
     applyFilterChange({ animate: false });
@@ -1195,11 +1214,47 @@ function openPhotoGallery(stopElement, startIndex = 0) {
   updateGallery();
 }
 
+function toggleStop(stop) {
+  const index = Number(stop.dataset.index);
+  if (state.activeIndex !== index) {
+    setActive(index);
+    return;
+  }
+  stop.classList.remove('active');
+  stop.querySelector('.travel-stop__main').setAttribute('aria-expanded', 'false');
+  state.activeIndex = null;
+  clearActiveMarker();
+  updateTravelStatus();
+  if (state.ready) {
+    updateRouteSources();
+    fitMapToVisiblePlaces();
+  }
+}
+
+function mapInsets() {
+  const panel = document.getElementById('travel-sidebar');
+  const rect = panel.getBoundingClientRect();
+  const collapsed = panel.classList.contains('is-collapsed');
+  if (innerWidth <= 820) {
+    return {
+      top: Math.min(92, innerHeight * 0.2),
+      bottom: collapsed ? 60 : Math.min(innerHeight - rect.top + 12, innerHeight * 0.78),
+      left: 22,
+      right: 92,
+    };
+  }
+  return {
+    top: 92,
+    bottom: 68,
+    left: collapsed ? 48 : Math.min(rect.right + 28, innerWidth * 0.6),
+    right: 74,
+  };
+}
+
 function setActive(index) {
   const { waypoints } = travelData;
   if (!Number.isInteger(index) || index < 0 || index >= waypoints.length) return;
 
-  cancelAnimationFrame(state.spinFrame);
   state.activeIndex = index;
   const waypoint = waypoints[index];
   updateTravelStatus();
@@ -1210,7 +1265,10 @@ function setActive(index) {
     const main = el.querySelector('.travel-stop__main');
     main?.setAttribute('aria-expanded', String(isActive));
     if (isActive) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      el.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'nearest',
+      });
       fetchWikiData(waypoint, el);
       attachGalleryHandlers(el);
     }
@@ -1220,17 +1278,18 @@ function setActive(index) {
   updateActiveMarker(waypoint);
   updateRouteSources();
 
-  const isMobile = window.innerWidth <= 768;
+  focusMapOn(waypoint);
+}
+
+function focusMapOn(waypoint) {
   state.map.flyTo({
     center: waypoint.locality.coordinates,
     zoom: 11.2,
     pitch: 48,
     bearing: -18,
-    padding: isMobile
-      ? { top: 60, bottom: window.innerHeight * 0.48 + 20, left: 20, right: 20 }
-      : { top: 84, bottom: 84, left: 460, right: 90 },
-    duration: 1400,
-    essential: true,
+    padding: mapInsets(),
+    duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900,
+    retainPadding: false,
   });
 }
 
@@ -1367,9 +1426,20 @@ async function initMap() {
     style: getMapStyle(),
     center: [10, 25],
     zoom: 2,
-    pitch: 20,
+    pitch: 0,
+    // Allow unused world space behind the sheet when framing the visible map.
+    minZoom: -1,
+    transformConstrain(center, zoom) {
+      return {
+        center: new window.maplibregl.LngLat(
+          Math.max(-180, Math.min(180, center.lng)),
+          Math.max(-85, Math.min(85, center.lat))
+        ),
+        zoom,
+      };
+    },
     bearing: 0,
-    antialias: true,
+    renderWorldCopies: false,
     attributionControl: false,
     cooperativeGestures: true,
     maxPitch: 70,
@@ -1404,14 +1474,17 @@ async function initMap() {
     }
     setMapProjection();
     restoreMapDataLayers();
-    fitMapToVisiblePlaces();
-    state.map.on('dragstart', () => {
-      state.isDragging = true;
+    if (getActiveWaypoint()) focusMapOn(getActiveWaypoint());
+    else fitMapToVisiblePlaces();
+    let resizeTimer;
+    state.map.on('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const selected = getActiveWaypoint();
+        if (selected) focusMapOn(selected);
+        else fitMapToVisiblePlaces();
+      }, 160);
     });
-    state.map.on('dragend', () => {
-      state.isDragging = false;
-    });
-    startSpin();
     bindThemeSync();
     updateTravelStatus();
   });
@@ -1424,6 +1497,7 @@ function scheduleMapInit() {
 
   const start = () => {
     if (state.mapInitPromise || state.map) return;
+    mapContainer?.removeAttribute('data-map-error');
     mapContainer?.setAttribute('aria-busy', 'true');
     if (loadButton) loadButton.disabled = true;
     if (loadLabel) loadLabel.textContent = 'Loading interactive map…';
@@ -1450,9 +1524,9 @@ function scheduleMapInit() {
   window.__initTravelMap = start;
 
   loadButton?.addEventListener('click', start);
-  ['pointerdown', 'keydown'].forEach(evt => {
-    window.addEventListener(evt, start, { once: true, passive: true });
-  });
+  document
+    .getElementById('travel-projection-toggle')
+    ?.addEventListener('click', start, { once: true });
   window.setTimeout(start, TRAVEL_MAP_AUTO_START_MS);
 }
 
@@ -1776,11 +1850,11 @@ function fitMapToVisiblePlaces() {
   });
 
   state.map.fitBounds(bounds, {
-    padding:
-      window.innerWidth <= 768
-        ? { top: 80, bottom: window.innerHeight * 0.48 + 20, left: 20, right: 20 }
-        : { top: 84, bottom: 84, left: 460, right: 90 },
-    duration: 1200,
+    pitch: 0,
+    bearing: 0,
+    padding: mapInsets(),
+    duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700,
+    retainPadding: false,
     maxZoom: 8,
   });
 }
@@ -1804,29 +1878,6 @@ function setMapProjection() {
   } catch (error) {
     console.warn(`Map projection unavailable: ${error.message}`);
   }
-}
-
-function startSpin() {
-  if (state.spinFrame) cancelAnimationFrame(state.spinFrame);
-  function tick() {
-    if (
-      state.map &&
-      state.ready &&
-      state.activeIndex === null &&
-      !state.tourTimer &&
-      !state.isDragging &&
-      state.projectionType === 'globe'
-    ) {
-      const zoom = state.map.getZoom();
-      if (zoom < 6) {
-        let bearing = state.map.getBearing();
-        bearing = (bearing - 0.08) % 360;
-        state.map.setBearing(bearing);
-      }
-    }
-    state.spinFrame = requestAnimationFrame(tick);
-  }
-  state.spinFrame = requestAnimationFrame(tick);
 }
 
 function bindThemeSync() {
@@ -1931,7 +1982,10 @@ function bindSidebarToggle() {
     expandTab?.setAttribute('aria-expanded', String(!collapsed));
 
     requestAnimationFrame(() => {
-      state.map?.resize?.();
+      if (!state.ready) return;
+      const selected = getActiveWaypoint();
+      if (selected) focusMapOn(selected);
+      else fitMapToVisiblePlaces();
     });
   };
 
