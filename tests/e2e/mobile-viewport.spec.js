@@ -422,92 +422,79 @@ test.describe('Mobile viewport fit', () => {
     });
   });
 
-  test('calendar today marker and Sunday labels use the original Apple red', async ({ page }) => {
+  test('calendar today marker and Sunday labels use accessible reds', async ({ page }) => {
     await gotoSite(page);
     await page.waitForLoadState('load');
     await page.locator('#contact').scrollIntoViewIfNeeded();
     await expect(page.locator('.day-cell.today')).toBeVisible();
 
-    const colors = {};
     for (const theme of ['light', 'dark']) {
-      const expectedToday = theme === 'dark' ? 'rgb(255, 69, 58)' : 'rgb(255, 59, 48)';
-      await page.evaluate(activeTheme => {
-        document.documentElement.classList.toggle('dark', activeTheme === 'dark');
-        document.documentElement.dataset.theme = activeTheme;
-      }, theme);
-      await expect
-        .poll(() =>
-          page
-            .locator('.day-cell.today')
-            .evaluate(element => getComputedStyle(element).backgroundColor)
-        )
-        .toBe(expectedToday);
-      colors[theme] = await page.evaluate(() => ({
-        today: getComputedStyle(document.querySelector('.day-cell.today')).backgroundColor,
-        sunday: getComputedStyle(document.querySelector('.ios-weekdays span:first-child')).color,
-      }));
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator('.day-cell.today')).toHaveCSS(
+        'background-color',
+        'rgb(215, 0, 21)'
+      );
+      await expect(page.locator('.ios-weekdays span:first-child').first()).toHaveCSS(
+        'color',
+        theme === 'dark' ? 'rgb(255, 69, 58)' : 'rgb(195, 34, 25)'
+      );
     }
-
-    expect(['rgb(255, 59, 48)', 'rgb(255, 60, 48)']).toContain(colors.light.today);
-    expect(['rgb(255, 59, 48)', 'rgb(255, 60, 48)']).toContain(colors.light.sunday);
-    expect(['rgb(255, 69, 58)', 'rgb(255, 70, 59)']).toContain(colors.dark.today);
-    expect(['rgb(255, 69, 58)', 'rgb(255, 70, 59)']).toContain(colors.dark.sunday);
   });
 
-  test('WHOOP readiness colors use the vivid traffic-light palette in both themes', async ({
-    page,
-  }) => {
+  test('WHOOP scores keep distinct readable tones in both themes', async ({ page }) => {
     await gotoSite(page);
     await page.waitForLoadState('load');
     await page.locator('#currently-section').evaluate(element => {
       element.scrollIntoView({ block: 'center', behavior: 'instant' });
     });
-    await page.evaluate(() => {
-      const link = document.querySelector('link[data-lazy-style-key="currently"]');
-      if (link && link.dataset.href && (!link.href || link.dataset.styleLoaded !== 'true')) {
-        link.href = link.dataset.href;
-        link.dataset.styleLoaded = 'true';
-      }
-    });
-    await expect
-      .poll(() =>
-        page
-          .locator('link[data-lazy-style-key="currently"]')
-          .evaluate(link => link.dataset.styleLoaded === 'true' || Boolean(link.href))
-      )
-      .toBe(true);
+    await page.waitForFunction(() =>
+      [...document.styleSheets].some(sheet => sheet.href?.includes('health-widget.css'))
+    );
     const metric = page.locator('#whoop-recovery-card');
     await expect(metric).toBeVisible();
 
-    const expected = {
-      light: {
-        green: 'rgb(52, 199, 89)',
-        yellow: 'rgb(255, 204, 0)',
-        red: 'rgb(255, 59, 48)',
-      },
-      dark: {
-        green: 'rgb(48, 209, 88)',
-        yellow: 'rgb(255, 214, 10)',
-        red: 'rgb(255, 69, 58)',
-      },
-    };
-    const colors = { light: {}, dark: {} };
-
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const tones = [
+      'metric-green',
+      'metric-yellow',
+      'metric-red',
+      'strain-light',
+      'strain-medium',
+      'strain-heavy',
+    ];
     for (const theme of ['light', 'dark']) {
       await page.evaluate(activeTheme => {
         document.documentElement.classList.toggle('dark', activeTheme === 'dark');
         document.documentElement.dataset.theme = activeTheme;
       }, theme);
-      for (const tone of ['green', 'yellow', 'red']) {
-        colors[theme][tone] = await metric.evaluate((element, activeTone) => {
-          element.classList.remove('metric-green', 'metric-yellow', 'metric-red');
-          element.classList.add(`metric-${activeTone}`);
-          return getComputedStyle(element.querySelector('.metric-value')).color;
-        }, tone);
+      const palette = await metric.evaluate((element, classes) => {
+        return classes.map(tone => {
+          const sample = element.cloneNode(true);
+          sample.removeAttribute('id');
+          sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+          const value = sample.querySelector('.metric-value');
+          value.textContent = '72%';
+
+          sample.classList.remove(...classes);
+          sample.classList.add(tone);
+          element.after(sample);
+          const color = getComputedStyle(value).color;
+          sample.remove();
+          return color;
+        });
+      }, tones);
+      expect(new Set(palette).size).toBe(tones.length);
+      for (const color of palette) {
+        const [r, g, b] = color.match(/\d+/g).map(channel => {
+          const c = Number(channel) / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const ratio = theme === 'dark' ? (luminance + 0.05) / 0.05 : 1.05 / (luminance + 0.05);
+        expect(ratio, theme + ' ' + color).toBeGreaterThanOrEqual(4.5);
       }
     }
-
-    expect(colors).toEqual(expected);
   });
 
   test('mobile utility controls stay in a vertical bottom-right dock after scroll', async ({

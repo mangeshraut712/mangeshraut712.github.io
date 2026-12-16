@@ -19,5 +19,5 @@ The audit checks the applied theme, document width, clipped headings and cells, 
 - On the X algorithm article, focus the five-column table on a phone. Scroll to the last column and back with the arrow keys. Resize to desktop and check the hint disappears.
 - Check the Portfolio score and Bug Tracker database name. The case study tests also cover 320 and 1024 pixels in both themes.
 - On Monitor, check the active tab label, section descriptions and response charts in the stacked mobile layout.
-- Select a calendar day with no events and check the action button, today's date and the selected date. Check the Luma tag and contribution text while changing years.
+- Select a calendar day with no events and check the action button, today's date and the selected date. Check all six WHOOP score colors on white and black. Check the Luma tag and contribution text while changing years.
 - Open Systems tabs and Uses categories with the keyboard and check their accessible roles.

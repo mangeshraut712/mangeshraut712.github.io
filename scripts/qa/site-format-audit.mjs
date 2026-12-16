@@ -1,4 +1,4 @@
-import { chromium, webkit } from '@playwright/test';
+import { chromium, webkit, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -237,9 +237,11 @@ for (const [engine, type, options] of engines) {
           }
           for (const [i, t] of (await page.locator('main table:visible').all()).entries())
             if (process.env.REVIEW_SHOTS !== '0')
-              await t
-                .locator('xpath=..')
-                .screenshot({ path: `${out}/${key}-table${i}.png`, timeout: 15000 });
+              await expect(async () => {
+                await t
+                  .locator('xpath=..')
+                  .screenshot({ path: `${out}/${key}-table${i}.png`, timeout: 5000 });
+              }).toPass({ timeout: 15000 });
           const record = {
             engine,
             path,

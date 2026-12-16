@@ -59,7 +59,7 @@ export const changelogEntries = [
     type: 'fix',
     title: 'Clear tables and consistent page formatting',
     summary:
-      'A full page review corrected tablet case-study metrics, mobile Monitor rows, calendar and selected-tab contrast, and contribution text during refresh. Wide article tables now explain horizontal scrolling. Systems and Uses controls have valid roles, and assistant-only typography no longer changes page headings.',
+      'A full page review corrected tablet case-study metrics, mobile Monitor rows, calendar, WHOOP score and selected-tab contrast, and contribution text during refresh. Wide article tables now explain horizontal scrolling. Systems and Uses controls have valid roles, and assistant-only typography no longer changes page headings.',
     tags: ['design', 'blog', 'monitor'],
     sha: null,
     commitVerified: false,

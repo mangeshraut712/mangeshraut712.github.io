@@ -351,15 +351,15 @@ html.dark .health-widget-container {
 /* WHOOP Sleep and Recovery traffic-light tones; Strain stays target-relative. */
 .whoop-metric.metric-green .metric-value,
 .whoop-metric.metric-green .metric-icon {
-  color: #34c759 !important;
+  color: #08783e !important;
 }
 .whoop-metric.metric-yellow .metric-value,
 .whoop-metric.metric-yellow .metric-icon {
-  color: #ffcc00 !important;
+  color: #916200 !important;
 }
 .whoop-metric.metric-red .metric-value,
 .whoop-metric.metric-red .metric-icon {
-  color: #ff3b30 !important;
+  color: var(--ui-critical-action) !important;
 }
 
 html.dark .whoop-metric.metric-green .metric-value,
@@ -403,7 +403,7 @@ html.dark .whoop-metric.strain-medium .metric-icon {
 
 html.dark .whoop-metric.strain-heavy .metric-value,
 html.dark .whoop-metric.strain-heavy .metric-icon {
-  color: #0055d4 !important;
+  color: #548aff !important;
 }
 
 /* Health vitals — solid only in tinted mode; clear/balanced use liquid glass */
