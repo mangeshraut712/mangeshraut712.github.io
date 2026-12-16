@@ -457,10 +457,6 @@ html.dark #home #music-card .music-card-preview-link:hover .music-control-face {
   -webkit-text-fill-color: currentColor !important;
 }
 
-#home #music-card .music-card-spotify-link .music-control-face {
-  background: var(--color-black) !important;
-}
-
 #home #music-card .music-card-spotify-link .music-control-face i {
   color: var(--social-brand-spotify) !important;
   -webkit-text-fill-color: currentColor !important;

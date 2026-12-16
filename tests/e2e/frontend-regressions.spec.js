@@ -248,3 +248,58 @@ test('repeated track payloads preserve shelf nodes and track changes refresh the
   });
   expect(results).toEqual(Array(6).fill(true));
 });
+
+test('home music buttons share a theme surface without the project explorer', async ({ page }) => {
+  await gotoSiteReady(page, '/');
+  await expect(page.locator('#home #project-explorer')).toHaveCount(0);
+  await expect(page.locator('#projects')).toHaveCount(1);
+  await page.mouse.move(0, 0);
+  const apple = page.locator('#music-apple-link .music-control-face');
+  const spotify = page.locator('#music-spotify-link .music-control-face');
+  await expect(spotify).toBeVisible();
+  for (const dark of [false, true]) {
+    await page.evaluate(enabled => {
+      document.documentElement.classList.toggle('dark', enabled);
+      document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+    }, dark);
+    const surface = dark ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)';
+    await expect(apple).toHaveCSS('background-color', surface);
+    await expect(spotify).toHaveCSS('background-color', surface);
+    await expect(spotify).toHaveCSS(
+      'border-color',
+      await apple.evaluate(el => getComputedStyle(el).borderColor)
+    );
+    await expect(spotify.locator('i')).toHaveCSS('color', 'rgb(30, 215, 96)');
+  }
+});
+
+test('partial music refresh keeps distinct completed plays behind the live song', async ({
+  page,
+}) => {
+  const tracks = ['One', 'Two', 'Two', 'Three', 'Four', 'Five', 'Six'].map((name, i) => ({
+    name,
+    artist: { '#text': 'Artist' },
+    date: { uts: String(Math.floor(Date.now() / 1000) - 60 * i - 10) },
+  }));
+  await page.route('**/api/music/recent*', route =>
+    route.fulfill({ json: { recenttracks: { track: tracks } } })
+  );
+  await gotoSiteReady(page, '/');
+  await page.locator('#currently-section').scrollIntoViewIfNeeded();
+  await page.waitForFunction(
+    () =>
+      window.lastFmService?.currently?.recentContainer &&
+      document.querySelector('#currently-section')?.dataset.currentlyInit === 'true'
+  );
+  await page.locator('#currently-tab-music').click();
+  const cards = page.locator('#recent-tracks-container .recent-track-card');
+  await expect(cards.locator('h4')).toHaveText(['One', 'Two', 'Three', 'Four', 'Five', 'Six']);
+  const snapshot = await page.evaluate(() => {
+    const service = window.lastFmService;
+    const live = { name: 'Two', artist: { '#text': 'Artist' }, '@attr': { nowplaying: 'true' } };
+    service.applyRecentPayload({ source: 'latest-song', tracks: [live] }, 'proxy');
+    return Array.from(service.currently.recentContainer.querySelectorAll('h4'), h => h.textContent);
+  });
+  expect(snapshot).toEqual(['Two', 'One', 'Three', 'Four', 'Five', 'Six']);
+  await expect(page.locator('#music-content')).toBeVisible();
+});

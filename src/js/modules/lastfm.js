@@ -1068,14 +1068,50 @@ class LastFmService {
     }
   }
 
+  distinctSongs(tracks) {
+    const seen = new Set();
+    return tracks.filter(track => {
+      const key = JSON.stringify([
+        track.name?.trim(),
+        this.getArtistName(track).trim(),
+      ]).toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  mergePartialHistory(tracks) {
+    const now = Date.now() / 1000;
+    const playing = tracks.find(track => track?.['@attr']?.nowplaying === 'true');
+    const completed = [...tracks, ...(this.cachedTracks || [])]
+      .filter(track => {
+        const age = now - Number(track?.date?.uts);
+        return (
+          !this.isMusicPick(track) &&
+          track?.['@attr']?.nowplaying !== 'true' &&
+          age >= 0 &&
+          age < 14 * 86400
+        );
+      })
+      .sort((a, b) => b.date.uts - a.date.uts);
+    if (!completed.length) return tracks;
+    return this.distinctSongs(playing ? [playing, ...completed] : completed).slice(0, 20);
+  }
+
   applyRecentPayload(payload, source) {
     const curated = payload?.mode === 'offline-curated' || source === 'curated-fallback';
-    const tracks = this.getTracksFromPayload(payload);
+    let tracks = this.getTracksFromPayload(payload);
     if (!tracks.length) {
       return false;
     }
 
-    const listenNow = this.normalizeListenNow(payload, tracks);
+    // A latest-song response is a partial update, not a replacement for the shelf.
+    const partial = ['latest-song', 'latest-with-history', 'cached-history'].includes(
+      payload.source
+    );
+    if (!curated && partial) tracks = this.mergePartialHistory(tracks);
+    const listenNow = this.normalizeListenNow(payload, partial ? [] : tracks);
     const signature = JSON.stringify(tracks);
     const unchanged = signature === this._shelfSignature;
     this.cachedTracks = tracks;
@@ -1500,27 +1536,18 @@ class LastFmService {
           ? this.cachedTracks
           : CURATED_FALLBACK_TRACKS;
 
-    let nowPlaying = null;
-    const recentTracks = [];
-    for (const track of trackList) {
-      if (!nowPlaying && track?.['@attr']?.nowplaying === 'true') {
-        nowPlaying = track;
-      } else {
-        recentTracks.push(track);
-      }
-    }
-    const shelfTracks = nowPlaying
-      ? [
-          { track: nowPlaying, state: 'now-playing' },
-          ...recentTracks.slice(0, 5).map(track => ({ track, state: 'recent' })),
-        ]
-      : recentTracks.slice(0, 6).map(track => ({ track, state: 'recent' }));
+    const nowPlaying = trackList.find(track => track?.['@attr']?.nowplaying === 'true');
+    const songs = this.distinctSongs(nowPlaying ? [nowPlaying, ...trackList] : trackList);
+    const shelfTracks = songs.slice(0, 6).map(track => ({
+      track,
+      state: track === nowPlaying ? 'now-playing' : 'recent',
+    }));
 
     this.setCardVisibility(this.currently.loadingEl, false);
     this.setCardVisibility(this.currently.emptyEl, false);
 
     if (shelfTracks.length > 0) {
-      this.populateFeaturedTrack(nowPlaying || recentTracks[0] || null, Boolean(nowPlaying));
+      this.populateFeaturedTrack(songs[0], Boolean(nowPlaying));
       this.renderMusicShelf(shelfTracks);
     }
   }

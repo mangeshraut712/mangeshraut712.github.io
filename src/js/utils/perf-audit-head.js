@@ -66,7 +66,6 @@
   var allowedStylesheets = [
     'assets/css/cross-browser-responsive.css',
     'assets/css/critical-tokens.css',
-    'assets/css/project-explorer.css',
     'assets/css/tailwind-output.css',
   ];
 

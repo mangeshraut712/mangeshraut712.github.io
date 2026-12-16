@@ -1,3 +1,4 @@
+import { recentHistory } from './music-history.js';
 import { reserveNotification } from './notification-safety.js';
 /**
  * AssistMe API edge (Cloudflare Worker) — FastAPI-compatible surface for GitHub Pages
@@ -1311,7 +1312,8 @@ async function resolveExternalArtwork(trackName, artistName = '', apiKey = '') {
 async function enrichRecentTracksWithArtwork(payload, apiKey = '', maxTracks = 8) {
   const tracksRaw = payload?.recenttracks?.track;
   const tracks = Array.isArray(tracksRaw) ? tracksRaw : tracksRaw ? [tracksRaw] : [];
-  await Promise.all(
+  // An artwork provider failure must never discard a valid listening history.
+  await Promise.allSettled(
     tracks.slice(0, maxTracks).map(async track => {
       if (!track || typeof track !== 'object') return;
       const existing = String(track.resolved_artwork || '').trim();
@@ -1405,6 +1407,19 @@ function buildListenNowMeta(user, tracks = [], topArtists = []) {
   };
 }
 
+function requestLastfmHistory(params) {
+  return fetch('https://ws.audioscrobbler.com/2.0/', {
+    method: 'POST',
+    headers: {
+      'User-Agent': 'AssistMe-Portfolio/3.0.0',
+      Accept: 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: params.toString(),
+    signal: AbortSignal.timeout(2500),
+  });
+}
+
 async function fetchLastfmTopArtists(user, apiKey, limit = 5) {
   if (!apiKey) return [];
   const qs = new URLSearchParams({
@@ -1415,7 +1430,7 @@ async function fetchLastfmTopArtists(user, apiKey, limit = 5) {
     limit: String(limit),
     period: '7day',
   });
-  const res = await fetch(`https://ws.audioscrobbler.com/2.0/?${qs}`);
+  const res = await requestLastfmHistory(qs);
   if (!res.ok) return [];
   const data = await res.json();
   const raw = data?.topartists?.artist;
@@ -1434,7 +1449,7 @@ async function fetchLastfmTopArtists(user, apiKey, limit = 5) {
     .slice(0, limit);
 }
 
-async function handleMusicRecent(url, env, cors) {
+async function handleMusicRecent(url, env, cors, ctx) {
   const user = url.searchParams.get('user') || env.LASTFM_USERNAME || 'mbr63';
   const rawLimit = url.searchParams.get('limit')?.trim();
   const requestedLimit = rawLimit ? Number(rawLimit) : 10;
@@ -1443,6 +1458,7 @@ async function handleMusicRecent(url, env, cors) {
     : 10;
   const key = (env.LASTFM_API_KEY || '').trim();
   const portfolioUser = env.LASTFM_USERNAME || 'mbr63';
+  const keepHistory = user === portfolioUser && user === 'mbr63';
   if (!key && user !== portfolioUser) {
     return json(
       {
@@ -1465,22 +1481,24 @@ async function handleMusicRecent(url, env, cors) {
       limit: String(limit),
     });
     const [res, topArtists] = await Promise.all([
-      fetch(`https://ws.audioscrobbler.com/2.0/?${qs}`),
+      requestLastfmHistory(qs),
       fetchLastfmTopArtists(user, key).catch(() => []),
     ]);
     if (!res.ok) {
       throw new Error(`Last.fm HTTP ${res.status}`);
     }
     const data = await res.json();
-    if (data?.error) throw new Error('Last.fm returned an API error');
+    if (data?.error || !normalizeRecentTracks(data).length) throw new Error('No Last.fm history');
     const enriched = await enrichRecentTracksWithArtwork(data, key);
     const tracks = normalizeRecentTracks(enriched);
+    if (keepHistory) await recentHistory(url, tracks, ctx);
     enriched.listen_now = buildListenNowMeta(user, tracks, topArtists);
     return json({ ...enriched, host: 'cloudflare-worker', success: true }, 200, cors);
   } catch {
     // Only the public username is sent to the independent latest-song feed.
-    // A fallback response contains one real play, so leave weekly statistics empty.
+    // A partial feed cannot be used for weekly statistics.
     if (user === portfolioUser) {
+      let plays = [];
       try {
         const latest = await fetch(
           `https://lastfm-last-played.biancarosa.com.br/${encodeURIComponent(user)}/latest-song`,
@@ -1498,25 +1516,32 @@ async function handleMusicRecent(url, env, cors) {
         ) {
           // Currently playing tracks have no scrobble date. Artwork is optional.
           const { name, artist, album, image, date, '@attr': attributes } = track;
-          return json(
-            {
-              success: true,
-              source: 'latest-song',
-              host: 'cloudflare-worker',
-              recenttracks: { track: [{ name, artist, album, image, date, '@attr': attributes }] },
-              listen_now: {
-                profile_url: `https://www.last.fm/user/${encodeURIComponent(user)}`,
-                top_artists: [],
-                week_bins: [],
-              },
-            },
-            200,
-            cors
-          );
+          plays = [{ name, artist, album, image, date, '@attr': attributes }];
         }
-        console.warn('Latest-song feed returned no usable track', latest.status);
       } catch {
-        console.warn('Latest-song feed request or JSON parsing failed');
+        // Previously observed scrobbles are still usable during an outage.
+      }
+      const history = keepHistory ? await recentHistory(url, plays, ctx) : plays;
+      if (history.length) {
+        return json(
+          {
+            success: true,
+            source: !plays.length
+              ? 'cached-history'
+              : history.length > 1
+                ? 'latest-with-history'
+                : 'latest-song',
+            host: 'cloudflare-worker',
+            recenttracks: { track: history.slice(0, limit) },
+            listen_now: {
+              profile_url: `https://www.last.fm/user/${encodeURIComponent(user)}`,
+              top_artists: [],
+              week_bins: [],
+            },
+          },
+          200,
+          cors
+        );
       }
     }
     return json({ success: false, error: 'Music service is temporarily unavailable.' }, 502, cors);
@@ -1635,7 +1660,7 @@ const worker = {
     }
 
     if (request.method === 'GET' && path === '/api/music/recent') {
-      return handleMusicRecent(url, env, cors);
+      return handleMusicRecent(url, env, cors, ctx);
     }
 
     if (request.method === 'GET' && path === '/api/chat/models') {
