@@ -146,3 +146,27 @@ test('phone settings fit, persist and apply the selected reply style only to the
   await expect(select).toHaveValue('concise');
   await expect(panel.locator('#github-integration')).not.toBeChecked();
 });
+
+test('slow assistant styles preserve the first tap and failed requests can retry', async ({
+  page,
+}) => {
+  let attempts = 0;
+  await page.route('**/assets/css/ai-assistant.css*', async route => {
+    attempts++;
+    if (attempts === 1) return route.abort('failed');
+    // Simulate a stylesheet response arriving after the old two-second cutoff.
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await gotoSite(page);
+  const launch = page.locator('#chatbot-toggle');
+  await expect(launch).toHaveAttribute('data-lazy-module-bound', 'true');
+  await launch.click();
+  await expect.poll(() => attempts).toBe(1);
+  await expect(launch).not.toHaveAttribute('aria-busy', 'true');
+  await launch.click();
+  await expect(launch).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('#chatbot-input')).toBeVisible({ timeout: 20000 });
+  await expect(launch).toHaveAttribute('aria-expanded', 'true');
+  await expect(launch).not.toHaveAttribute('aria-busy', 'true');
+});

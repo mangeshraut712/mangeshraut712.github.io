@@ -1,41 +1,32 @@
-/**
- * AssistMe Voice Mode — ChatGPT / Grok / Gemini-style conversational voice.
- *
- * Modular pipeline for AssistMe Voice Mode (Standard + Google AI Mode style UX):
- *   VAD / Web Speech STT → /api/chat (voice prompt) → OpenRouter TTS via /api/tts
- *
- * Barge-in: tap overlay / End / Escape cancels playback and returns to listening.
- */
-
+/** AssistMe voice uses browser recognition and device speech when hosted audio is unavailable. */
 import { buildApiUrl } from '../core/chat.js';
 
 const SILENCE_TIMEOUT_MS = 800;
 const MIN_TRANSCRIPT_CHARS = 2;
-const THINKING_KEYWORDS = [
-  "i've determined",
-  "i've settled",
-  "i've crafted",
-  "i'm crafting",
-  "i'm processing",
-  'let me',
-  'i plan to',
-  'my response will',
-];
-
 function resolveSpeechRecognition() {
   if (typeof window === 'undefined') return null;
   return window.SpeechRecognition || window.webkitSpeechRecognition || null;
 }
 
+export function speechInputError(code) {
+  switch (code) {
+    case 'service-not-allowed':
+    case 'not-allowed':
+      return 'Microphone access denied. Allow microphone access in browser settings or type instead.';
+    case 'audio-capture':
+      return 'No microphone detected. Connect a microphone or type instead.';
+    case 'network':
+      return 'Speech recognition lost its connection. Try again or type instead.';
+    default:
+      return 'Voice input stopped. Try again or type instead.';
+  }
+}
+
 export function cleanVoiceResponseText(text) {
   if (!text) return '';
-  const lower = text.toLowerCase();
-  if (THINKING_KEYWORDS.some(k => lower.includes(k))) {
-    const quoted = text.match(/"([^"]{5,})"/) || text.match(/'([^']{5,})'/);
-    if (quoted?.[1]) return quoted[1].trim();
-    return '';
-  }
+  // Keep conversational answers intact, including replies starting with “Let me”.
   return text
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/^\s*[-*•]\s+/gm, '')
@@ -46,7 +37,7 @@ export function cleanVoiceResponseText(text) {
 
 class VoiceModeService {
   constructor() {
-    this.status = 'idle'; // idle | listening | thinking | speaking
+    this.status = 'idle';
     this.available = null;
     this.ttsAvailable = false;
     this.muted = false;
@@ -75,7 +66,9 @@ class VoiceModeService {
     this._recognition = null;
     this._silenceTimer = null;
     this._processing = false;
-    this._abortChat = null;
+    this._turn = null;
+    this.deviceVoiceURI = '';
+    this._endSpeech = null;
     this._ttsAbort = null;
     this._audioEl = null;
     this._objectUrl = null;
@@ -88,13 +81,26 @@ class VoiceModeService {
     this._finalBuffer = '';
   }
 
+  supportsInput() {
+    return Boolean(resolveSpeechRecognition());
+  }
+
+  deviceVoices() {
+    return (window.speechSynthesis?.getVoices?.() || []).filter(voice =>
+      /^en(?:[-_]|$)/i.test(voice.lang)
+    );
+  }
+
+  selectedDeviceVoice() {
+    return this.deviceVoices().find(voice => voice.voiceURI === this.deviceVoiceURI);
+  }
+
   async checkAvailability({ force = false } = {}) {
     if (!force && this.available !== null) {
       return this.available;
     }
 
-    const SpeechRecognition = resolveSpeechRecognition();
-    const hasSpeech = Boolean(SpeechRecognition && navigator.mediaDevices?.getUserMedia);
+    if (!this.supportsInput()) return false;
 
     let ttsOk = false;
     try {
@@ -112,7 +118,7 @@ class VoiceModeService {
 
     this.ttsAvailable = ttsOk;
     // Voice Mode can run with browser TTS fallback when OpenRouter TTS is down.
-    this.available = hasSpeech;
+    this.available = true;
     return this.available;
   }
 
@@ -143,8 +149,7 @@ class VoiceModeService {
 
   async startSession() {
     if (this.sessionActive) return;
-    const ok = await this.checkAvailability({ force: true });
-    if (!ok) {
+    if (!this.supportsInput()) {
       throw new Error('Voice Mode needs microphone access and speech recognition.');
     }
 
@@ -155,40 +160,39 @@ class VoiceModeService {
     await this._startListening();
   }
 
-  async stopSession() {
-    this.sessionActive = false;
+  _cancelTurn() {
+    this._turn?.abort();
+    this._turn = null;
     this._processing = false;
-    this._clearSilenceTimer();
     this._stopRecognition();
     this._stopAudioMonitor();
-    this._cancelPlayback();
-    if (typeof this._abortChat === 'function') {
-      this._abortChat();
-      this._abortChat = null;
-    }
     this._abortTts();
+    this._cancelPlayback();
+    this._finalBuffer = '';
+    this._interim = '';
+  }
+
+  async stopSession() {
+    this.sessionActive = false;
+    this.muted = false;
+    this._cancelTurn();
     this._setStatus('idle');
   }
 
   async toggleSession() {
-    if (this.sessionActive) {
-      await this.stopSession();
-      return false;
-    }
-    await this.startSession();
-    return true;
+    if (this.sessionActive) await this.stopSession();
+    else await this.startSession();
+    return this.sessionActive;
   }
 
   setMuted(muted) {
-    const next = Boolean(muted);
-    this.muted = next;
-    if (next) {
-      this._clearSilenceTimer();
-      this._cancelPlayback();
-      this._abortTts();
-      this._stopRecognition();
-      this._stopAudioMonitor();
-      if (this.sessionActive) this._setStatus('listening');
+    if (!this.sessionActive || Boolean(muted) === this.muted) return;
+    this.muted = Boolean(muted);
+    if (this.muted) {
+      this._cancelTurn();
+      this._setStatus('muted');
+    } else {
+      void this._startListening();
     }
   }
 
@@ -197,18 +201,15 @@ class VoiceModeService {
     return this.muted;
   }
 
-  /** ChatGPT-style interrupt: stop speaking and listen again. */
   async interrupt() {
-    this._cancelPlayback();
-    this._abortTts();
-    if (typeof this._abortChat === 'function') {
-      this._abortChat();
-      this._abortChat = null;
-    }
-    this._processing = false;
-    if (this.sessionActive && !this.muted) {
-      await this._startListening();
-    }
+    if (!this.sessionActive || this.muted) return;
+    this._cancelTurn();
+    await this._startListening();
+  }
+
+  _failInput(message) {
+    void this.stopSession();
+    this._emitError(new Error(message));
   }
 
   _abortTts() {
@@ -223,43 +224,36 @@ class VoiceModeService {
   }
 
   async _startListening() {
-    if (!this.sessionActive || this.muted) {
-      this._setStatus(this.sessionActive ? 'listening' : 'idle');
-      return;
-    }
-
-    const SpeechRecognition = resolveSpeechRecognition();
-    if (!SpeechRecognition) {
-      this._emitError(new Error('Speech recognition is not supported in this browser.'));
-      return;
-    }
-
+    if (!this.sessionActive || this.muted) return;
     this._stopRecognition();
+    this._stopAudioMonitor();
+    this._setStatus('starting');
+    const SpeechRecognition = resolveSpeechRecognition();
+    let recognition;
+    try {
+      recognition = new SpeechRecognition();
+    } catch {
+      this._failInput(
+        'Speech recognition is unavailable. Use your keyboard microphone or type instead.'
+      );
+      return;
+    }
     this._finalBuffer = '';
     this._interim = '';
 
-    const recognition = new SpeechRecognition();
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'en-US';
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => {
+      if (this._recognition !== recognition) return;
       this._setStatus('listening');
       void this._startAudioMonitor();
     };
 
     recognition.onresult = event => {
-      if (this.muted || this._processing) return;
-      if (this.status === 'speaking') {
-        // Barge-in on clear interim speech while assistant is talking.
-        const latest = event.results[event.results.length - 1];
-        if (latest && !latest.isFinal && (latest[0]?.transcript || '').trim().length >= 3) {
-          void this.interrupt();
-        }
-        return;
-      }
-
+      if (this._recognition !== recognition || this.muted || this._processing) return;
       let interim = '';
       let finals = '';
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
@@ -290,30 +284,33 @@ class VoiceModeService {
     };
 
     recognition.onerror = event => {
-      if (event.error === 'aborted' || event.error === 'no-speech') return;
-      if (event.error === 'not-allowed') {
-        this._emitError(new Error('Microphone permission denied.'));
-        void this.stopSession();
-        return;
-      }
-      console.warn('Voice Mode recognition error:', event.error);
+      if (this._recognition !== recognition || event.error === 'no-speech') return;
+      this._failInput(speechInputError(event.error));
     };
 
     recognition.onend = () => {
-      if (this.sessionActive && !this._processing && !this.muted && this.status === 'listening') {
-        try {
-          recognition.start();
-        } catch {
-          /* already started */
-        }
+      if (this._recognition !== recognition || this.muted || !this.sessionActive) return;
+      this._stopAudioMonitor();
+      if ((this._finalBuffer + this._interim).trim().length >= MIN_TRANSCRIPT_CHARS) {
+        void this._commitUtterance();
+        return;
       }
+      // Never spin on a device that immediately ends recognition.
+      if (this.status !== 'listening') {
+        this._failInput('Voice input could not start. Check your microphone and try again.');
+        return;
+      }
+      this._setStatus('starting');
+      this._restartTimer = setTimeout(() => {
+        if (this._recognition === recognition) void this._startListening();
+      }, 350);
     };
 
     this._recognition = recognition;
     try {
       recognition.start();
-    } catch (error) {
-      this._emitError(error);
+    } catch {
+      this._failInput('Unable to start Voice Mode. Check microphone permissions.');
     }
   }
 
@@ -337,7 +334,7 @@ class VoiceModeService {
     this._interim = '';
     this._clearSilenceTimer();
 
-    if (!this.sessionActive || this._processing) return;
+    if (!this.sessionActive || this.muted || this._processing) return;
     if (text.length < MIN_TRANSCRIPT_CHARS) return;
 
     this.onTranscript?.({ text, interim: '', final: true });
@@ -347,6 +344,9 @@ class VoiceModeService {
   async _processTurn(userText) {
     this._processing = true;
     this._stopRecognition();
+    this._stopAudioMonitor();
+    const controller = new AbortController();
+    this._turn = controller;
     this._setStatus('thinking');
 
     let assistantText;
@@ -355,15 +355,13 @@ class VoiceModeService {
         throw new Error('Voice Mode chat handler is not ready.');
       }
 
-      const controller = new AbortController();
-      this._abortChat = () => controller.abort();
-
       const response = await this._askFn(userText, {
         signal: controller.signal,
         context: { mode: 'voice' },
         stream: true,
       });
 
+      if (controller.signal.aborted) return;
       if (typeof response === 'string') {
         // Concurrency sentinel / cancelled string — do not speak as an answer.
         throw new Error(response);
@@ -377,36 +375,28 @@ class VoiceModeService {
       }
 
       this.onAssistantText?.({ text: assistantText, final: true });
-      await this._speak(assistantText);
+      await this._speak(assistantText, controller.signal);
     } catch (error) {
-      if (error?.name === 'AbortError') {
-        /* interrupted */
-      } else {
-        console.error('Voice Mode turn failed:', error);
-        // Prefer a spoken fallback bubble over a separate error chip + speech.
-        const fallback = 'Sorry, I hit a snag. Try asking once more.';
-        this.onAssistantText?.({ text: fallback, final: true });
-        try {
-          await this._speak(fallback);
-        } catch {
-          /* ignore */
-        }
+      if (!controller.signal.aborted && error?.name !== 'AbortError') {
+        const message = /limit reached|not ready/.test(error?.message)
+          ? error.message
+          : 'Voice reply interrupted. Try again or type a message.';
+        this._failInput(message);
       }
     } finally {
-      this._abortChat = null;
-      this._processing = false;
-      if (this.sessionActive && !this.muted) {
-        await this._startListening();
-      } else if (this.sessionActive) {
-        this._setStatus('listening');
-      } else {
-        this._setStatus('idle');
+      // An older request can settle after an interrupt or a new session.
+      if (this._turn === controller) {
+        this._turn = null;
+        this._processing = false;
+        this._cancelPlayback();
+        this._ttsAbort = null;
+        if (this.sessionActive && !this.muted) await this._startListening();
       }
     }
   }
 
-  async _speak(text) {
-    if (!this.sessionActive || this.muted) return;
+  async _speak(text, signal) {
+    if (signal.aborted || !this.sessionActive || this.muted) return;
     this._setStatus('speaking');
 
     if (this.ttsAvailable) {
@@ -414,14 +404,14 @@ class VoiceModeService {
         await this._speakOpenRouter(text);
         return;
       } catch (error) {
+        if (signal.aborted) return;
         this._cancelPlayback();
-        if (error?.name === 'AbortError') return;
         console.warn('OpenRouter TTS failed, falling back to browser speech:', error);
       }
     }
 
     if (!this.sessionActive || this.muted) return;
-    await this._speakBrowser(text);
+    if (!signal.aborted) await this._speakBrowser(text);
   }
 
   async _speakOpenRouter(text) {
@@ -498,7 +488,8 @@ class VoiceModeService {
 
   _speakBrowser(text) {
     return new Promise(resolve => {
-      if (!('speechSynthesis' in window)) {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+        this._failInput('Audio playback is unavailable. Read the reply in chat.');
         resolve();
         return;
       }
@@ -506,8 +497,21 @@ class VoiceModeService {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 1.02;
       utterance.pitch = 1;
-      utterance.onend = () => resolve();
-      utterance.onerror = () => resolve();
+      const voice = this.selectedDeviceVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = voice?.lang || 'en-US';
+      const finish = () => {
+        utterance.onend = null;
+        utterance.onerror = null;
+        this._endSpeech = null;
+        resolve();
+      };
+      this._endSpeech = finish;
+      utterance.onend = finish;
+      utterance.onerror = () => {
+        finish();
+        this._failInput('Could not play audio. Read the reply in chat.');
+      };
       window.speechSynthesis.speak(utterance);
     });
   }
@@ -526,21 +530,24 @@ class VoiceModeService {
       URL.revokeObjectURL(this._objectUrl);
       this._objectUrl = null;
     }
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    if (this._endSpeech) {
+      this._endSpeech();
+      window.speechSynthesis?.cancel();
     }
   }
 
   _stopRecognition() {
     this._clearSilenceTimer();
-    if (this._recognition) {
-      try {
-        this._recognition.onend = null;
-        this._recognition.stop();
-      } catch {
-        /* ignore */
-      }
-      this._recognition = null;
+    clearTimeout(this._restartTimer);
+    const recognition = this._recognition;
+    this._recognition = null;
+    if (!recognition) return;
+    recognition.onstart = recognition.onend = recognition.onerror = recognition.onresult = null;
+    try {
+      if (recognition.abort) recognition.abort();
+      else recognition.stop();
+    } catch {
+      // Already ended.
     }
   }
 
@@ -566,10 +573,10 @@ class VoiceModeService {
       }
       this._mediaStream = stream;
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this._audioCtx = ctx;
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
       ctx.createMediaStreamSource(stream).connect(analyser);
-      this._audioCtx = ctx;
       this._analyser = analyser;
       const data = new Uint8Array(analyser.frequencyBinCount);
 
@@ -587,7 +594,7 @@ class VoiceModeService {
       };
       tick();
     } catch {
-      /* level meter optional */
+      if (generation === this._audioMonitorGen) this._stopAudioMonitor();
     }
   }
 

@@ -54,6 +54,21 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-voice',
+    date: '2026-12-16',
+    type: 'fix',
+    title: 'Voice Mode and dictation',
+    summary:
+      'Choose a browser voice for spoken replies. Mute or interrupt a conversation, review a dictated message, or discard it to restore the original draft. Switch tabs to stop listening.',
+    tags: ['assistme', 'voice'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    purpose: 'Make microphone controls predictable on phones, tablets and desktops.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-chat-history',
     date: '2026-12-16',
     type: 'improvement',

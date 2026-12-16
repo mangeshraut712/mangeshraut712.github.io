@@ -492,7 +492,14 @@ function ensureDeferredStylesheetLoaded(link) {
     }
 
     link.addEventListener('load', () => settle(true), { once: true });
-    link.addEventListener('error', () => settle(false), { once: true });
+    link.addEventListener(
+      'error',
+      () => {
+        if (link.dataset.href && !link.sheet) link.removeAttribute('href');
+        settle(false);
+      },
+      { once: true }
+    );
 
     if (!link.getAttribute('href')) {
       link.setAttribute('href', href);
@@ -509,11 +516,16 @@ function ensureDeferredStylesheetLoaded(link) {
     window.setTimeout(trySheet, 0);
     window.setTimeout(trySheet, 50);
     window.setTimeout(trySheet, 200);
-    // Hard timeout — never block interaction handlers forever
-    window.setTimeout(() => settle(Boolean(link.sheet)), 2000);
+    // Keep the first chat tap pending on slow connections. A failed attempt
+    // must not poison subsequent taps with a cached false result.
+    const timeout = link.matches('[data-lazy-style-key~="assistant"]') ? 15000 : 2000;
+    window.setTimeout(() => settle(Boolean(link.sheet)), timeout);
   });
 
   deferredStyleLoads.set(href, pending);
+  pending.then(success => {
+    if (!success && deferredStyleLoads.get(href) === pending) deferredStyleLoads.delete(href);
+  });
   return pending;
 }
 
@@ -840,10 +852,14 @@ function bindInteractionModuleLoader(
       event.stopImmediatePropagation();
       event.stopPropagation();
 
+      const isAssistant = elementId === 'chatbot-toggle';
+      if (isAssistant) element.setAttribute('aria-busy', 'true');
       const moduleLoaded = await runLazyInteraction(`module:${elementId}`, async () => {
         const stylesLoaded = await loadDeferredStyles(styleKeys, documentRef);
         if (!stylesLoaded) return false;
         return moduleLoader.load();
+      }).finally(() => {
+        if (isAssistant) element.removeAttribute('aria-busy');
       });
       if (!moduleLoaded) return;
 

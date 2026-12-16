@@ -40,7 +40,7 @@ import {
   welcomeCopy,
 } from '../chatbot/experience.js';
 import { realtimeVoiceService } from '../services/RealtimeVoiceService.js';
-import { voiceModeService } from '../services/VoiceModeService.js';
+import { speechInputError, voiceModeService } from '../services/VoiceModeService.js';
 import { lockBodyScroll, unlockBodyScroll } from '../utils/scroll-lock.js';
 import { decodeImageBitmap } from '../utils/image-bitmap.js';
 import { getSubmissionContext, submitStoredForm } from '../services/form-submission.js';
@@ -313,8 +313,7 @@ class AppleIntelligenceChatbot {
     this.recognition = null;
     this.isListening = false;
     this.dictationBase = '';
-    this.autoSendOnFinal = false; // Wispr-style: review, then Send / Polish
-    this.dictationSendTimer = null;
+    this.beforeDictation = '';
     this.dictationHoldActive = false;
     this.dictationPointerId = null;
     this.dictationMode = 'idle'; // idle | listening | review
@@ -322,6 +321,7 @@ class AppleIntelligenceChatbot {
     this._dictationRaf = 0;
     this._dictationSilenceTimer = null;
     this._dictationLastSpeechAt = 0;
+    this._finishDictationTimer = null;
     this.lastUserMessage = '';
     this.messageCount = 0;
     this.retryCount = 0;
@@ -370,7 +370,7 @@ class AppleIntelligenceChatbot {
 
     // Wait for chat API to be available
     this.waitForChatAPI();
-    this.initVoiceRecognition();
+
     this.initRealtimeVoice();
     this.initVoiceMode();
     this.updateComposer = mountComposer(this.elements, {
@@ -774,9 +774,9 @@ class AppleIntelligenceChatbot {
   }
 
   preloadSpeechVoices() {
-    if (!('speechSynthesis' in window)) return;
+    if (!window.speechSynthesis) return;
     window.speechSynthesis.getVoices();
-    window.speechSynthesis.addEventListener('voiceschanged', () => {}, { once: true });
+    window.speechSynthesis.addEventListener?.('voiceschanged', () => this.updateVoiceChoices());
   }
 
   initRealtimeVoice() {
@@ -790,7 +790,9 @@ class AppleIntelligenceChatbot {
   }
 
   initVoiceMode() {
+    this.voiceModeAvailable = this.voiceMode.supportsInput();
     this.ensureVoiceModeOverlay();
+    this.updateVoiceChoices();
 
     this.voiceMode.onStatusChange = status => {
       this.updateVoiceModeOverlay(status);
@@ -805,24 +807,29 @@ class AppleIntelligenceChatbot {
     this.voiceMode.onTranscript = ({ text, interim, final }) => {
       this.updateVoiceModeTranscript(text, interim, final);
       if (final && text?.trim()) {
-        this.addMessage(text.trim(), 'user', { forceScroll: true });
+        this.dismissWelcomeMessage();
+        this.removeFollowupChips();
+        this.lastUserMessage = text.trim();
+        this.voiceQuestion = this.addMessage(text.trim(), 'user', {
+          forceScroll: true,
+          transcript: true,
+        });
         this.messageCount += 1;
       }
     };
 
     this.voiceMode.onAssistantText = ({ text }) => {
       if (!text?.trim()) return;
-      this.addMessage(text.trim(), 'assistant', { forceScroll: true });
+      this.addMessage(text.trim(), 'assistant', { forceScroll: true, transcript: true });
       const live = this.elements.voiceModeOverlay?.querySelector('[data-voice-assistant]');
-      if (live) live.textContent = text.trim();
+      if (live) {
+        live.textContent = text.trim();
+        live.parentElement.scrollTop = 0;
+      }
     };
 
     this.voiceMode.onError = error => {
-      console.error('Voice Mode error:', error);
-      // Spoken fallback is handled inside VoiceModeService; only surface hard failures here.
-      if (error?.message && /microphone|permission|not supported|not ready/i.test(error.message)) {
-        this.addErrorMessage(error.message);
-      }
+      this.setDictationStatus(error.message);
     };
 
     this.voiceMode.onAudioLevel = level => {
@@ -834,6 +841,7 @@ class AppleIntelligenceChatbot {
     };
 
     this.voiceMode.setAskHandler(async (text, options = {}) => {
+      const question = this.voiceQuestion;
       if (!this.chatAPI?.ask) {
         throw new Error('Chat is not ready yet.');
       }
@@ -860,6 +868,7 @@ class AppleIntelligenceChatbot {
           session_id: this.chatAPI.sessionId,
           stream: options.stream !== false,
         });
+        options.signal?.throwIfAborted();
         if (
           response &&
           typeof response === 'object' &&
@@ -879,10 +888,8 @@ class AppleIntelligenceChatbot {
             error.name === 'AbortError')
         ) {
           // ask() already dropped the user turn from conversation — remove orphan bubble.
-          const lastUser = this.elements.messages?.querySelector(
-            '.message.user-message:last-of-type, .user-message:last-of-type'
-          );
-          lastUser?.remove();
+          question?.remove();
+          this.messageCount = Math.max(0, this.messageCount - 1);
         }
         throw error;
       } finally {
@@ -893,37 +900,25 @@ class AppleIntelligenceChatbot {
 
     this.voiceMode.checkAvailability().then(available => {
       this.voiceModeAvailable = available;
+      this.updateVoiceChoices();
       this.updateVoiceButtonState();
     });
   }
 
   getVoiceModeOverlayMarkup() {
-    const selected = this.voiceMode?.selectedVoice || 'eve';
     return `
       <div class="voice-mode-panel">
-        <p class="voice-mode-status" data-voice-status id="voice-mode-status-label">Listening…</p>
-        <button type="button" class="voice-mode-orb" data-voice-orb aria-labelledby="voice-mode-status-label" aria-label="Interrupt and listen">
-          <span class="voice-mode-orb-glow" aria-hidden="true"></span>
-          <span class="voice-mode-orb-halo" aria-hidden="true"></span>
-          <span class="voice-mode-orb-ring" aria-hidden="true"></span>
-          <span class="voice-mode-orb-core" aria-hidden="true">
-            <span class="voice-mode-orb-blob voice-mode-orb-blob--a"></span>
-            <span class="voice-mode-orb-blob voice-mode-orb-blob--b"></span>
-            <span class="voice-mode-orb-blob voice-mode-orb-blob--c"></span>
-            <span class="voice-mode-orb-sheen"></span>
-          </span>
+        <p class="voice-mode-status" data-voice-status role="status" id="voice-mode-status-label">Starting…</p>
+        <button type="button" class="voice-mode-orb" data-voice-orb aria-describedby="voice-mode-status-label" aria-label="Interrupt and listen">
+          <svg viewBox="0 0 64 64" width="58%" height="58%" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+            <path d="M8 27v10M20 17v30M32 8v48M44 21v22M56 27v10"/>
+          </svg>
         </button>
         <div class="voice-mode-captions">
           <p class="voice-mode-user" data-voice-user></p>
           <p class="voice-mode-assistant" data-voice-assistant></p>
         </div>
-        <div class="voice-mode-persona-row" role="radiogroup" aria-label="Select AI Voice Persona">
-          <span class="voice-persona-label"><i class="fas fa-sliders" aria-hidden="true"></i> Voice:</span>
-          <button type="button" class="voice-persona-chip ${selected === 'eve' ? 'active' : ''}" data-voice-id="eve" title="Eve — Natural & Balanced">Eve</button>
-          <button type="button" class="voice-persona-chip ${selected === 'rex' ? 'active' : ''}" data-voice-id="rex" title="Rex — Crisp & Direct">Rex</button>
-          <button type="button" class="voice-persona-chip ${selected === 'leo' ? 'active' : ''}" data-voice-id="leo" title="Leo — Warm & Authoritative">Leo</button>
-          <button type="button" class="voice-persona-chip ${selected === 'sage' ? 'active' : ''}" data-voice-id="sage" title="Sage — Calm & Reflective">Sage</button>
-        </div>
+        <select data-voice-choice aria-label="Reply voice"></select>
         <div class="voice-mode-actions">
           <button type="button" class="voice-mode-btn voice-mode-btn--ghost" data-voice-mute aria-pressed="false">Mute</button>
           <button type="button" class="voice-mode-btn voice-mode-btn--end" data-voice-end>End</button>
@@ -935,7 +930,7 @@ class AppleIntelligenceChatbot {
   ensureVoiceModeOverlay() {
     if (!this.elements.widget) return;
     let overlay = document.getElementById('chatbot-voice-mode');
-    const needsMarkupUpgrade = overlay && !overlay.querySelector('.voice-mode-persona-row');
+    const needsMarkupUpgrade = overlay && !overlay.querySelector('[data-voice-choice]');
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'chatbot-voice-mode';
@@ -962,17 +957,9 @@ class AppleIntelligenceChatbot {
     if (overlay.dataset.bound === '1') return;
     overlay.dataset.bound = '1';
 
-    overlay.querySelectorAll('.voice-persona-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const vId = chip.dataset.voiceId;
-        if (vId && this.voiceMode) {
-          this.voiceMode.setVoice(vId);
-          overlay
-            .querySelectorAll('.voice-persona-chip')
-            .forEach(b => b.classList.remove('active'));
-          chip.classList.add('active');
-        }
-      });
+    overlay.querySelector('[data-voice-choice]').addEventListener('change', event => {
+      if (this.voiceMode.ttsAvailable) this.voiceMode.setVoice(event.target.value);
+      else this.voiceMode.deviceVoiceURI = event.target.value;
     });
 
     overlay.querySelector('[data-voice-orb]')?.addEventListener('click', () => {
@@ -980,52 +967,75 @@ class AppleIntelligenceChatbot {
         void this.voiceMode.interrupt();
       }
     });
-    overlay.querySelector('[data-voice-mute]')?.addEventListener('click', event => {
-      const muted = this.voiceMode.toggleMute();
-      event.currentTarget.setAttribute('aria-pressed', muted ? 'true' : 'false');
-      event.currentTarget.textContent = muted ? 'Unmute' : 'Mute';
-      const statusEl = overlay.querySelector('[data-voice-status]');
-      if (muted && statusEl) {
-        statusEl.textContent = 'Muted';
-      } else if (this.isVoiceModeActive()) {
-        void this.voiceMode.interrupt();
-      }
+    overlay.querySelector('[data-voice-mute]')?.addEventListener('click', () => {
+      this.voiceMode.toggleMute();
     });
     overlay.querySelector('[data-voice-end]')?.addEventListener('click', () => {
       void this.toggleVoiceMode();
     });
   }
 
-  updateVoiceModeOverlay(status = this.voiceMode?.status) {
-    this.ensureVoiceModeOverlay();
-    const overlay = this.elements.voiceModeOverlay;
-    if (!overlay) return;
-    const active = this.isVoiceModeActive();
-    overlay.hidden = !active;
-    overlay.setAttribute('aria-hidden', active ? 'false' : 'true');
-    overlay.dataset.status = status || 'idle';
-    this.elements.widget?.classList.toggle('is-voice-mode', active);
-    if (this.elements.messages) {
-      this.elements.messages.toggleAttribute('inert', active);
+  updateVoiceChoices() {
+    const select = this.elements.voiceModeOverlay?.querySelector('[data-voice-choice]');
+    if (!select) return;
+    const mode = this.voiceMode;
+    if (mode.ttsAvailable) {
+      select.replaceChildren(...mode.getAvailableVoices().map(v => new Option(v.name, v.id)));
+      select.value = mode.selectedVoice;
+    } else {
+      const voices = mode.deviceVoices();
+      select.replaceChildren(
+        new Option('Default device voice', ''),
+        ...voices.map(v => new Option(v.name + ' · ' + v.lang, v.voiceURI))
+      );
+      select.value = mode.selectedDeviceVoice()?.voiceURI || '';
     }
-    const label = overlay.querySelector('[data-voice-status]');
-    const muteBtn = overlay.querySelector('[data-voice-mute]');
-    const muted = muteBtn?.getAttribute('aria-pressed') === 'true';
-    if (label) {
-      if (muted) {
-        label.textContent = 'Muted';
-      } else {
-        const copy = {
-          listening: 'Listening…',
-          thinking: 'Thinking…',
-          speaking: 'Speaking — tap to interrupt',
-          idle: 'Ready',
-        };
-        label.textContent = copy[status] || 'Voice Mode';
+    select.disabled = select.options.length < 2;
+  }
+
+  updateVoiceModeOverlay(status = this.voiceMode.status) {
+    const overlay = this.elements.voiceModeOverlay;
+    const active = this.isVoiceModeActive();
+    const wasActive = !overlay.hidden;
+    overlay.hidden = !active;
+    overlay.setAttribute('aria-hidden', String(!active));
+    overlay.dataset.status = status;
+    this.elements.widget.classList.toggle('is-voice-mode', active);
+    if (active && status === 'starting') this.updateVoiceChoices();
+    if (active !== wasActive) {
+      for (const sibling of this.elements.widget.children) {
+        if (sibling === overlay) continue;
+        if (active && !sibling.inert) {
+          sibling.inert = true;
+          sibling.dataset.voiceInert = 'true';
+        } else if (!active && sibling.dataset.voiceInert) {
+          sibling.inert = false;
+          delete sibling.dataset.voiceInert;
+        }
+      }
+      if (active) {
+        overlay.querySelector('[data-voice-end]').focus({ preventScroll: true });
+      } else if (this.isOpen) {
+        this.elements.plusBtn.focus({ preventScroll: true });
       }
     }
-    if (active && status === 'listening') {
-      overlay.querySelector('[data-voice-end]')?.focus?.({ preventScroll: true });
+    const mute = overlay.querySelector('[data-voice-mute]');
+    mute.setAttribute('aria-pressed', String(this.voiceMode.muted));
+    mute.textContent = this.voiceMode.muted ? 'Unmute' : 'Mute';
+    const orb = overlay.querySelector('[data-voice-orb]');
+    orb.disabled = status !== 'thinking' && status !== 'speaking';
+    const labels = {
+      starting: 'Starting microphone…',
+      listening: 'Listening…',
+      thinking: 'Thinking… Tap to interrupt',
+      speaking: 'Speaking… Tap to interrupt',
+      muted: 'Muted',
+      idle: 'Ready',
+    };
+    overlay.querySelector('[data-voice-status]').textContent = labels[status];
+    if (status === 'muted' || !active) {
+      overlay.querySelector('[data-voice-user]').textContent = '';
+      overlay.querySelector('[data-voice-assistant]').textContent = '';
     }
   }
 
@@ -1034,7 +1044,8 @@ class AppleIntelligenceChatbot {
     if (!el) return;
     const shown = [text, interim].filter(Boolean).join(' ').trim();
     el.textContent = shown;
-    if (isFinal) el.dataset.final = 'true';
+    el.dataset.final = String(isFinal);
+    this.elements.voiceModeOverlay.querySelector('[data-voice-assistant]').textContent = '';
   }
 
   isVoiceModeActive() {
@@ -1042,7 +1053,7 @@ class AppleIntelligenceChatbot {
   }
 
   async toggleVoiceMode() {
-    if (this.isProcessing && !this.isVoiceModeActive()) {
+    if ((this.isProcessing || this.contactIntake) && !this.isVoiceModeActive()) {
       return;
     }
 
@@ -1057,7 +1068,10 @@ class AppleIntelligenceChatbot {
       return;
     }
 
-    this.stopDictation(false);
+    this.chatFind.close(false);
+    this.dismissClearUndo();
+    this.stopReadAloud();
+    this.finishDictation();
     if (this.isRealtimeVoiceActive()) {
       await this.realtimeVoice.disconnect().catch(() => {});
     }
@@ -1068,9 +1082,7 @@ class AppleIntelligenceChatbot {
       this.updateVoiceButtonState();
     } catch (error) {
       console.error('Failed to start Voice Mode:', error);
-      this.addErrorMessage(
-        error?.message || 'Voice Mode could not start. Check microphone permissions.'
-      );
+      this.setDictationStatus(error?.message || 'Check microphone permissions.');
     }
   }
 
@@ -1130,132 +1142,45 @@ class AppleIntelligenceChatbot {
     }
   }
 
-  initVoiceRecognition() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      return;
-    }
-
-    this.recognition = new SpeechRecognition();
-    this.recognition.continuous = true;
-    this.recognition.interimResults = true;
-    this.recognition.lang = 'en-US';
-    this.recognition.maxAlternatives = 1;
-
-    this.recognition.onstart = () => {
-      this.isListening = true;
-      this.dictationMode = 'listening';
-      this._dictationLastSpeechAt = Date.now();
-      this.updateVoiceButtonState();
-      this.showDictationDock('listening');
-      this.setDictationStatus('');
-      this.elements.inputWrapper?.classList.add('dictating');
-      this.elements.input?.classList.add('dictating');
+  bindDictation(recognition) {
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => {
+      if (this.recognition !== recognition || this._finishDictationTimer) return;
+      this.elements.inputWrapper.classList.add('dictating');
+      this.elements.input.classList.add('dictating');
       void this.startDictationWaveform();
     };
-
-    this.recognition.onresult = event => {
-      let interimTranscript = '';
-      let finalTranscript = '';
-
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const result = event.results[i];
-        const chunk = result[0]?.transcript || '';
-        if (result.isFinal) {
-          finalTranscript += chunk;
-        } else {
-          interimTranscript += chunk;
-        }
-      }
-
-      if (finalTranscript) {
-        this.dictationBase += `${finalTranscript} `;
-        this._dictationLastSpeechAt = Date.now();
-      }
-
-      if (interimTranscript) {
-        this._dictationLastSpeechAt = Date.now();
-        this.setDictationDockLabel('Transcribing');
-      }
-
-      this.syncDictationToInput(interimTranscript);
+    recognition.onresult = event => {
+      if (this.recognition !== recognition) return;
+      // Each event contains the current result list, including earlier final phrases.
+      const segments = Array.from(event.results, result => result[0]?.transcript?.trim()).filter(
+        Boolean
+      );
+      this._dictationLastSpeechAt = Date.now();
+      this.setDictationDockLabel('Transcribing…');
+      this.syncDictationToInput(segments.join(' '));
       this.scheduleDictationSilenceStop();
-
-      const latestResult = event.results[event.results.length - 1];
-      if (latestResult?.isFinal && this.autoSendOnFinal && !this.dictationHoldActive) {
-        const text = this.normalizeInput(this.elements.input?.value);
-        if (text) {
-          clearTimeout(this.dictationSendTimer);
-          this.dictationSendTimer = setTimeout(() => {
-            this.stopDictation(false);
-            this.handleSendMessage();
-          }, 420);
-        }
-      }
     };
-
-    this.recognition.onend = () => {
-      this.stopDictationWaveform();
-      this.elements.inputWrapper?.classList.remove('dictating');
-      this.elements.input?.classList.remove('dictating');
-
-      // Continuous mode can end mid-session — restart unless we meant to stop
-      if (this._dictationWanted && this.dictationMode === 'listening') {
-        try {
-          this.recognition.start();
-          this.isListening = true;
-          void this.startDictationWaveform();
-          this.elements.inputWrapper?.classList.add('dictating');
-          this.elements.input?.classList.add('dictating');
-          this.updateVoiceButtonState();
-          return;
-        } catch {
-          // fall through to idle/review
-        }
-      }
-
-      this.isListening = false;
-      this.updateVoiceButtonState();
-
-      const draft = this.normalizeInput(this.elements.input?.value);
-      if (draft && this.dictationMode !== 'idle') {
-        this.enterDictationReview();
-      } else {
-        this.dictationMode = 'idle';
-        this.hideDictationDock();
-        this.setDictationStatus('');
-      }
+    recognition.onend = () => {
+      if (this.recognition === recognition) this.reviewDictation();
     };
-
-    this.recognition.onerror = event => {
-      console.error('Speech recognition error:', event.error);
-      if (event.error === 'aborted') return;
-      if (event.error === 'no-speech' && this.dictationMode === 'listening') {
-        this.setDictationStatus("Still listening — didn't catch that yet");
-        this.setDictationDockLabel('Listening…');
-        return;
-      }
-
-      this.isListening = false;
-      this.dictationMode = 'idle';
-      this.stopDictationWaveform();
-      this.updateVoiceButtonState();
-      this.elements.inputWrapper?.classList.remove('dictating');
-      this.elements.input?.classList.remove('dictating');
-      this.hideDictationDock();
-
-      const messages = {
-        'not-allowed': 'Microphone access denied. Allow mic permission to dictate.',
-        'no-speech': "Didn't catch that — tap the mic and try again.",
-        network: 'Network error during dictation. Check your connection.',
-      };
-      this.setDictationStatus(messages[event.error] || 'Dictation interrupted. Try again.');
+    recognition.onerror = event => {
+      if (this.recognition !== recognition) return;
+      this.finishDictation();
+      this.setDictationStatus(
+        event.error === 'no-speech'
+          ? 'No speech detected. Tap the microphone to try again.'
+          : speechInputError(event.error)
+      );
     };
   }
 
   scheduleDictationSilenceStop() {
     clearTimeout(this._dictationSilenceTimer);
-    if (this.dictationHoldActive || this.autoSendOnFinal) return;
+    if (this.dictationHoldActive) return;
     // After ~1.8s of silence while continuous, offer review (Wispr-style pause)
     this._dictationSilenceTimer = setTimeout(() => {
       if (this.dictationMode !== 'listening') return;
@@ -1270,6 +1195,7 @@ class AppleIntelligenceChatbot {
 
     const composed = `${this.dictationBase}${interimTranscript}`.trimStart();
     this.elements.input.value = composed.slice(0, MAX_CHAT_INPUT_LENGTH);
+    this.syncSendButtonState();
     this.autoResizeTextarea(this.elements.input);
   }
 
@@ -1385,8 +1311,10 @@ class AppleIntelligenceChatbot {
         stream.getTracks().forEach(t => t.stop());
         return;
       }
+      this._dictationAudio = { stream };
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioCtx();
+      this._dictationAudio.ctx = ctx;
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 64;
@@ -1409,6 +1337,7 @@ class AppleIntelligenceChatbot {
       };
       this._dictationRaf = requestAnimationFrame(tick);
     } catch (error) {
+      if (generation === this._dictationWaveGen) this.stopDictationWaveform();
       console.warn('Dictation waveform unavailable:', error);
     }
   }
@@ -1433,89 +1362,97 @@ class AppleIntelligenceChatbot {
     });
   }
 
-  stopDictation(resetDraft = false) {
-    clearTimeout(this.dictationSendTimer);
+  finishDictation() {
+    this.cancelDictationHold?.();
+    clearTimeout(this._finishDictationTimer);
+    this._finishDictationTimer = null;
     clearTimeout(this._dictationSilenceTimer);
-    this.autoSendOnFinal = false;
-    this._dictationWanted = false;
-    const wasListening = this.dictationMode === 'listening' || this.isListening;
-    this.dictationMode = wasListening && !resetDraft ? 'review' : 'idle';
-
-    if (this.recognition && this.isListening) {
+    const recognition = this.recognition;
+    this.recognition = null;
+    if (recognition) {
+      recognition.onstart = recognition.onend = recognition.onerror = recognition.onresult = null;
       try {
-        this.recognition.stop();
+        if (recognition.abort) recognition.abort();
+        else recognition.stop();
       } catch {
-        /* already stopped */
+        // Recognition may already have ended.
       }
     }
-
+    this.dictationHoldActive = false;
     this.isListening = false;
+    this.dictationMode = 'idle';
     this.stopDictationWaveform();
+    this.hideDictationDock();
+    this.setDictationStatus('');
+    this.elements.inputWrapper.classList.remove('dictating');
+    this.elements.input.classList.remove('dictating');
     this.updateVoiceButtonState();
-    this.elements.inputWrapper?.classList.remove('dictating');
-    this.elements.input?.classList.remove('dictating');
+    this.syncSendButtonState();
+  }
 
-    if (resetDraft) {
-      this.dictationBase = '';
-      if (this.elements.input) {
-        this.elements.input.value = '';
-        this.autoResizeTextarea(this.elements.input);
-      }
-      this.hideDictationDock();
-      this.setDictationStatus('');
-      this.dictationMode = 'idle';
+  stopDictation(discard = false) {
+    if (discard) {
+      this.finishDictation();
+      this.setDraft(this.beforeDictation || '', this.pendingAttachments);
+      this.elements.input.focus({ preventScroll: true });
       return;
     }
+    // stop() can deliver the last words after a pointer release. Give it a bounded
+    // interval to finish. Closing the widget or typing cancels the pending result.
+    if (this.recognition?.stop && !this._finishDictationTimer) {
+      this.stopDictationWaveform();
+      this._finishDictationTimer = setTimeout(() => this.reviewDictation(), 650);
+      try {
+        this.recognition.stop();
+        return;
+      } catch {
+        // The recognition service may already have ended.
+      }
+    }
+    this.reviewDictation();
+  }
 
-    const draft = this.normalizeInput(this.elements.input?.value);
-    if (draft) {
+  reviewDictation() {
+    this.finishDictation();
+    if (this.elements.input.value.trim() && this.elements.input.value !== this.beforeDictation) {
       this.enterDictationReview();
-    } else {
-      this.dictationMode = 'idle';
-      this.hideDictationDock();
-      this.setDictationStatus('');
     }
   }
 
-  startDictation({ hold = false, autoSend = false } = {}) {
-    if (!this.recognition) {
-      this.addMessage(
-        'Voice dictation is not supported in your browser. Try Chrome, Edge, or Safari.',
-        'assistant'
+  startDictation({ hold = false } = {}) {
+    if (
+      !this.isOpen ||
+      this.isProcessing ||
+      this.isRealtimeVoiceActive() ||
+      this.isVoiceModeActive()
+    )
+      return;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      this.setDictationStatus(
+        'Speech recognition is unavailable. Use your keyboard microphone or type instead.'
       );
       return;
     }
-
-    if (this.isProcessing) return;
-    if (this.isRealtimeVoiceActive()) return;
-    if (this.isVoiceModeActive()) return;
-
+    this.dismissClearUndo();
+    this.stopReadAloud();
+    this.chatFind.close(false);
+    this.promptCursor = null;
+    if (this.dictationMode !== 'review') this.beforeDictation = this.elements.input.value;
+    this.dictationBase = this.elements.input.value.trimEnd();
+    if (this.dictationBase) this.dictationBase += ' ';
     this.dictationHoldActive = hold;
-    this.autoSendOnFinal = Boolean(autoSend);
     this.dictationMode = 'listening';
-    this._dictationWanted = true;
-    this.dictationBase = this.elements.input?.value?.trim()
-      ? `${this.elements.input.value.trim()} `
-      : '';
-
+    this.isListening = true;
+    this.setDictationStatus('');
+    this.updateVoiceButtonState();
+    this.showDictationDock('listening');
     try {
+      this.recognition = new SpeechRecognition();
+      this.bindDictation(this.recognition);
       this.recognition.start();
-      this.isListening = true;
-      this.updateVoiceButtonState();
-      this.showDictationDock('listening');
-      window.voiceService?.dispatchEvent?.(new CustomEvent('listening-start'));
-    } catch (error) {
-      // Already started is fine for continuous
-      if (String(error?.message || error).includes('started')) {
-        this.isListening = true;
-        this.updateVoiceButtonState();
-        this.showDictationDock('listening');
-        return;
-      }
-      console.error('Voice recognition error:', error);
-      this.isListening = false;
-      this.dictationMode = 'idle';
-      this.updateVoiceButtonState();
+    } catch {
+      this.finishDictation();
       this.setDictationStatus('Unable to start dictation. Check microphone permissions.');
     }
   }
@@ -1641,6 +1578,16 @@ class AppleIntelligenceChatbot {
 
   bindEvents() {
     this.elements.toggle?.addEventListener('click', () => this.toggleWidget());
+    const stopVoice = () => {
+      if (this.isVoiceModeActive()) void this.voiceMode.stopSession();
+      if (this.isListening) this.finishDictation();
+      this.cancelDictationHold?.();
+      this.stopReadAloud();
+    };
+    window.addEventListener('pagehide', stopVoice);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopVoice();
+    });
     this.elements.closeBtn?.addEventListener('click', () => this.closeWidget());
     this.elements.backdrop?.addEventListener('click', () => this.closeWidget());
     if (this.elements.clearBtn) {
@@ -1686,7 +1633,8 @@ class AppleIntelligenceChatbot {
       this.handleSendMessage();
     });
 
-    const onComposerDraftChange = () => {
+    const onComposerDraftChange = event => {
+      if (event.type === 'input' && this.isListening) this.finishDictation();
       this.promptCursor = null;
       this.dismissClearUndo();
       this.autoResizeTextarea(this.elements.input);
@@ -1746,7 +1694,7 @@ class AppleIntelligenceChatbot {
       event.preventDefault();
       event.stopPropagation();
       // Hold-to-talk uses pointer events; ignore synthetic click after hold
-      if (this._dictationIgnoreClick) {
+      if (this._dictationIgnoreClick && event.detail) {
         this._dictationIgnoreClick = false;
         return;
       }
@@ -1801,6 +1749,7 @@ class AppleIntelligenceChatbot {
         return;
       }
       if (e.key === 'Escape' && this.isOpen) {
+        e.preventDefault();
         if (this.elements.widget?.querySelector('.composer-plus-popover')) {
           this.closePlusMenu();
           this.elements.plusBtn.focus({ preventScroll: true });
@@ -1822,11 +1771,24 @@ class AppleIntelligenceChatbot {
           this.chatFind.close();
           return;
         }
+        if (this.isListening) {
+          this.stopDictation(false);
+          return;
+        }
         if (this.activeAskController && !this.activeAskController.signal.aborted) {
           this.stopGeneration();
           return;
         }
-        this.closeWidget();
+        // Let mobile WebKit finish dispatching the keystroke before hiding
+        // the focused editor and restoring scroll and launcher focus.
+        if (this.isMobileViewport()) {
+          if (!e.repeat) {
+            clearTimeout(this._escapeCloseTimer);
+            this._escapeCloseTimer = setTimeout(() => this.closeWidget(), 50);
+          }
+        } else {
+          this.closeWidget();
+        }
         return;
       }
 
@@ -1901,7 +1863,9 @@ class AppleIntelligenceChatbot {
   }
 
   openWidget() {
-    this.lastFocusedElement = document.activeElement;
+    this.lastFocusedElement =
+      document.activeElement === document.body ? this.elements.toggle : document.activeElement;
+    this.isOpen = true;
     document.body.classList.add('chatbot-open');
     this.syncMobileScrollLock();
     this.bindVisualViewportInsets();
@@ -1922,7 +1886,6 @@ class AppleIntelligenceChatbot {
       this.elements.widget.setAttribute('aria-hidden', 'false');
       this.elements.widget.removeAttribute('inert');
     }
-    this.isOpen = true;
     // Recheck when reopening after a temporary connection failure.
     if (!this.lastHealthCheck || Date.now() - this.lastHealthCheck > 30_000) {
       void this.waitForChatAPI();
@@ -1941,6 +1904,9 @@ class AppleIntelligenceChatbot {
   }
 
   closeWidget() {
+    clearTimeout(this._escapeCloseTimer);
+    // Release the editable before hiding its dialog and restoring the page on iOS.
+    if (this.elements.widget.contains(document.activeElement)) document.activeElement.blur();
     this.chatFind.close(false);
     this.pauseFollowup();
     // Leave the request busy until its own finally block has run.
@@ -1959,11 +1925,9 @@ class AppleIntelligenceChatbot {
     if (typeof privacyDashboard !== 'undefined' && privacyDashboard?.isOpen) {
       privacyDashboard.close();
     }
-    this._dictationWanted = false;
     this.dictationHoldActive = false;
-    // Typed drafts stay in this widget only. Dismiss any active dictation.
-    if (this.isListening || this.dictationMode !== 'idle') this.stopDictation(true);
-    else this.stopDictationWaveform();
+    this.finishDictation();
+    this.stopReadAloud();
     this.syncSendButtonState();
     this.hideDictationDock();
     this.setDictationStatus('');
@@ -2028,6 +1992,8 @@ class AppleIntelligenceChatbot {
 
   commitClearChat({ withUndo = true } = {}) {
     this.dismissClearUndo();
+    this.finishDictation();
+    this.stopReadAloud();
     this.chatFind.close(false);
     this._hydratingTranscript = false;
     // Preserve the actual buttons, listeners and per-reply retry data for Undo.
@@ -2411,27 +2377,7 @@ class AppleIntelligenceChatbot {
       }
       return;
     }
-    // Sending must dismiss dictation review — do not re-enter review via stopDictation(false)
-    this._dictationWanted = false;
-    this.dictationHoldActive = false;
-    this.autoSendOnFinal = false;
-    clearTimeout(this.dictationSendTimer);
-    clearTimeout(this._dictationSilenceTimer);
-    if (this.recognition && this.isListening) {
-      try {
-        this.recognition.stop();
-      } catch {
-        /* already stopped */
-      }
-    }
-    this.isListening = false;
-    this.dictationMode = 'idle';
-    this.stopDictationWaveform();
-    this.hideDictationDock();
-    this.setDictationStatus('');
-    this.updateVoiceButtonState();
-    this.elements.inputWrapper?.classList.remove('dictating');
-    this.elements.input?.classList.remove('dictating');
+    this.finishDictation();
 
     if (this.isVoiceModeActive()) {
       this.addErrorMessage('End Voice Mode before sending a typed message.');
@@ -2552,8 +2498,9 @@ class AppleIntelligenceChatbot {
   getFocusableElements() {
     if (!this.elements.widget) return [];
 
+    const dialog = this.isVoiceModeActive() ? this.elements.voiceModeOverlay : this.elements.widget;
     return Array.from(
-      this.elements.widget.querySelectorAll(
+      dialog.querySelectorAll(
         'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
     ).filter(element => element.offsetParent !== null || element === document.activeElement);
@@ -3280,15 +3227,27 @@ class AppleIntelligenceChatbot {
       });
   }
 
-  speakText(text, button) {
-    if (!('speechSynthesis' in window)) return;
+  stopReadAloud() {
+    if (!this.readAloud) return;
+    const { button, utterance } = this.readAloud;
+    this.readAloud = null;
+    utterance.onend = utterance.onerror = null;
+    button.innerHTML = '<i class="fas fa-volume-up"></i>';
+    button.classList.remove('speaking');
+    button.setAttribute('aria-label', 'Read Aloud');
+    button.title = 'Read Aloud';
+    window.speechSynthesis?.cancel();
+  }
 
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-      button.innerHTML = '<i class="fas fa-volume-up"></i>';
-      button.classList.remove('speaking');
+  speakText(text, button) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      this.setDictationStatus('Read Aloud is unavailable in this browser.');
       return;
     }
+    const stopping = this.readAloud?.button === button;
+    this.stopReadAloud();
+    if (stopping) return;
+    if (this.isListening) this.finishDictation();
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.95;
@@ -3308,17 +3267,25 @@ class AppleIntelligenceChatbot {
       voices.find(v => v.lang.startsWith('en-US')) ||
       voices.find(v => v.lang.startsWith('en'));
 
-    if (preferred) utterance.voice = preferred;
+    const selected = this.voiceMode.selectedDeviceVoice() || preferred;
+    if (selected) utterance.voice = selected;
 
     button.innerHTML = '<i class="fas fa-stop"></i>';
     button.classList.add('speaking');
 
-    utterance.onend = () => {
-      button.innerHTML = '<i class="fas fa-volume-up"></i>';
-      button.classList.remove('speaking');
+    this.readAloud = { button, utterance };
+    button.setAttribute('aria-label', 'Stop reading');
+    button.title = 'Stop reading';
+    utterance.onend = () => this.stopReadAloud();
+    utterance.onerror = () => {
+      this.stopReadAloud();
+      this.setDictationStatus('Could not play the reply. Check device speech settings.');
     };
-
-    window.speechSynthesis.speak(utterance);
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      utterance.onerror?.();
+    }
   }
 
   getFallbackResponse(message) {
@@ -3583,13 +3550,7 @@ class AppleIntelligenceChatbot {
       return;
     }
 
-    if (this.dictationMode === 'review') {
-      // Second tap while reviewing continues dictation
-      this.startDictation({ hold: false, autoSend: false });
-      return;
-    }
-
-    this.startDictation({ hold: false, autoSend: false });
+    this.startDictation();
   }
 
   bindDictationHold() {
@@ -3608,11 +3569,17 @@ class AppleIntelligenceChatbot {
       }
     };
 
+    this.cancelDictationHold = () => {
+      clearHoldTimer();
+      holdStarted = false;
+      this.dictationPointerId = null;
+    };
+
     const endHold = event => {
       clearHoldTimer();
       if (!holdStarted) return;
       holdStarted = false;
-      this._dictationIgnoreClick = true;
+      this._dictationIgnoreClick = event?.type === 'pointerup';
       this.dictationHoldActive = false;
       if (this.dictationPointerId != null && btn.hasPointerCapture?.(this.dictationPointerId)) {
         try {
@@ -3632,6 +3599,7 @@ class AppleIntelligenceChatbot {
       if (event.button != null && event.button !== 0) return;
       if (this.isRealtimeVoiceActive() || this.isVoiceModeActive() || this.isProcessing) return;
       event.stopPropagation();
+      this._dictationIgnoreClick = false;
       this.dictationPointerId = event.pointerId;
       clearHoldTimer();
       holdStarted = false;
@@ -3644,7 +3612,7 @@ class AppleIntelligenceChatbot {
           // ignore
         }
         if (this.isListening) return;
-        this.startDictation({ hold: true, autoSend: false });
+        this.startDictation({ hold: true });
         this.setDictationDockLabel('Hold to talk');
       }, HOLD_MS);
     });
@@ -3755,6 +3723,7 @@ class AppleIntelligenceChatbot {
             {
               icon: 'fa-headset',
               label: this.isVoiceModeActive() ? 'End Voice Mode' : 'Voice Mode',
+              disabled: this.isProcessing || Boolean(this.contactIntake),
               onSelect: () => this.toggleVoiceMode(),
             },
           ]
@@ -3935,7 +3904,8 @@ class AppleIntelligenceChatbot {
           setToolStatus('Kept your newer draft.');
           return;
         }
-        this.elements.input.value = rewritten;
+        this.elements.input.value = rewritten.slice(0, MAX_CHAT_INPUT_LENGTH);
+        this.syncSendButtonState();
         this.autoResizeTextarea(this.elements.input);
         setToolStatus(`${tool.label} applied — review and send.`);
       } else {
