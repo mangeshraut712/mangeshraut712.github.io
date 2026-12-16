@@ -87,10 +87,13 @@ html.dark #home #project-explorer {
 #home #project-explorer h3 {
   font-size: clamp(1.6rem, 2.3vw, 2rem) !important;
 }
+#home #project-explorer :is(a, button, select, summary):not([hidden]) {
+  min-width: 44px;
+  min-height: 44px;
+}
 #project-explorer select,
 #project-explorer button {
   color: var(--preview-ink);
-  min-height: 44px;
   cursor: pointer;
   background-color: var(--preview-wash);
   border: 1px solid var(--preview-line);
@@ -101,7 +104,6 @@ html.dark #home #project-explorer {
 }
 #project-explorer select {
   width: auto !important;
-  min-width: 0;
   max-width: 100%;
 }
 #project-explorer button {
@@ -165,7 +167,6 @@ html.dark #home #project-explorer {
   color: var(--preview-accent);
 }
 #home #project-explorer a:not([hidden]) {
-  min-height: 44px;
   display: inline-flex;
   gap: 0.4rem;
   align-items: center;
@@ -248,7 +249,7 @@ html.dark #home #project-explorer {
 #home #project-explorer .explorer-links [data-study] span {
   color: inherit !important;
 }
-#home #project-explorer .explorer-details a[data-repo][hidden] {
+#home #project-explorer [hidden] {
   display: none !important;
 }
 #home #project-explorer details {
