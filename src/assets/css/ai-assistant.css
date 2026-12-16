@@ -4660,9 +4660,7 @@ html.dark .vector-citation-badge {
   z-index: 100 !important;
   display: flex !important;
   flex-direction: column !important;
-  background: rgba(255, 255, 255, 0.96) !important;
-  -webkit-backdrop-filter: blur(40px) saturate(190%) !important;
-  backdrop-filter: blur(40px) saturate(190%) !important;
+  background: var(--ui-surface, #fff) !important;
   border-radius: inherit !important;
   overflow: hidden !important;
   color: #1d1d1f !important;
@@ -4682,7 +4680,7 @@ html.dark #privacy-dashboard,
 html[data-theme='dark'] #privacy-dashboard,
 html.dark .privacy-dashboard,
 html[data-theme='dark'] .privacy-dashboard {
-  background: rgba(24, 24, 27, 0.97) !important;
+  background: var(--ui-surface, #000) !important;
   color: #f5f5f7 !important;
 }
 
@@ -4744,8 +4742,8 @@ html[data-theme='dark'] .privacy-header {
   cursor: pointer !important;
   padding: 6px 8px !important;
   border-radius: 8px !important;
-  min-height: 36px !important;
-  min-width: 36px !important;
+  min-height: 44px !important;
+  min-width: 44px !important;
   transition:
     background 0.15s ease,
     opacity 0.15s ease !important;
@@ -4818,10 +4816,10 @@ html[data-theme='dark'] .privacy-subtitle {
 /* Unified Apple circular red close button */
 .privacy-close-btn,
 #privacy-dashboard .close-btn {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  min-height: 28px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
   border-radius: 50% !important;
   background: #ff3b30 !important;
   border: none !important;
@@ -4900,9 +4898,9 @@ html[data-theme='dark'] .privacy-content::-webkit-scrollbar-thumb {
   padding: 0 4px 6px 4px !important;
 }
 
-.privacy-section .section-title {
+#privacy-dashboard .privacy-section .section-title {
   margin: 0 !important;
-  font-size: 0.78rem !important;
+  font-size: 1rem !important;
   font-weight: var(--ui-weight-medium) !important;
   color: var(--ui-text-secondary) !important;
   text-transform: none !important;
@@ -4911,7 +4909,7 @@ html[data-theme='dark'] .privacy-content::-webkit-scrollbar-thumb {
 
 .privacy-section .section-desc {
   color: var(--ui-text-secondary) !important;
-  font-size: 0.74rem !important;
+  font-size: 0.875rem !important;
   margin: 2px 0 0 0 !important;
   line-height: 1.35 !important;
 }
@@ -4967,7 +4965,7 @@ html[data-theme='dark'] .setting-item:not(:last-child) {
 
 .setting-info strong {
   display: inline-block !important;
-  font-size: 0.88rem !important;
+  font-size: 1rem !important;
   font-weight: var(--ui-weight-medium) !important;
   color: #1d1d1f !important;
 }
@@ -4979,7 +4977,7 @@ html[data-theme='dark'] .setting-info strong {
 
 .setting-info p {
   margin: 2px 0 0 0 !important;
-  font-size: 0.76rem !important;
+  font-size: 0.875rem !important;
   color: #6e6e73 !important;
   line-height: 1.35 !important;
 }
@@ -5039,7 +5037,7 @@ html[data-theme='dark'] .apple-badge.active {
   align-items: center !important;
   padding: 4px 8px !important;
   border-radius: 6px !important;
-  font-size: 0.74rem !important;
+  font-size: 0.875rem !important;
   font-weight: var(--ui-weight-medium) !important;
   text-decoration: none !important;
   border: 1px solid rgba(0, 113, 227, 0.3) !important;
@@ -5172,6 +5170,7 @@ html[data-theme='dark'] .setting-select {
 }
 
 .data-btn {
+  min-height: 44px !important;
   flex: 1 !important;
   padding: 7px 10px !important;
   border: 1px solid rgba(0, 0, 0, 0.1) !important;
@@ -5282,7 +5281,7 @@ html[data-theme='dark'] .btn-secondary:hover {
 
 .privacy-toast {
   position: absolute !important;
-  bottom: 58px !important;
+  bottom: 96px !important;
   left: 50% !important;
   transform: translateX(-50%) translateY(16px) !important;
   background: rgba(29, 29, 31, 0.94) !important;
@@ -5298,7 +5297,9 @@ html[data-theme='dark'] .btn-secondary:hover {
   font-size: 0.78rem !important;
   font-weight: var(--ui-weight-medium) !important;
   pointer-events: none !important;
-  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: 90% !important;
+  white-space: normal !important;
 }
 
 .privacy-toast.show {
@@ -5306,13 +5307,34 @@ html[data-theme='dark'] .btn-secondary:hover {
   transform: translateX(-50%) translateY(0) !important;
 }
 
-@media (max-width: 360px) {
-  .setting-item.vertical-stack {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-  }
-  .setting-select {
-    max-width: 100% !important;
-    width: 100% !important;
-  }
+#privacy-dashboard .setting-item.vertical-stack {
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+#privacy-dashboard .setting-select {
+  box-sizing: border-box;
+  height: 44px !important;
+  font-size: 1rem !important;
+  min-height: 44px !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+#privacy-dashboard .setting-select:disabled {
+  opacity: 0.6;
+  cursor: default !important;
+}
+
+#privacy-dashboard .setting-item:has(input:not(:checked)) .privacy-action-links {
+  display: none !important;
+}
+
+#privacy-dashboard :is(.privacy-action-link, .privacy-action-btn) {
+  min-height: 44px !important;
+}
+
+#privacy-dashboard .toggle-switch:has(input:focus-visible) {
+  outline: 2px solid var(--ui-accent, #0071e3);
+  outline-offset: 4px;
 }

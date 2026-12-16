@@ -112,3 +112,37 @@ for (const [prompt, slug] of [
     await expect(page.locator('h1').first()).toBeVisible();
   });
 }
+
+test('phone settings fit, persist and apply the selected reply style only to the outgoing request', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  let sent;
+  await page.route('**/api/chat', route => {
+    sent = route.request().postDataJSON();
+    return route.fulfill({ json: { answer: 'A compiler translates code into another language.' } });
+  });
+  await gotoSite(page);
+  await openChatbot(page);
+  await page.locator('#chatbot-privacy-btn').click();
+  const panel = page.locator('#privacy-dashboard');
+  await expect(panel).toBeVisible();
+  const select = panel.locator('#response-length');
+  await select.selectOption('concise');
+  await panel.locator('#technical-level').selectOption('beginner');
+  await panel.locator('#communication-style').selectOption('casual');
+  const size = await select.evaluate(el => ({ height: el.offsetHeight, width: el.offsetWidth }));
+  expect(size.height).toBeGreaterThanOrEqual(44);
+  expect(size.width).toBeGreaterThan(220);
+  await panel.locator('label:has(#github-integration)').click();
+  await expect(panel.locator('.privacy-action-link').first()).toBeHidden();
+  await panel.locator('#save-btn').click();
+  const question = 'Explain a compiler';
+  await sendChatbotDraft(page, question);
+  await expect(page.locator('.assistant-message').last()).toContainText('translates');
+  expect(sent.message).toContain('concise, beginner level, casual');
+  await expect(page.locator('.user-message')).toHaveText(question);
+  await page.locator('#chatbot-privacy-btn').click();
+  await expect(select).toHaveValue('concise');
+  await expect(panel.locator('#github-integration')).not.toBeChecked();
+});

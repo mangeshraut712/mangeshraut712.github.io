@@ -5,6 +5,7 @@ import { EDGE_API_BASE } from '../utils/api-host.js';
 import { MAX_CHAT_HISTORY, MAX_CHAT_INPUT_LENGTH } from '../chatbot/constants.js';
 import {
   getOrCreateSessionId,
+  readChatSettings,
   loadConversation,
   saveConversation,
   clearSessionMemory,
@@ -26,6 +27,24 @@ const VERCEL_BACKEND = 'https://mangeshraut.pro';
 const EDGE_BACKEND = EDGE_API_BASE;
 const PRIMARY_CUSTOM_DOMAIN = 'mangeshraut.pro';
 const MAX_SERVER_MESSAGE_LENGTH = MAX_CHAT_INPUT_LENGTH;
+
+// Keep preferences out of the transcript and never truncate the visitor's question.
+function withReplyPreferences(question) {
+  try {
+    const { response_length, technical_level, communication_style } = readChatSettings();
+    const style = [
+      ['concise', 'detailed'].includes(response_length) && response_length,
+      ['beginner', 'expert'].includes(technical_level) && technical_level + ' level',
+      ['casual', 'formal'].includes(communication_style) && communication_style,
+    ].filter(Boolean);
+    if (!style.length) return question;
+    const prompt = question + '\n\nPreferred reply style is ' + style.join(', ') + '.';
+    return prompt.length <= MAX_SERVER_MESSAGE_LENGTH ? prompt : question;
+  } catch {
+    return question;
+  }
+}
+
 const MAX_SERVER_HISTORY_MESSAGES = MAX_CHAT_HISTORY;
 /** Align with server OpenRouter stream budget (api chat uses ~60s); leave headroom. */
 const SERVER_STREAM_TIMEOUT_MS = 90_000;
@@ -491,7 +510,7 @@ class IntelligentAssistant {
           : externalSignal || timeoutSignal;
 
       const requestPayload = {
-        message: safeQuery,
+        message: options.ephemeral ? safeQuery : withReplyPreferences(safeQuery),
         messages: this._getConversationForServer({ excludeTrailingUser: true }),
         context: options.context || {},
         session_id: options.session_id || this.sessionId || getOrCreateSessionId(),
