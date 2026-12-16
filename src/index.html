@@ -1348,6 +1348,7 @@ html.dark #home .hero-name-text {
   />
   <noscript><link rel="stylesheet" href="assets/css/apple-super-retina-display.css?v=20260716aa" /></noscript>
   <link rel="stylesheet" href="assets/css/homepage-hero-polish.css?v=20260808center9" />
+  <link rel="stylesheet" href="assets/css/project-explorer.css" />
   <link rel="stylesheet" href="assets/css/quick-copy-shadcn.css?v=20260826cache1" />
   <noscript><link rel="stylesheet" href="assets/css/quick-copy-shadcn.css?v=20260826cache1" /></noscript>
   <link rel="stylesheet" href="assets/css/apple-music-card.css?v=20261101compact1" />
@@ -1887,6 +1888,8 @@ html.dark #home .hero-name-text {
       <div class="container-fluid">
         <div class="hero-intro-wrapper">
           <div class="hero-layout-wrapper">
+            <div class="portfolio-overview">
+              <div class="portfolio-profile">
             <div class="hero-image-block">
               <button id="avatar-toggle" class="profile-image-wrapper profile-image-toggle" type="button"
                 aria-pressed="false" aria-label="Toggle avatar style" onclick="window.__toggleHeroAvatar?.(event)">
@@ -2264,10 +2267,51 @@ html.dark #home .hero-name-text {
                 </div>
               </div>
             </div>
+              </div>
+              <aside id="project-explorer" aria-labelledby="explorer-title">
+                <div class="explorer-toolbar">
+                  <h2 id="explorer-title">Project explorer</h2>
+                  <select aria-label="Filter case studies by technology" disabled>
+                    <option value="">All technologies</option>
+                  </select>
+                </div>
+                <div class="explorer-stage">
+                  <img src="assets/images/diagrams/project-layers.svg" width="560" height="248"
+                    alt="" decoding="async" />
+                </div>
+                <div class="explorer-details">
+                  <div aria-live="polite" aria-atomic="true">
+                    <h3>Incident Desk</h3>
+                    <p>Follow a checkout slowdown from a service alert to the evidence behind a diagnosis.</p>
+                  </div>
+                  <ul aria-label="Project technologies">
+                    <li>TypeScript</li><li>Next.js</li><li>WebSocket</li>
+                  </ul>
+                  <div class="explorer-links">
+                    <a data-study href="case-studies/agent-console.html">Read case study <span aria-hidden="true">↗</span></a>
+                    <a data-repo href="https://github.com/mangeshraut712/agent-console">Repository</a>
+                  </div>
+                </div>
+                <details hidden>
+                  <summary>Problem and approach</summary>
+                  <p data-problem></p>
+                  <p data-approach></p>
+                </details>
+                <div class="explorer-toolbar explorer-pager">
+                  <a href="case-studies/">All case studies <span aria-hidden="true">→</span></a>
+                  <div>
+                    <button type="button" aria-label="Previous case study" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                    <span data-counter></span>
+                    <button type="button" aria-label="Next case study" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                  </div>
+                </div>
+              </aside>
+            </div>
           </div>
         </div>
       </div>
     </section>
+    <script type="module" src="js/modules/project-explorer.js"></script>
     <script>
       if (!window.__PERF_AUDIT__) {
         var heroFlyoutScript = document.createElement('script');
