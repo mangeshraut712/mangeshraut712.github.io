@@ -211,8 +211,8 @@ class IntelligentAssistant {
     ];
     this.processing = false;
     this.history = [];
-    this.sessionId = getOrCreateSessionId();
     this.conversation = loadConversation(MAX_CHAT_HISTORY);
+    this.sessionId = getOrCreateSessionId();
 
     // Determine if we can use server AI services
     this.canUseServerAI = !!api.baseUrl;
@@ -319,8 +319,10 @@ class IntelligentAssistant {
 
       // 🎯 NEW: Check for agentic actions first (skip when regenerating / ephemeral tools)
       const startTime = Date.now();
+      const hasAttachments = options.attachments?.length || options.images?.length;
+      const local = hasAttachments ? null : answerLocalUtility(trimmed);
       const actionResult =
-        ephemeral || regenerate || options.attachments?.length || options.images?.length
+        ephemeral || regenerate || hasAttachments || local
           ? { actionDetected: false }
           : await agenticActions.detectAndExecute(trimmed);
 
@@ -360,7 +362,7 @@ class IntelligentAssistant {
       }
 
       // Process the query normally if no action detected
-      const response = await this.processQuery(trimmed, options);
+      const response = local || (await this.processQuery(trimmed, options));
 
       // Add response to history
       if (!ephemeral && this.history.length) {
@@ -414,9 +416,6 @@ class IntelligentAssistant {
 
   async processQuery(query, options = {}) {
     const trimmed = query.trim();
-    const local =
-      options.attachments?.length || options.images?.length ? null : answerLocalUtility(trimmed);
-    if (local) return local;
     const responses = [];
 
     if (!this.isReady()) {
@@ -576,7 +575,8 @@ class IntelligentAssistant {
         }
       }
 
-      if (isStreaming) {
+      // An endpoint can return one complete JSON reply even when we requested NDJSON.
+      if (isStreaming && !/^application\/json(?:;|$)/i.test(contentType)) {
         const stream = response.body;
         const decoder = new TextDecoder();
         let fullText = '';
@@ -746,7 +746,8 @@ class IntelligentAssistant {
           return null;
         }
         this.isReadyState = true;
-        return data;
+        // Use the same completion default as NDJSON while preserving explicit low scores.
+        return { ...data, answer, confidence: data?.confidence ?? 0.9 };
       }
     } catch (error) {
       // User cancel / stream abort is intentional — do not flip AssistMe offline.
@@ -781,6 +782,7 @@ class IntelligentAssistant {
     this.conversation.push({
       role: role === 'assistant' ? 'assistant' : 'user',
       content: normalized,
+      savedAt: Date.now(),
     });
     if (this.conversation.length > 16) {
       this.conversation.splice(0, this.conversation.length - 16);

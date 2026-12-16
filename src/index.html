@@ -5252,6 +5252,14 @@ html.dark #home .hero-name-text {
           return;
         }
 
+        // Keep the first press while the deferred app scripts download.
+        var assistant = document.getElementById('chatbot-toggle');
+        assistant.addEventListener('click', function () {
+          if (!assistant.dataset.lazyModuleBound) {
+            assistant.dataset.openRequested = 'true';
+            assistant.setAttribute('aria-busy', 'true');
+          }
+        }, { once: true });
         loadAll(scripts);
       })();
     </script>

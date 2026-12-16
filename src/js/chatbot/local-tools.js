@@ -1,3 +1,4 @@
+import { sitePath } from '../utils/site-base.js';
 import Decimal from '../vendor/decimal.js';
 
 const D = Decimal.clone({ precision: 40, maxE: 1000, minE: -1000 });
@@ -254,6 +255,47 @@ function calendarDays(query) {
   );
 }
 
+// Keep directions available offline without routing general questions about privacy or accessibility.
+function portfolioDirections(query) {
+  const topic = query
+    .toLowerCase()
+    .replace(
+      /^(?:please )?(?:open|show(?: me)?|find|where (?:is|are)|where can i find|link to|take me to|go to) (?:the |your )?/,
+      ''
+    );
+  let answer;
+  if (/^(?:site )?privacy (?:page|policy|notice)$/.test(topic)) {
+    answer =
+      '[Privacy](' +
+      sitePath('/privacy.html') +
+      ') explains what this site stores and what AssistMe shares. Use the shield in this chat for conversation memory.';
+  } else if (
+    /^(?:site analytics|analytics settings|(?:how (?:can|do) i )?(?:turn off|disable|opt out of) (?:site )?analytics)$/.test(
+      topic
+    )
+  ) {
+    answer =
+      'Open [analytics settings](' +
+      sitePath('/privacy.html#analytics') +
+      ') and turn off **Allow site analytics** for this browser.';
+  } else if (
+    /^(?:accessibility(?: page| settings)?|(?:how (?:can|do) i )?(?:increase text size|reduce motion|enable high contrast))$/.test(
+      topic
+    )
+  ) {
+    answer =
+      'You can change text size, contrast and motion in [Accessibility](' +
+      sitePath('/accessibility.html') +
+      ').';
+  } else if (/^(?:project )?case studies(?: page)?$/.test(topic)) {
+    answer =
+      'Browse [case studies](' +
+      sitePath('/case-studies/') +
+      ') by project, technology or repository.';
+  }
+  return answer ? { ...result(answer, 'portfolio'), sourceLabel: 'Portfolio guide' } : null;
+}
+
 /** Return null for ordinary chat; never guess an unsupported utility result. */
 export function answerLocalUtility(
   input,
@@ -264,6 +306,8 @@ export function answerLocalUtility(
     .trim()
     .replace(/[?!.]+$/, '')
     .replace(/\s+/g, ' ');
+  const directions = portfolioDirections(query);
+  if (directions) return directions;
   const time = clock(query, now, timeZone);
   if (time) return time;
   try {

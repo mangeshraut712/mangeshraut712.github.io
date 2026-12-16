@@ -515,6 +515,17 @@ export class AgenticActionHandler {
    * Register all available actions
    */
   registerActions() {
+    // Open Technical Blog Article
+    this.registerAction('open_blog_article', {
+      patterns: [
+        /(?:open|read|view|show|navigate(?:\s+to)?)\s+(?:the\s+)?(?:blog\s+)?(?:post|article)?\s*(?:about|on|for)?\s*(?:the\s+)?(september(?:\s+2026)?(?:\s+apple)?(?:\s+event)?|apple\s+september(?:\s+event)?|devday|openai\s+devday|(?:openai\s+)?skydive|(?:google\s+)?gemini\s+agent|openrouter|grok|vulcan|notebooklm|cursor|wispr|tap\s+to\s+pay)\b/i,
+        /(?:open|read|view|show)\s+(?:the\s+)?(?:article|blog\s+post|post|blog\s+article)\s+(?:about|on|titled)?\s*(.+)/i,
+        /(?:open|read)\s+(?:the\s+)?september\s+(?:2026\s+)?(?:event|article|post)/i,
+      ],
+      handler: this.openBlogArticle.bind(this),
+      description: 'Open a specific technical blog post by title or topic',
+    });
+
     // Navigation actions
     this.registerAction('navigate', {
       patterns: [
@@ -726,17 +737,6 @@ export class AgenticActionHandler {
       ],
       handler: this.openPrivacyDashboard.bind(this),
       description: 'Open the Privacy & Personalization Dashboard modal',
-    });
-
-    // Open Technical Blog Article
-    this.registerAction('open_blog_article', {
-      patterns: [
-        /(?:open|read|view|show|navigate(?:\s+to)?)\s+(?:the\s+)?(?:blog\s+)?(?:post|article)?\s*(?:about|on|for)?\s*(?:the\s+)?(september(?:\s+2026)?(?:\s+apple)?(?:\s+event)?|apple\s+september(?:\s+event)?|devday|openai\s+devday|openrouter|grok|vulcan|notebooklm|cursor|wispr|tap\s+to\s+pay)\b/i,
-        /(?:open|read|view)\s+(?:the\s+)?(?:article|blog\s+post|post)\s+(?:about|on|titled)?\s*(.+)/i,
-        /(?:open|read)\s+(?:the\s+)?september\s+(?:2026\s+)?(?:event|article|post)/i,
-      ],
-      handler: this.openBlogArticle.bind(this),
-      description: 'Open a specific technical blog post or September 2026 article',
     });
   }
 
@@ -1003,37 +1003,41 @@ export class AgenticActionHandler {
       return this.navigateToSection([null, 'blog']);
     }
 
-    let matchedPost = null;
+    // Match published titles and slugs before broad aliases such as OpenAI.
+    const topic = rawQuery.replace(/[?!.]+$/, '').replace(/\s+/g, '-');
+    const exact = blogCards.find(p => p.id === topic || p.title.toLowerCase() === rawQuery);
+    const matches = blogCards.filter(p => ('-' + p.id + '-').includes('-' + topic + '-'));
+    let matchedPost = exact || (matches.length === 1 ? matches[0] : null);
 
-    // Direct September 2026 and notable aliases
-    if (
-      rawQuery.includes('september') ||
-      rawQuery.includes('apple event') ||
-      rawQuery.includes('iphone duo') ||
-      rawQuery.includes('iphone 18')
-    ) {
-      matchedPost = blogCards.find(p => p.id === 'apple-september-event-2026');
-    } else if (
-      rawQuery.includes('devday') ||
-      rawQuery.includes('openai') ||
-      rawQuery.includes('sol') ||
-      rawQuery.includes('gpt-6')
-    ) {
-      matchedPost = blogCards.find(p => p.id === 'openai-devday-2026');
-    } else if (rawQuery.includes('openrouter') || rawQuery.includes('usb hub')) {
-      matchedPost = blogCards.find(p => p.id === 'openrouter-ai-usb-hub-routing-2026');
-    } else if (rawQuery.includes('grok')) {
-      matchedPost =
-        blogCards.find(p => p.id === 'grok-4-5-grok-build-open-source-2026') ||
-        blogCards.find(p => p.id === 'grok-x-algorithm-systems-2026');
-    } else if (rawQuery.includes('vulcan') || rawQuery.includes('razorpay')) {
-      matchedPost = blogCards.find(p => p.id === 'razorpay-vulcan-payments-foundation-model');
-    } else if (rawQuery.includes('tap to pay') || rawQuery.includes('upi')) {
-      matchedPost =
-        blogCards.find(p => p.id === 'apple-september-event-2026') ||
-        retiredBlogPosts.find(p => p.id === 'upi-tap-to-pay-and-2026-payment-architecture');
+    if (!matchedPost) {
+      if (
+        rawQuery.includes('september') ||
+        rawQuery.includes('apple event') ||
+        rawQuery.includes('iphone duo') ||
+        rawQuery.includes('iphone 18')
+      ) {
+        matchedPost = blogCards.find(p => p.id === 'apple-september-event-2026');
+      } else if (
+        rawQuery.includes('devday') ||
+        rawQuery.includes('openai') ||
+        /\bsol\b/.test(rawQuery) ||
+        rawQuery.includes('gpt-6')
+      ) {
+        matchedPost = blogCards.find(p => p.id === 'openai-devday-2026');
+      } else if (rawQuery.includes('openrouter') || rawQuery.includes('usb hub')) {
+        matchedPost = blogCards.find(p => p.id === 'openrouter-ai-usb-hub-routing-2026');
+      } else if (rawQuery.includes('grok')) {
+        matchedPost =
+          blogCards.find(p => p.id === 'grok-4-5-grok-build-open-source-2026') ||
+          blogCards.find(p => p.id === 'grok-x-algorithm-systems-2026');
+      } else if (rawQuery.includes('vulcan') || rawQuery.includes('razorpay')) {
+        matchedPost = blogCards.find(p => p.id === 'razorpay-vulcan-payments-foundation-model');
+      } else if (rawQuery.includes('tap to pay') || rawQuery.includes('upi')) {
+        matchedPost =
+          blogCards.find(p => p.id === 'apple-september-event-2026') ||
+          retiredBlogPosts.find(p => p.id === 'upi-tap-to-pay-and-2026-payment-architecture');
+      }
     }
-
     if (!matchedPost) {
       matchedPost =
         blogCards.find(p => p.id === rawQuery || p.id.toLowerCase().includes(rawQuery)) ||

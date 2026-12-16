@@ -54,6 +54,21 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-assistme',
+    date: '2026-12-16',
+    type: 'fix',
+    title: 'AssistMe memory and navigation',
+    summary:
+      'Keep chat history in one tab, choose how long to save it or turn memory off. AssistMe also remembers an early tap while loading and keeps your place as replies arrive.',
+    tags: ['assistme'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    purpose: 'Give visitors control over saved chats and make portfolio pages easier to find.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-visitor-settings',
     date: '2026-12-16',
     type: 'improvement',

@@ -913,6 +913,12 @@ function bindSearchShortcutLoader(moduleLoader, documentRef = document, styleKey
 
 function initOnDemandModules() {
   bindInteractionModuleLoader('chatbot-toggle', chatbotLoader, true, document, ['assistant']);
+  const assistant = document.getElementById('chatbot-toggle');
+  if (assistant?.dataset.openRequested === 'true') {
+    delete assistant.dataset.openRequested;
+    assistant.removeAttribute('aria-busy');
+    assistant.click();
+  }
   bindInteractionModuleLoader('search-toggle', searchLoader, true, document, ['interactive']);
   bindInteractionStyleLoader('menu-btn', ['interactive']);
   bindInteractionStyleLoader('website-share-toggle', ['share']);

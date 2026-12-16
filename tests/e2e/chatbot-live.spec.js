@@ -1,44 +1,27 @@
 import { expect, test } from './helpers/isolated-test.js';
+import { openChatbot, sendChatbotDraft } from './helpers/site.js';
 
-test('test live chatbot on deployed portfolio', async ({ page }) => {
+test('deployed AssistMe returns a completed experience answer from the chat API', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
   const targetUrl =
     process.env.E2E_BASE_URL || 'https://mangeshraut712.github.io/mangeshrautarchive/';
-  console.log(`🌐 Navigating to ${targetUrl} ...`);
-  test.setTimeout(60000);
-  await page.goto(targetUrl, { waitUntil: 'networkidle' });
-
-  console.log('🔍 Locating chatbot toggle button...');
-  const toggleBtn = page.locator('#chatbot-toggle');
-  await expect(toggleBtn).toBeVisible();
-
-  console.log('🖱️ Clicking chatbot toggle button...');
-  await toggleBtn.click();
-
-  console.log('⏳ Waiting for chatbot dialog/widget to open...');
-  const widget = page.locator('#chatbot-widget');
-  await expect(widget).toBeVisible({ timeout: 5000 });
-
-  // Wait for dynamic elements to initialize
-  await page.waitForTimeout(1000);
-
-  console.log('✍️ Typing query: "Tell me about Mangesh\'s software engineering experience"...');
-  const textarea = page.locator('#chatbot-input');
-  await textarea.fill("Tell me about Mangesh's software engineering experience");
-
-  console.log('✈️ Sending message...');
-  await textarea.press('Enter');
-
-  console.log('⏳ Waiting for response streaming...');
-  // We'll wait 12 seconds for the response stream to complete
-  await page.waitForTimeout(12000);
-
-  // Print all messages found
-  const botMessages = page.locator('#chatbot-messages');
-  const allText = await botMessages.innerText();
-  console.log('\n💬 Messages Container Text:\n----------------------------------------');
-  console.log(allText);
-  console.log('----------------------------------------\n');
-
-  // Assert that at least some text other than the welcome message is present
-  expect(allText.length).toBeGreaterThan(50);
+  await page.addInitScript(() => localStorage.setItem('portfolio-analytics-disabled', '1'));
+  await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+  await openChatbot(page);
+  const response = page.waitForResponse(
+    r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/chat'
+  );
+  await sendChatbotDraft(page, "Tell me about Mangesh's software engineering experience");
+  const api = await response;
+  expect(api.ok()).toBe(true);
+  const answer = page
+    .locator(
+      '#chatbot-messages .user-message ~ .assistant-message:not(.streaming):not(.error-message) .message-content'
+    )
+    .last();
+  await expect(answer).toContainText(/IoasiZ|Aramark|Spring Boot/i, { timeout: 65000 });
+  await expect(page.locator('#chatbot-messages')).toHaveAttribute('aria-busy', 'false');
+  expect(await api.text()).toMatch(/IoasiZ|Aramark|Spring Boot/i);
 });

@@ -1,3 +1,13 @@
+import {
+  SETTINGS_KEY,
+  getOrCreateSessionId,
+  readChatSettings,
+  clearSessionMemory,
+  exportChatMemory,
+  saveConversation,
+  loadConversation,
+} from '../chatbot/session-memory.js';
+
 /**
  * Privacy Dashboard & Personal Intelligence Controls
  *
@@ -46,10 +56,7 @@ class PrivacyDashboard {
     };
 
     try {
-      const saved =
-        localStorage.getItem('assistme_privacy_settings:v1') ||
-        localStorage.getItem('assistme_privacy_settings');
-      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
+      return { ...defaults, ...readChatSettings() };
     } catch {
       return defaults;
     }
@@ -57,12 +64,34 @@ class PrivacyDashboard {
 
   saveSettings() {
     try {
-      const serialized = JSON.stringify(this.settings);
-      localStorage.setItem('assistme_privacy_settings:v1', serialized);
-      localStorage.setItem('assistme_privacy_settings', serialized);
+      const previous = this.loadSettings();
+      const bot = window.appleIntelligenceChatbot;
+      const changed = this.settings.memory_enabled !== previous.memory_enabled;
+      const retentionChanged = this.settings.memory_retention !== previous.memory_retention;
+      if ((changed || retentionChanged) && bot?.isProcessing) {
+        this.showToast('Wait for the reply to finish, then save again.');
+        return false;
+      }
+      const saved = retentionChanged && !changed ? loadConversation() : [];
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
+      localStorage.removeItem('assistme_privacy_settings');
+      if (changed) {
+        clearSessionMemory();
+        bot?.clearChat();
+      } else if (retentionChanged) {
+        // Move the current transcript between durable and tab-only storage.
+        clearSessionMemory();
+        if (saved.length) saveConversation(saved);
+        if (bot?.chatAPI) {
+          bot.chatAPI.conversation = loadConversation();
+          bot.chatAPI.sessionId = getOrCreateSessionId();
+        }
+      }
       this.syncWithBackend();
-    } catch (error) {
-      console.error('Failed to save privacy settings:', error);
+      return true;
+    } catch {
+      this.showToast('Could not save settings. Check browser storage.');
+      return false;
     }
   }
 
@@ -177,7 +206,7 @@ class PrivacyDashboard {
               <div class="setting-item">
                 <div class="setting-info">
                   <strong>Conversation Memory</strong>
-                  <p>Preserve dialogue context across turns for natural multi-step conversations.</p>
+                  <p>Changing this switch starts a new chat and clears saved messages. When off, this page keeps context until you reload.</p>
                 </div>
                 <label class="toggle-switch" aria-label="Toggle Conversation Memory">
                   <input type="checkbox" id="memory-enabled" ${this.settings.memory_enabled ? 'checked' : ''}>
@@ -190,10 +219,10 @@ class PrivacyDashboard {
                   <label for="memory-retention">
                     <strong>Memory Retention</strong>
                   </label>
-                  <p>Choose when local conversation history is automatically cleared from your browser.</p>
+                  <p>Choose how long to keep messages. AssistMe removes expired messages when it reads or saves your history.</p>
                 </div>
                 <select id="memory-retention" class="setting-select">
-                  <option value="session" ${this.settings.memory_retention === 'session' ? 'selected' : ''}>Current session only</option>
+                  <option value="session" ${this.settings.memory_retention === 'session' ? 'selected' : ''}>This tab only</option>
                   <option value="7days" ${this.settings.memory_retention === '7days' ? 'selected' : ''}>7 days</option>
                   <option value="30days" ${this.settings.memory_retention === '30days' ? 'selected' : ''}>30 days</option>
                   <option value="forever" ${this.settings.memory_retention === 'forever' ? 'selected' : ''}>Until manually cleared</option>
@@ -346,9 +375,9 @@ class PrivacyDashboard {
     // Save button
     dashboard.querySelector('#save-btn')?.addEventListener('click', () => {
       this.updateSettingsFromUI();
-      this.saveSettings();
+      if (!this.saveSettings()) return;
       this.close();
-      this.showToast('✅ Privacy preferences saved successfully!');
+      this.showToast('Privacy settings saved');
     });
 
     // Data export
@@ -361,12 +390,9 @@ class PrivacyDashboard {
       this.confirmDeleteData();
     });
 
-    // Real-time toggle feedback
-    dashboard.querySelectorAll('input[type="checkbox"]').forEach(toggle => {
-      toggle.addEventListener('change', e => {
-        const key = e.target.id.replace(/-/g, '_');
-        this.settings[key] = e.target.checked;
-      });
+    const memory = dashboard.querySelector('#memory-enabled');
+    memory.addEventListener('change', () => {
+      dashboard.querySelector('#memory-retention').disabled = !memory.checked;
     });
   }
 
@@ -405,10 +431,9 @@ class PrivacyDashboard {
 
       const clientData = {
         exportedAt: new Date().toISOString(),
-        settings: this.settings,
-        chatSession: localStorage.getItem('assistme-chat-session-v1'),
-        sessionId: localStorage.getItem('assistme_session_id'),
         ...backendData,
+        settings: this.loadSettings(),
+        ...exportChatMemory(),
       };
 
       const blob = new Blob([JSON.stringify(clientData, null, 2)], {
@@ -444,8 +469,7 @@ class PrivacyDashboard {
       localStorage.removeItem('assistme_privacy_settings:v1');
       localStorage.removeItem('assistme_privacy_settings');
       localStorage.removeItem('assistme_session_id');
-      localStorage.removeItem('assistme-chat-session-v1');
-      localStorage.removeItem('assistme-chat-session-id-v1');
+      clearSessionMemory();
 
       try {
         await fetch(getApiUrl('/api/personalization/delete'), { method: 'DELETE' });
@@ -480,6 +504,15 @@ class PrivacyDashboard {
     const dashboard = this.ensureMounted();
     if (!dashboard) return;
 
+    // Reload on each open so Cancel and Escape discard unsaved changes.
+    this.settings = this.loadSettings();
+    for (const control of dashboard.querySelectorAll('input, select')) {
+      const value = this.settings[control.id.replace(/-/g, '_')];
+      if (control.type === 'checkbox') control.checked = value;
+      else control.value = value;
+    }
+    dashboard.querySelector('#memory-retention').disabled = !this.settings.memory_enabled;
+
     // 3. Make dashboard visible inside chatbot
     dashboard.classList.remove('hidden');
     dashboard.classList.add('visible');
@@ -511,11 +544,12 @@ class PrivacyDashboard {
 
   showToast(message) {
     const host =
-      document.getElementById('privacy-dashboard') ||
+      (this.isOpen && document.getElementById('privacy-dashboard')) ||
       document.getElementById('chatbot-widget') ||
       document.body;
     const toast = document.createElement('div');
     toast.className = 'privacy-toast';
+    toast.setAttribute('role', 'status');
     toast.textContent = message;
     host.appendChild(toast);
 
@@ -1168,7 +1202,7 @@ class PrivacyDashboard {
 
       .privacy-toast {
         position: absolute !important;
-        bottom: 58px !important;
+        bottom: 96px !important;
         left: 50% !important;
         transform: translateX(-50%) translateY(16px) !important;
         background: rgba(29, 29, 31, 0.94) !important;
@@ -1184,7 +1218,9 @@ class PrivacyDashboard {
         font-size: 0.78rem !important;
         font-weight: 500 !important;
         pointer-events: none !important;
-        white-space: nowrap !important;
+        width: max-content !important;
+        max-width: 90% !important;
+        white-space: normal !important;
       }
 
       .privacy-toast.show {

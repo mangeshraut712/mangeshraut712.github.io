@@ -112,9 +112,9 @@ function inferFollowupContext(assistantText) {
     /\b(tensorflow|pytorch|scikit|ml model|neural|nlp|deep learning|ai|machine learning)\b/.test(t)
   )
     return 'aiml';
-  if (/\b(skill|stack|language|framework|proficient|expertise)\b/.test(t)) return 'skills';
+  if (/\b(skills?|stack|languages?|frameworks?|proficient|expertise)\b/.test(t)) return 'skills';
   if (/\b(experience|role|company|achievement|position|engineer)\b/.test(t)) return 'experience';
-  if (/\b(project|repo|github|built|developed)\b/.test(t)) return 'projects';
+  if (/\b(projects?|repo|github|built|developed)\b/.test(t)) return 'projects';
   if (/\b(degree|university|gpa|education|drexel|pune)\b/.test(t)) return 'education';
   if (/\b(contact|email|linkedin|phone|reach)\b/.test(t)) return 'contact';
   if (/\b(paper|publication|ieee|research)\b/.test(t)) return 'publications';
@@ -1809,13 +1809,8 @@ class AppleIntelligenceChatbot {
     this.showContextAwareness();
     this.syncComposerHeight();
     appleSounds.playNotification();
-    setTimeout(() => {
-      (this.elements.input || this.elements.widget)?.focus({ preventScroll: true });
-      this.syncComposerHeight();
-      // Always open at the latest message — restoreSession now forces follow-bottom.
-      this.scrollEngine?.restoreSession();
-      this.scrollEngine?.jumpToLatest({ announce: false });
-    }, 300);
+    this.scrollEngine?.restoreSession();
+    (this.elements.input || this.elements.widget)?.focus({ preventScroll: true });
   }
 
   announceScroll(_message) {
@@ -1907,6 +1902,7 @@ class AppleIntelligenceChatbot {
   }
 
   commitClearChat({ withUndo = true } = {}) {
+    this.dismissClearUndo();
     this.contactIntake = null;
     const snapshot = {
       html: this.elements.messages?.innerHTML || '',
@@ -2342,7 +2338,7 @@ class AppleIntelligenceChatbot {
 
     // Detect and show agentic action chip (real execution happens in ChatAPI)
     this._agenticChipShown = false;
-    const agenticAction = this.detectAgenticAction(text);
+    const agenticAction = !localUtility && this.detectAgenticAction(text);
     if (agenticAction) {
       this.showAgenticChip(agenticAction);
       this._agenticChipShown = true;
@@ -2586,10 +2582,6 @@ class AppleIntelligenceChatbot {
         },
       });
 
-      if (messageDiv) {
-        messageDiv.classList.remove('streaming');
-      }
-
       // Prefer authoritative final answer (e.g. done.full_content after stream
       // fallback replaced classifier junk) over partial painted chunks.
       const finalAnswer = (response && (response.answer || response.content)) || '';
@@ -2647,6 +2639,7 @@ class AppleIntelligenceChatbot {
       if (fullText) {
         ensureStreamBubble();
         await this.finalizeStreamingContent(contentDiv, fullText, response);
+        messageDiv.classList.remove('streaming');
       }
 
       if (messageDiv)
@@ -3275,7 +3268,8 @@ class AppleIntelligenceChatbot {
     )
       return;
 
-    const ctx = inferFollowupContext(assistantText);
+    const topic = inferFollowupContext(userMessage);
+    const ctx = topic === 'default' ? inferFollowupContext(assistantText) : topic;
     const chips = FOLLOWUP_CHIPS[ctx] || FOLLOWUP_CHIPS.default;
 
     const container = document.createElement('div');

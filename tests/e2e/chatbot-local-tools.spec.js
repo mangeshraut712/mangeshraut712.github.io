@@ -41,6 +41,16 @@ for (const [width, theme] of [
       await sendChatbotDraft(page, prompt);
       await expect(page.locator('.assistant-message').last()).toContainText(answer);
     }
+    for (const [prompt, href] of [
+      ['Where are the case studies?', '/case-studies/'],
+      ['Open the privacy page', '/privacy.html'],
+      ['How do I turn off analytics?', '/privacy.html#analytics'],
+      ['How can I reduce motion?', '/accessibility.html'],
+    ]) {
+      await sendChatbotDraft(page, prompt);
+      const link = page.locator('.assistant-message').last().locator('.message-content a');
+      await expect(link).toHaveAttribute('href', href);
+    }
     expect(inferenceRequests).toBe(0);
     expect(
       await page.evaluate(() => JSON.parse(localStorage.getItem('assistme-chat-rate-v1')).count)

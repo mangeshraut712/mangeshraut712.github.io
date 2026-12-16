@@ -492,7 +492,7 @@ export class ChatScrollEngine {
     if (!messages) return false;
     this.following = true;
     this.activityBelow = false;
-    requestAnimationFrame(() => this.jumpToLatest({ announce: false }));
+    this.scheduleFollow();
     try {
       sessionStorage.removeItem(SESSION_KEY);
     } catch {
