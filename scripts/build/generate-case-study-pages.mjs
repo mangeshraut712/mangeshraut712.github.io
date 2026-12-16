@@ -89,6 +89,7 @@ function renderCaseStudyBody(cs) {
         <div class="case-study-evidence-bar">
           ${cs.prUrl ? `<a href="${escapeHTML(cs.prUrl)}">Merged pull request</a>` : ''}
           ${cs.repoUrl ? `<a href="${escapeHTML(cs.repoUrl)}" target="_blank" rel="noopener noreferrer">Repository</a>` : ''}
+          ${cs.sourceUrl ? `<a href="${escapeHTML(cs.sourceUrl)}" target="_blank" rel="noopener noreferrer">Inspect source</a>` : ''}
           ${cs.demoUrl ? `<a href="${escapeHTML(cs.demoUrl)}" target="_blank" rel="noopener noreferrer">Live demo</a>` : ''}
           ${cs.architectureAnchor ? `<a href="${ASSET_PREFIX}/${escapeHTML(cs.architectureAnchor)}">Architecture</a>` : ''}
           ${cs.blogHref ? `<a href="${ASSET_PREFIX}/${escapeHTML(cs.blogHref)}">Related writing</a>` : ''}

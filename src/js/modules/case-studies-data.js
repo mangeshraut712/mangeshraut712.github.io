@@ -47,6 +47,239 @@ export const flagshipOssProjects = [
   },
 ];
 
+const projectNotes = [
+  {
+    slug: 'gravity',
+    repoName: 'Gravity-SaaS-Agent',
+    title: 'Gravity SaaS Agent',
+    tagline: 'What happens when a customer sends the hundredth message?',
+    source: 'blob/main/apps/dashboard/src/lib/billingPlans.ts',
+    metrics: [
+      ['Plans', '3'],
+      ['Free per month', '100'],
+      ['Pro per month', '5,000'],
+      ['Burst window', '60 s'],
+    ],
+    problem:
+      'A team can run several support agents under one subscription. A per-agent counter would give the same team a fresh allowance every time it adds an agent.',
+    whyExistingFail:
+      'The chat widget sees one conversation. Only the server can count messages across the account.',
+    approach:
+      'The chat route finds the owner, collects the agent IDs and counts message events for the billing month. The gateway also limits bursts over a rolling minute.',
+    tradeoffs:
+      'Counting events keeps usage traceable. Enforcing an exact cap under concurrent requests would require an atomic reservation.',
+    results: [
+      'The Free tier allows 100 messages per month and 10 per minute.',
+      'The plan table also defines the limits for Pro and Business.',
+    ],
+    improvements: ['Test two agents competing for the last available message.'],
+    stack: ['Next.js', 'Supabase', 'TypeScript', 'Express'],
+  },
+  {
+    slug: 'ai-ml-portfolio',
+    repoName: 'ai-ml-portfolio',
+    title: 'Voice activity detection',
+    tagline: 'How much speech detection accuracy survives background noise?',
+    source: 'blob/main/labs/vad/MODEL_CARD.md',
+    metrics: [
+      ['Clean F1', '0.9538'],
+      ['Noisy F1', '0.7739'],
+      ['Frame', '30 ms'],
+      ['Sample rate', '16 kHz'],
+    ],
+    problem:
+      'A voice assistant needs to detect where speech starts and ends. A detector that works in a quiet room can miss speech in a noisy one.',
+    whyExistingFail:
+      'A single average hides the gap between clean and noisy clips. File processing time also includes work outside the classifier.',
+    approach:
+      'I used clips with known speech boundaries, added noise at three levels and scored frame decisions separately. The pipeline denoises audio, runs WebRTC and fills short gaps.',
+    tradeoffs:
+      'Synthetic clips give exact boundaries. Real conversations add interruptions, overlapping voices and uncertain labels.',
+    results: [
+      'Mean F1 fell by 0.1799 on the noisy split.',
+      'The noisy score cleared the 0.75 gate by 0.0239. These figures describe synthetic clips.',
+    ],
+    improvements: ['Compare two independent human annotations on conversational audio.'],
+    stack: ['Python', 'WebRTC', 'NumPy'],
+  },
+  {
+    slug: 'agent-console',
+    repoName: 'agent-console',
+    title: 'Incident Desk',
+    tagline: 'Follow a checkout slowdown from a service alert to the evidence behind a diagnosis.',
+    source: 'blob/main/src/agent/incidents.ts',
+    demoUrl: 'https://mangeshraut712.github.io/agent-console/',
+    metrics: [
+      ['Public mode', 'Replay'],
+      ['Tool types', '4'],
+      ['Model calls in replay', '0'],
+      ['Trace format', 'NDJSON'],
+    ],
+    problem:
+      'A plausible incident summary gives an on-call engineer little help if they cannot trace its claims back to service data.',
+    whyExistingFail:
+      'A final answer alone hides which tools the assistant used and which observations informed the verdict.',
+    approach:
+      'The replay walks through seeded Northwind incidents. The operator can compare service health, log results and runbook guidance with the diagnosis.',
+    tradeoffs:
+      'A fixed trace makes runs repeatable. Live provider quality needs a separate evaluation.',
+    results: [
+      'The static demo works without a model key.',
+      'The scorecard checks the tools used and the evidence named in the verdict.',
+    ],
+    improvements: ['Compare two runs side by side and highlight the first differing tool result.'],
+    stack: ['TypeScript', 'Next.js', 'WebSocket'],
+  },
+  {
+    slug: 'cs336-training',
+    repoName: 'Stanford-CS336',
+    title: 'Training a small language model',
+    tagline:
+      'Two self-study runs show why a loss number needs the training configuration beside it.',
+    source: 'tree/main/assignments/assignment1-basics/artifacts/experiments',
+    metrics: [
+      ['TinyStories loss', '2.068'],
+      ['OWT loss', '5.376'],
+      ['Batch size', '32'],
+      ['Context', '256'],
+    ],
+    problem:
+      'The two runs finished at different validation losses. Which differences in the experiment could explain the gap?',
+    whyExistingFail:
+      'The corpora, tokenizers and training budgets differ. Comparing the final losses alone cannot isolate a cause.',
+    approach:
+      'I saved the training arguments and the final summary for each run. Multiplying batch size by context length gives 8,192 tokens per step.',
+    tradeoffs:
+      'The summaries are small enough to inspect on GitHub. They cannot reconstruct a learning curve between evaluations.',
+    results: [
+      'TinyStories used a 10,000-token vocabulary over 2,500 steps and processed 20,480,000 tokens.',
+      'OpenWebText used a 32,000-token vocabulary over 2,000 steps and processed 16,384,000 tokens.',
+    ],
+    improvements: ['Repeat with a shared tokenizer and matched token budgets.'],
+    stack: ['Python', 'PyTorch', 'BPE'],
+  },
+  {
+    slug: 'merge-guide',
+    repoName: 'mangeshs-merge-guide',
+    title: 'PR triage in the Merge Guide',
+    tagline: 'Decide whether a pull request needs a fix, another review or time.',
+    source: 'blob/main/skills/oss-contribution-insights/scripts/open_pr_triage.py',
+    metrics: [
+      ['Input', 'GitHub'],
+      ['Query', 'GraphQL'],
+      ['Output', 'Triage'],
+      ['Mode', 'Read only'],
+    ],
+    problem:
+      'A pull request with no visible comments can still be waiting on a review or have an incomplete thread list.',
+    whyExistingFail:
+      'A green build says little about whether the reviewer has seen the latest revision.',
+    approach:
+      'The helper reads review decisions and discussion threads alongside checks. It follows result pages and stops with an error if GitHub returns a missing or repeated cursor.',
+    tradeoffs:
+      'Stopping on incomplete data can require another query. It keeps a partial response from looking like a complete list.',
+    results: [
+      'The report distinguishes a pending review from a request for another review after changes.',
+      'Tests cover a normal second page and a cursor that repeats after an intervening page.',
+    ],
+    improvements: ['Show changes since the last triage run.'],
+    stack: ['Python', 'GraphQL', 'GitHub CLI'],
+  },
+  {
+    slug: 'repair-proof',
+    repoName: 'repair-proof',
+    title: 'Repair Proof',
+    tagline: 'Separate a policy decision from proof that a patch works.',
+    source: 'blob/main/docs/evaluation-all.json',
+    metrics: [
+      ['Authored cases', '20'],
+      ['Repairs accepted', '12/12'],
+      ['Unsafe edits rejected', '8/8'],
+      ['Live calls', '0'],
+    ],
+    problem: 'A proposed fix may cite a real log line and still fail to repair the program.',
+    whyExistingFail:
+      'Counting accepted proposals as successful repairs mixes policy decisions with execution results.',
+    approach:
+      'Offline replay checks authored proposals against the fixture and records the decision and citation IDs. The report leaves unmeasured execution and model fields empty.',
+    tradeoffs:
+      'The fixtures are visible in the repository. They support regression testing, while generalization calls for a separate blinded evaluation.',
+    results: [
+      'The policy accepted all 12 repairable fixtures and rejected all eight adversarial fixtures.',
+      'The 20 cases include holdouts. These figures measure policy behavior only.',
+    ],
+    improvements: ['Collect independent before-and-after evidence for a larger set of repairs.'],
+    stack: ['Python', 'FastAPI', 'Pydantic'],
+  },
+  {
+    slug: 'votedine',
+    repoName: 'VoteDine',
+    title: 'VoteDine',
+    tagline: 'Keep a group dinner vote understandable while several people are choosing.',
+    source: 'blob/main/backend/src/socket/handlers.ts',
+    demoUrl: 'https://mangeshraut712.github.io/VoteDine/',
+    metrics: [
+      ['Room code', '8 chars'],
+      ['Updates', 'Socket.IO'],
+      ['Public site', 'Demo'],
+      ['Storage', 'Prisma'],
+    ],
+    problem:
+      'When two diners vote at the same time, each browser needs the same tally for the room.',
+    whyExistingFail:
+      'A counter that only tracks local clicks cannot account for votes from other guests.',
+    approach:
+      'The server updates the vote for the signed-in diner, recomputes the restaurant total and broadcasts the result to the room.',
+    tradeoffs:
+      'The static demo lets visitors try a sample room. Shared voting needs the API, database and socket server.',
+    results: [
+      'Room updates carry a restaurant ID and a vote total.',
+      'The browser can replace a displayed count without adding the same vote twice.',
+    ],
+    improvements: [
+      'Refresh the room after reconnecting and test votes that arrive during the refresh.',
+    ],
+    stack: ['Next.js', 'Socket.IO', 'Prisma'],
+  },
+  {
+    slug: 'assistme-voice',
+    repoName: 'AssistMe-VirtualAssistant',
+    title: 'AssistMe voice sessions',
+    tagline: 'What if microphone permission arrives after the user closes the voice panel?',
+    source: 'blob/main/src/components/features/AdvancedVoiceMode.jsx',
+    demoUrl: 'https://mangeshraut712.github.io/AssistMe-VirtualAssistant/',
+    metrics: [
+      ['Browser UI', 'React'],
+      ['Input', 'Voice'],
+      ['Silence delay', '2.5 s'],
+      ['Test mode', 'Mocked'],
+    ],
+    problem:
+      'A user can close the voice panel while the browser is waiting for microphone permission. The browser may then return an audio stream to a session that has ended.',
+    whyExistingFail: 'Cleanup at close time can only release tracks that already exist.',
+    approach:
+      'I tested a delayed permission response by closing the panel first, then resolving the request with a mock audio track. Session ownership determines whether a callback can use the stream.',
+    tradeoffs:
+      'A simulated browser makes the timing repeatable. Physical microphones and browser permission prompts need device testing.',
+    results: [
+      'The regression test checks that a late track is stopped exactly once.',
+      'A second test checks that late recognition results cannot schedule a new silence timer after stop.',
+    ],
+    improvements: [
+      'Repeat the close and reopen sequence with physical microphones across browsers.',
+    ],
+    stack: ['React', 'Web Speech API', 'Vitest'],
+  },
+].map(study => {
+  const repoUrl = 'https://github.com/mangeshraut712/' + study.repoName;
+  return {
+    ...study,
+    repoUrl,
+    sourceUrl: repoUrl + '/' + study.source,
+    metrics: study.metrics.map(([label, value]) => ({ label, value })),
+  };
+});
+
 export const caseStudies = [
   {
     slug: 'portfolio',
@@ -94,7 +327,7 @@ export const caseStudies = [
     repoName: 'Hindai',
     title: 'HindAI — Grounded Philosophy Assistant',
     tagline: 'Show RAG, don’t claim RAG.',
-    demoUrl: null,
+    demoUrl: 'https://mangeshraut712.github.io/Hindai/',
     repoUrl: 'https://github.com/mangeshraut712/Hindai',
     blogId: 'google-io-2026-developer-insights',
     blogHref: 'blog/google-io-2026-developer-insights.html',
@@ -243,6 +476,7 @@ export const caseStudies = [
     stack: ['Django', 'DRF', 'PostgreSQL', 'React', 'Docker'],
     architectureAnchor: 'systems.html#architecture-build',
   },
+  ...projectNotes,
 ];
 
 const caseStudyBySlug = Object.fromEntries(caseStudies.map(cs => [cs.slug, cs]));
@@ -293,7 +527,12 @@ export function getCaseStudyEvidenceLinks(cs) {
   return [
     { label: 'Repo', href: normalizeExternalUrl(cs.repoUrl) },
     { label: 'Demo', href: normalizeExternalUrl(cs.demoUrl) },
-    { label: 'Architecture', href: sanitizeArchitectureHref(cs.architectureAnchor) },
+    {
+      label: 'Architecture',
+      href: cs.sourceUrl
+        ? getCaseStudyPageHref(cs.slug) + '#architecture'
+        : sanitizeArchitectureHref(cs.architectureAnchor),
+    },
     { label: 'Story', href: cs.slug ? getCaseStudyPageHref(cs.slug) : null },
   ];
 }
@@ -349,7 +588,7 @@ export function getProjectEvidenceLinks(repo) {
   const [repoLink, demoLink, archLink, storyLink] = getCaseStudyEvidenceLinks(cs);
   return {
     repo: repoLink.href || repoUrl,
-    demo: demoLink.href || demoUrl,
+    demo: demoLink.href || (cs.sourceUrl ? null : demoUrl),
     architecture: archLink.href,
     story: storyLink.href,
     blog: cs.blogHref || null,
