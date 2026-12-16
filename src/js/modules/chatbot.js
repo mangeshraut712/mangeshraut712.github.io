@@ -1,3 +1,4 @@
+import { downloadChat, mountChatFind, previousPrompts, recordTurn } from '../chatbot/transcript.js';
 import { mountComposer } from '../chatbot/composer.js';
 import { answerLocalUtility } from '../chatbot/local-tools.js';
 /**
@@ -355,6 +356,7 @@ class AppleIntelligenceChatbot {
       announce: message => this.announceScroll(message),
     });
     this.scrollEngine.bind();
+    this.chatFind = mountChatFind(this.elements, this.scrollEngine);
     this.syncComposerHeight();
     this._viewportBound = false;
     this._onVisualViewport = null;
@@ -524,6 +526,7 @@ class AppleIntelligenceChatbot {
   }
 
   setDraft(text, attachments = []) {
+    this.promptCursor = null;
     this.elements.input.value = text;
     this.pendingAttachments = attachments;
     this.renderAttachPreview();
@@ -1684,6 +1687,8 @@ class AppleIntelligenceChatbot {
     });
 
     const onComposerDraftChange = () => {
+      this.promptCursor = null;
+      this.dismissClearUndo();
       this.autoResizeTextarea(this.elements.input);
       this.syncSendButtonState();
     };
@@ -1698,20 +1703,37 @@ class AppleIntelligenceChatbot {
 
     this.elements.input?.addEventListener('keydown', e => {
       if (
-        e.key === 'ArrowUp' &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown') &&
         !e.isComposing &&
         !e.shiftKey &&
         !e.ctrlKey &&
         !e.metaKey &&
         !e.altKey &&
-        !this.composerHasDraft() &&
         !this.contactIntake &&
         !this.isProcessing &&
-        this.lastUserMessage
+        !this.readingFiles &&
+        !this.isListening &&
+        !this.pendingAttachments.length
       ) {
-        e.preventDefault();
-        this.setDraft(this.lastUserMessage);
-        return;
+        const input = this.elements.input;
+        const cursor = this.promptCursor;
+        const recalling =
+          cursor &&
+          input.value === cursor.prompts[cursor.index] &&
+          input.selectionStart === input.value.length &&
+          input.selectionEnd === input.value.length;
+        if (recalling || (!input.value && e.key === 'ArrowUp')) {
+          const prompts = recalling ? cursor.prompts : previousPrompts(this.elements.messages);
+          if (!prompts.length) return;
+          const index = Math.min(
+            prompts.length - 1,
+            (recalling ? cursor.index : -1) + (e.key === 'ArrowUp' ? 1 : -1)
+          );
+          e.preventDefault();
+          this.setDraft(prompts[index] || '');
+          if (index >= 0) this.promptCursor = { prompts, index };
+          return;
+        }
       }
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
         e.preventDefault();
@@ -1762,9 +1784,26 @@ class AppleIntelligenceChatbot {
         return;
       }
 
+      if (
+        this.isOpen &&
+        !privacyDashboard.isOpen &&
+        !this.isVoiceModeActive() &&
+        this.elements.widget.contains(e.target) &&
+        (e.metaKey || e.ctrlKey) &&
+        !e.shiftKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === 'f'
+      ) {
+        e.preventDefault();
+        this.closePlusMenu();
+        this.closeWritingTools();
+        this.chatFind.open();
+        return;
+      }
       if (e.key === 'Escape' && this.isOpen) {
         if (this.elements.widget?.querySelector('.composer-plus-popover')) {
           this.closePlusMenu();
+          this.elements.plusBtn.focus({ preventScroll: true });
           return;
         }
         if (this.elements.widget?.querySelector('.writing-tools-popover')) {
@@ -1777,6 +1816,10 @@ class AppleIntelligenceChatbot {
           } else {
             void this.toggleVoiceMode();
           }
+          return;
+        }
+        if (this.chatFind.isOpen()) {
+          this.chatFind.close();
           return;
         }
         if (this.activeAskController && !this.activeAskController.signal.aborted) {
@@ -1898,6 +1941,7 @@ class AppleIntelligenceChatbot {
   }
 
   closeWidget() {
+    this.chatFind.close(false);
     this.pauseFollowup();
     // Leave the request busy until its own finally block has run.
     if (this.activeAskController) {
@@ -1917,8 +1961,10 @@ class AppleIntelligenceChatbot {
     }
     this._dictationWanted = false;
     this.dictationHoldActive = false;
-    this.dictationMode = 'idle';
-    this.stopDictation(true);
+    // Typed drafts stay in this widget only. Dismiss any active dictation.
+    if (this.isListening || this.dictationMode !== 'idle') this.stopDictation(true);
+    else this.stopDictationWaveform();
+    this.syncSendButtonState();
     this.hideDictationDock();
     this.setDictationStatus('');
     if (this.isVoiceModeActive()) {
@@ -1968,7 +2014,7 @@ class AppleIntelligenceChatbot {
     btn.setAttribute('title', 'Start a new chat');
     const startNewChat = event => {
       if (event?.button != null && event.button !== 0) return;
-      if (this.isProcessing) return;
+      if (this.isProcessing || this.readingFiles) return;
       this.commitClearChat({ withUndo: true });
     };
     btn.addEventListener('click', startNewChat);
@@ -1982,19 +2028,26 @@ class AppleIntelligenceChatbot {
 
   commitClearChat({ withUndo = true } = {}) {
     this.dismissClearUndo();
-    this.queuedTurn = null;
-    this.syncSendButtonState();
-    this.contactIntake = null;
+    this.chatFind.close(false);
+    this._hydratingTranscript = false;
+    // Preserve the actual buttons, listeners and per-reply retry data for Undo.
     const snapshot = {
-      html: this.elements.messages?.innerHTML || '',
+      nodes: [...this.elements.messages.childNodes],
+      draft: this.elements.input.value,
+      files: this.pendingAttachments,
+      queued: this.queuedTurn,
+      contactIntake: this.contactIntake,
       conversation: this.chatAPI?.conversation ? [...this.chatAPI.conversation] : [],
       history: this.chatAPI?.history ? [...this.chatAPI.history] : [],
       lastUserMessage: this.lastUserMessage,
       messageCount: this.messageCount,
     };
 
+    this.queuedTurn = null;
+    this.contactIntake = null;
+    this.setDraft('');
     if (this.elements.messages) {
-      this.elements.messages.innerHTML = '';
+      this.elements.messages.replaceChildren();
       this.elements.messages.setAttribute('aria-busy', 'false');
       this.scrollEngine?.ensureScrollAnchor();
     }
@@ -2066,7 +2119,13 @@ class AppleIntelligenceChatbot {
 
   restoreClearedChat(snapshot) {
     if (!snapshot || !this.elements.messages) return;
-    this.elements.messages.innerHTML = snapshot.html || '';
+    this.chatFind.close(false);
+    this.dismissWelcomeMessage();
+    this.elements.messages.replaceChildren(...snapshot.nodes);
+    if (!snapshot.nodes.some(node => node.matches?.('.message'))) this.addWelcomeMessage();
+    this.queuedTurn = snapshot.queued;
+    this.contactIntake = snapshot.contactIntake;
+    this.setDraft(snapshot.draft, snapshot.files);
     if (this.chatAPI) {
       this.chatAPI.conversation = snapshot.conversation || [];
       this.chatAPI.history = snapshot.history || [];
@@ -2113,14 +2172,16 @@ class AppleIntelligenceChatbot {
     }
     for (const msg of history) {
       if (msg.role === 'user') {
-        this.addMessage(msg.content, 'user');
+        this.addMessage(msg.content, 'user', { transcript: true });
         continue;
       }
       const messageDiv = this.addMessage('', 'assistant');
       const contentDiv = messageDiv.querySelector('.message-content');
       await this.finalizeStreamingContent(contentDiv, msg.content, null);
+      if (!this._hydratingTranscript) return;
     }
     this.scrollEngine?.jumpToLatest({ announce: false });
+    this.chatFind.refresh();
     this._hydratingTranscript = false;
   }
 
@@ -2231,6 +2292,8 @@ class AppleIntelligenceChatbot {
   // ── Message Sending ──────────────────────
 
   startContactIntake() {
+    this.dismissClearUndo();
+    this.chatFind.close(false);
     if (this.isProcessing) this.stopGeneration();
     if (!this.isOpen) this.openWidget();
     this.dismissWelcomeMessage();
@@ -2418,7 +2481,9 @@ class AppleIntelligenceChatbot {
     appleSounds.playClick();
 
     // Add user message (attachments live inside the same bubble — no second card row)
-    this.addMessage(text, 'user', { images: imagesForTurn });
+    this.dismissClearUndo();
+    this.chatFind.close(false);
+    this.addMessage(text, 'user', { images: imagesForTurn, transcript: true });
 
     // A queued turn or replay must never consume a newer unsent draft.
     if (!turn) this.setDraft('');
@@ -2479,6 +2544,7 @@ class AppleIntelligenceChatbot {
       this.currentTurn = null;
       this._abortedLastAsk = false;
       this.updateRateLimitBadge();
+      this.chatFind.refresh();
       this.finishFollowup(completed);
     }
   }
@@ -2543,6 +2609,7 @@ class AppleIntelligenceChatbot {
       userPrompt: this.lastUserMessage || '',
     });
     contentDiv.innerHTML = rendered.html;
+    recordTurn(contentDiv.closest('.message'), fullText);
     contentDiv.classList.add('siri-intelligence-text');
     markdownService.bindRichInteractions(contentDiv);
 
@@ -2825,6 +2892,7 @@ class AppleIntelligenceChatbot {
           messageDiv.classList.remove('streaming');
           const note = document.createElement('span');
           note.className = 'chat-stopped';
+          recordTurn(messageDiv, fullText + '\n[Stopped]');
           note.textContent = 'Stopped · Partial reply';
           contentDiv.append(document.createElement('br'), note);
         } else {
@@ -2859,7 +2927,7 @@ class AppleIntelligenceChatbot {
           this.updateStatusIndicator(
             typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'local'
           );
-          this.addMessage(offlineText, 'assistant');
+          this.addMessage(offlineText, 'assistant', { transcript: true });
           this.showFollowupChips(offlineText);
           return true;
         }
@@ -3137,6 +3205,7 @@ class AppleIntelligenceChatbot {
     });
 
     messageDiv.classList.remove('streaming');
+    recordTurn(messageDiv, text);
     contentDiv.textContent = text;
 
     const metadata = {
@@ -3283,6 +3352,7 @@ class AppleIntelligenceChatbot {
   addMessage(text, role, options = {}) {
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${role}-message`;
+    if (options.transcript) recordTurn(messageDiv, text);
     messageDiv.dataset.messageId = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const painted = this.elements.messages
       ? [...this.elements.messages.querySelectorAll(':scope > .message')].at(-1)
@@ -3669,11 +3739,6 @@ class AppleIntelligenceChatbot {
     popover.setAttribute('role', 'menu');
     popover.setAttribute('aria-label', 'Add to message');
 
-    const title = document.createElement('div');
-    title.className = 'composer-plus-title';
-    title.textContent = 'Add';
-    popover.appendChild(title);
-
     const items = [
       {
         icon: 'fa-paperclip',
@@ -3699,12 +3764,27 @@ class AppleIntelligenceChatbot {
         label: 'Summarize chat',
         onSelect: () => this.summarizeConversation(),
       },
+      {
+        icon: 'fa-magnifying-glass',
+        label: 'Find in chat',
+        onSelect: () => this.chatFind.open(),
+      },
+      {
+        icon: 'fa-download',
+        label: 'Download chat (.txt)',
+        disabled: !previousPrompts(this.elements.messages).length,
+        onSelect: () => {
+          downloadChat(this.elements.messages);
+          this.elements.plusBtn.focus({ preventScroll: true });
+        },
+      },
     ];
 
     items.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'composer-plus-option';
+      btn.disabled = Boolean(item.disabled);
       btn.setAttribute('role', 'menuitem');
       const icon = document.createElement('i');
       icon.className = TRUSTED_ICON_CLASS.test(item.icon) ? `fas ${item.icon}` : 'fas fa-circle';
@@ -3719,8 +3799,27 @@ class AppleIntelligenceChatbot {
       popover.appendChild(btn);
     });
 
+    const buttons = Array.from(popover.querySelectorAll('button:enabled'));
+    popover.addEventListener('keydown', event => {
+      const index = buttons.indexOf(event.target);
+      const positions = {
+        Home: 0,
+        End: buttons.length - 1,
+        ArrowDown: (index + 1) % buttons.length,
+        ArrowUp: (index + buttons.length - 1) % buttons.length,
+      };
+      if (!Object.hasOwn(positions, event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      buttons[positions[event.key]].focus();
+    });
     this.elements.form?.appendChild(popover);
+    const header = this.elements.widget.querySelector('.chatbot-header');
+    const available =
+      this.elements.form.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 12;
+    popover.style.maxHeight = Math.max(56, available) + 'px';
     this.elements.plusBtn?.setAttribute('aria-expanded', 'true');
+    buttons[0]?.focus({ preventScroll: true });
   }
 
   closePlusMenu() {
@@ -3858,6 +3957,8 @@ class AppleIntelligenceChatbot {
 
   async handleAttachFiles(files) {
     if (!files.length || this.readingFiles || this.contactIntake) return;
+    this.dismissClearUndo();
+    this.promptCursor = null;
     this.readingFiles = true;
     this.syncSendButtonState();
     try {

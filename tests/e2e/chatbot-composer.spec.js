@@ -226,3 +226,150 @@ test('summarizing leaves files staged and out of the summary request', async ({ 
   await expect(page.locator('.assistant-message').last()).toContainText('Summary complete');
   await expect(page.locator('.chatbot-attach-preview')).toContainText('draft.txt');
 });
+
+async function finishReply(page, text) {
+  await page.evaluate(answer => window.finish(answer), text);
+  await expect(page.locator('#chatbot-messages')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('.composer-stop')).toBeHidden();
+}
+
+for (const [width, height, theme] of [
+  [320, 568, 'light'],
+  [768, 1024, 'dark'],
+  [844, 390, 'dark'],
+  [1440, 900, 'light'],
+]) {
+  test('conversation find on ' + width + 'px ' + theme, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(t => localStorage.setItem('theme', t), theme);
+    await start(page, width === 768 ? '/systems.html' : '/');
+    await finishReply(page, 'First **answer** and [details](https://example.com).');
+    const input = page.locator('#chatbot-input');
+    await input.fill('Keep this text');
+    await page.locator('#chatbot-plus-btn').click();
+    const menu = page.locator('.composer-plus-popover');
+    await expect(menu.getByRole('menuitem').first()).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(page.getByRole('menuitem', { name: 'Download chat (.txt)' })).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByRole('menuitem', { name: 'Find in chat' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const find = page.getByRole('textbox', { name: 'Find in chat' });
+    await expect(find).toBeFocused();
+    await find.fill('FIRST');
+    const status = page.locator('.chat-find [role=status]');
+    await expect(status).toHaveText('1 / 2');
+    await expect(page.locator('.chat-find-hit')).toHaveClass(/user-message/);
+    await find.press('Enter');
+    await expect(status).toHaveText('2 / 2');
+    await expect(page.locator('.chat-find-hit')).toHaveClass(/assistant-message/);
+    await find.press('Shift+Enter');
+    await expect(status).toHaveText('1 / 2');
+    await page.getByRole('button', { name: 'Previous match' }).click();
+    await expect(status).toHaveText('2 / 2');
+    await find.fill('First answer');
+    await expect(status).toHaveText('1 / 1');
+    await find.fill('.*[x]');
+    await expect(status).toHaveText('No results');
+    const bar = page.locator('.chat-find');
+    expect(await bar.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await find.press('Escape');
+    await expect(bar).toBeHidden();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('Keep this text');
+    await expect(page.locator('.message-content a[href^="https://example.com"]')).toHaveCount(1);
+    expect(await page.evaluate(() => window.turns.length)).toBe(1);
+  });
+}
+
+test('conversation keeps drafts on close and recalls earlier prompts without replacing edits', async ({
+  page,
+}) => {
+  await start(page);
+  await finishReply(page, 'First answer');
+  await sendChatbotDraft(page, 'Second prompt');
+  await expect(page.locator('.assistant-message.streaming')).toBeVisible();
+  await finishReply(page, 'Another answer');
+  const input = page.locator('#chatbot-input');
+  for (const [key, value] of [
+    ['ArrowUp', 'Second prompt'],
+    ['ArrowUp', 'First question'],
+    ['ArrowDown', 'Second prompt'],
+    ['ArrowDown', ''],
+  ]) {
+    await input.press(key);
+    await expect(input).toHaveValue(value);
+  }
+  await input.press('ArrowUp');
+  await input.press('End');
+  await input.pressSequentially(' revised');
+  await input.press('ArrowUp');
+  await expect(input).toHaveValue('Second prompt revised');
+  await page.locator('.chatbot-close-btn').click();
+  await openChatbot(page);
+  await expect(input).toHaveValue('Second prompt revised');
+  await input.press('Control+f');
+  await expect(page.locator('.chat-find input')).toBeFocused();
+  await page.locator('.chat-find input').fill('Another answer');
+  await page.locator('#chatbot-clear-btn').click();
+  await expect(input).toHaveValue('');
+  await expect(page.locator('.chat-find')).toBeHidden();
+  await page.locator('.chatbot-clear-undo-btn').click();
+  await expect(input).toHaveValue('Second prompt revised');
+  await page.getByRole('button', { name: 'Regenerate', exact: true }).first().click();
+  await expect.poll(() => page.evaluate(() => window.turns.length)).toBe(3);
+  expect(await page.evaluate(() => window.turns.at(-1).message)).toBe('First question');
+  await finishReply(page, 'Replayed');
+  await page.locator('#chatbot-clear-btn').click();
+  await input.fill('My new draft');
+  await expect(page.locator('.chatbot-clear-undo-btn')).toHaveCount(0);
+});
+
+test('conversation download contains only sent chat text and excludes contact intake', async ({
+  page,
+}) => {
+  await start(page);
+  await finishReply(page, 'Hello, café 👋');
+  await page.locator('#chatbot-input').fill('Unsent private note');
+  const downloadText = async () => {
+    await page.locator('#chatbot-plus-btn').click();
+    const received = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: 'Download chat (.txt)' }).click();
+    const file = await received;
+    expect(file.suggestedFilename()).toMatch(/^AssistMe-.*\.txt$/);
+    const stream = await file.createReadStream();
+    const chunks = [];
+    for await (const chunk of stream) chunks.push(chunk);
+    return Buffer.concat(chunks).toString('utf8');
+  };
+  const expected = 'You\nFirst question\n\nAssistMe\nHello, café 👋\n';
+  expect(await downloadText()).toBe(expected);
+  await page.evaluate(() => window.appleIntelligenceChatbot.startContactIntake());
+  await sendChatbotDraft(page, 'Private contact topic');
+  await expect(page.locator('.user-message').last()).toContainText('Private contact topic');
+  expect(await downloadText()).toBe(expected);
+  await page.locator('#chatbot-clear-btn').click();
+  await page.locator('#chatbot-plus-btn').click();
+  await expect(page.getByRole('menuitem', { name: 'Download chat (.txt)' })).toBeDisabled();
+});
+
+test('conversation search during streaming does not stop the response or consume a queued draft', async ({
+  page,
+}) => {
+  await start(page);
+  await sendChatbotDraft(page, 'Please wait');
+  await page.locator('#chatbot-input').press('Meta+f');
+  const find = page.locator('.chat-find input');
+  await expect(find).toBeFocused();
+  await find.fill('First question');
+  await expect(page.locator('.chat-find-hit')).toHaveCount(1);
+  await find.press('Escape');
+  await expect(page.locator('.composer-stop')).toBeVisible();
+  await expect(page.locator('.chat-queue')).toContainText('Queued');
+  await page.locator('.composer-stop').click();
+  await expect(page.locator('.chat-queue')).toContainText('Paused');
+  await page.locator('#chatbot-clear-btn').click();
+  await page.locator('.chatbot-clear-undo-btn').click();
+  await expect(page.locator('.chat-queue')).toContainText('Paused');
+  expect(await page.evaluate(() => window.turns.length)).toBe(1);
+});

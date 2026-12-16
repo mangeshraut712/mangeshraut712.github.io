@@ -3760,15 +3760,6 @@ html.dark .composer-plus-popover {
   box-shadow: var(--ui-shadow-floating);
 }
 
-.composer-plus-title {
-  padding: 6px 10px 4px;
-  font-size: 12px;
-  font-weight: var(--ui-weight-medium);
-  letter-spacing: 0.04em;
-  text-transform: none;
-  color: #86868b;
-}
-
 .composer-plus-option {
   display: flex;
   align-items: center;
@@ -5533,4 +5524,100 @@ html[data-theme='dark'] .btn-secondary:hover {
 #chatbot-widget .chatbot-attach-preview {
   max-height: min(132px, 16dvh);
   margin-bottom: 6px;
+}
+
+#chatbot-widget .composer-plus-popover {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+
+#chatbot-widget .composer-plus-option,
+#chatbot-widget .chatbot-clear-undo-btn {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+#chatbot-widget .chat-find {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 7px 8px 7px 12px;
+  border-bottom: 1px solid var(--ui-control-border);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+#chatbot-widget .chat-find[hidden] {
+  display: none;
+}
+
+#chatbot-widget .chat-find input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 12px;
+  border: 1px solid var(--ui-control-border);
+  font: inherit;
+  font-size: 16px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+#chatbot-widget .chat-find [role='status'] {
+  padding-inline: 9px 3px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  max-width: 56px;
+  color: var(--ui-text-secondary);
+  text-align: center;
+}
+
+#chatbot-widget .chat-find button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--ui-text);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#chatbot-widget .chat-find button:enabled:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+#chatbot-widget .chat-find button:disabled,
+#chatbot-widget .composer-plus-option:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#chatbot-widget .chat-find :focus-visible,
+#chatbot-widget .chat-find-hit > .message-content {
+  outline: 2px solid var(--ui-accent) !important;
+  outline-offset: 2px;
+}
+
+::highlight(assistme-match) {
+  color: var(--ui-surface);
+  background: var(--ui-text);
+}
+
+@media (max-height: 600px) {
+  #chatbot-widget .composer-plus-popover {
+    padding-block: 3px;
+    gap: 0;
+  }
+}
+
+@media (max-height: 540px) and (min-width: 530px) {
+  #chatbot-widget .composer-plus-popover {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    right: 12px;
+  }
 }

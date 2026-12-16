@@ -54,6 +54,21 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-chat-history',
+    date: '2026-12-16',
+    type: 'improvement',
+    title: 'Find messages and reuse earlier questions',
+    summary:
+      'Use the plus menu to find a message or download the current chat as text. Press Up in an empty message field to recall earlier questions and Down to return to a blank draft.',
+    tags: ['assistme'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    purpose: 'Keep the conversation usable when you close the chat or undo a new chat.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-composer',
     date: '2026-12-16',
     type: 'improvement',
