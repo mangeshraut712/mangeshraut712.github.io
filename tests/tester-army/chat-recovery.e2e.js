@@ -39,11 +39,17 @@ test('chat Stop cancels pending generation and restores composer', async ({ app,
   });
   await browser.locator('#chatbot-input').fill('Explain the detailed architecture choices');
   await browser.locator('#chatbot-input').press('Enter');
+  const stop = browser.locator('.composer-stop');
+  await expect(stop).toBeVisible();
+  await expect(stop).toHaveAttribute('aria-label', 'Stop generating');
+  await browser.locator('#chatbot-input').fill('Unsent follow-up');
   await expect(browser.locator('.chatbot-send-btn')).toHaveAttribute(
     'aria-label',
-    'Stop generating'
+    'Queue follow-up'
   );
-  await browser.locator('.chatbot-send-btn').tap();
+  await stop.tap();
+  await expect(stop).toBeHidden();
   await expect(browser.locator('.chatbot-send-btn')).toHaveAttribute('aria-label', 'Send message');
+  await expect(browser.locator('#chatbot-input')).toHaveValue('Unsent follow-up');
   await expect(browser.locator('#chatbot-input')).toHaveAttribute('aria-busy', 'false');
 });
