@@ -54,6 +54,22 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-work-evidence-crosscheck',
+    date: '2026-12-16',
+    type: 'fix',
+    title: 'Current contribution evidence and submission status',
+    summary:
+      'Synchronized the local contribution snapshot with the live GitHub record, clarified the $300 bounty award and added the confirmed Codex challenge submission with results pending.',
+    tags: ['design'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'GPT-6.1 Sol / Codex',
+    purpose: 'Cross-check project, open-source, hackathon and bounty claims against their sources.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-sitewide-formatting-review',
     date: '2026-12-16',
     type: 'fix',
