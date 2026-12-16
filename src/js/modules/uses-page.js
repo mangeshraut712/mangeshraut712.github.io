@@ -73,14 +73,14 @@ function renderFeatured() {
   el.innerHTML = featured
     .map(
       item => `
-      <article class="uses-featured-card" data-category="${escapeHtml(item.categoryId)}" tabindex="0" role="button">
+      <div class="uses-featured-card" data-category="${escapeHtml(item.categoryId)}" tabindex="0" role="button">
         <div class="uses-featured-card__meta">
           <span class="uses-pill uses-pill--accent">${escapeHtml(item.tag || 'Featured')}</span>
           <span class="uses-featured-card__cat">${escapeHtml(item.category)}</span>
         </div>
         <h4 class="uses-featured-card__name">${escapeHtml(item.name)}</h4>
         <p class="uses-featured-card__note">${escapeHtml(item.note || '')}</p>
-      </article>`
+      </div>`
     )
     .join('');
 }

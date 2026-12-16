@@ -3471,8 +3471,7 @@ html.dark #projects .gh-contrib__year.is-active {
 }
 
 #projects .gh-contrib.is-loading .gh-contrib__main {
-  opacity: 0.55;
-  transition: opacity 0.2s ease;
+  opacity: 1;
 }
 
 /* ---- Responsive ---- */

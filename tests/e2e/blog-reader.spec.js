@@ -101,6 +101,9 @@ for (const post of blogPosts) {
           .filter(id => !document.getElementById(id))
       );
     expect(missingAnchors).toEqual([]);
+    await expect(page.locator('.article-table-hint')).toHaveCount(
+      await page.locator('.article-table-wrap').count()
+    );
     for (const width of [375, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const theme of ['light', 'dark']) {
@@ -113,6 +116,35 @@ for (const post of blogPosts) {
           await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           `${width} ${theme}`
         ).toBe(true);
+        for (const wrapper of await page.locator('.article-table-wrap').all()) {
+          await expect
+            .poll(() =>
+              wrapper.evaluate(node => {
+                const hint = node.querySelector('.article-table-hint');
+                const overflows = node.scrollWidth > node.clientWidth + 1;
+                const caption = node.querySelector('caption span')?.getBoundingClientRect();
+                const region = node.getBoundingClientRect();
+                return (
+                  (!caption ||
+                    (caption.left >= region.left && caption.right <= region.right + 1)) &&
+                  hint.hidden === !overflows &&
+                  (!overflows || node.getAttribute('aria-describedby').includes(hint.id))
+                );
+              })
+            )
+            .toBe(true);
+          if (
+            width === 375 &&
+            (await wrapper.evaluate(node => node.scrollWidth > node.clientWidth + 1))
+          ) {
+            await wrapper.focus();
+            await wrapper.evaluate(node => (node.scrollLeft = 0));
+            await page.keyboard.press('ArrowRight');
+            await expect.poll(() => wrapper.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+            await page.keyboard.press('ArrowLeft');
+            await expect.poll(() => wrapper.evaluate(node => node.scrollLeft)).toBe(0);
+          }
+        }
         if (
           width === 375 &&
           ['openai-skydive-computer-use-2026', 'google-gemini-agent-2026'].includes(post.id)

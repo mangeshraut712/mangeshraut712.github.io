@@ -31,7 +31,7 @@ test.describe('Engineering evidence dashboard', () => {
     await waitForSystemsReady(page);
 
     await expect(page).toHaveTitle(/Systems/i);
-    await expect(page.locator('h1')).toContainText(/build, ship, think/i);
+    await expect(page.locator('h1')).toHaveText('How this portfolio works');
 
     for (const id of sectionIds) {
       await expect(page.locator(`#${id}`)).toBeAttached();

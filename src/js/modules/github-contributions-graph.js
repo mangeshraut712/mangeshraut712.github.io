@@ -846,11 +846,17 @@ async function selectYear(year) {
   const heading = document.getElementById('gh-contrib-heading');
   if (heading) heading.textContent = `Loading ${year}…`;
   const root = document.getElementById('gh-contrib');
-  if (root) root.classList.add('is-loading');
+  if (root) {
+    root.classList.add('is-loading');
+    root.setAttribute('aria-busy', 'true');
+  }
   document.getElementById('gh-contrib-retry').hidden = true;
   const data = await fetchYear(year);
   if (state.year !== year) return; // superseded by a newer click
-  if (root) root.classList.remove('is-loading');
+  if (root) {
+    root.classList.remove('is-loading');
+    root.setAttribute('aria-busy', 'false');
+  }
   if (!data) {
     state.activeData = null;
     document.getElementById('gh-contrib-retry').hidden = false;

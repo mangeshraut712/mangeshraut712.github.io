@@ -72,6 +72,18 @@ body.blog-standalone-page .article-figure figcaption {
   text-align: left;
 }
 
+body.blog-standalone-page .article-table-hint {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--ui-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 body.blog-standalone-page .blog-reading-progress {
   width: 100%;
   transform: scaleX(0);
@@ -329,8 +341,13 @@ body.blog-standalone-page .article-code-copy-btn {
     padding: 0.875rem 0.5rem;
   }
 
+  body.blog-standalone-page .article-table-wrap {
+    container-type: inline-size;
+  }
+
   body.blog-standalone-page .article-table caption span {
-    width: auto;
+    left: 0.5rem;
+    width: min(100%, 100cqi - 1rem);
   }
 
   .blog-discovery {

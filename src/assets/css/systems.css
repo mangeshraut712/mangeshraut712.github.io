@@ -2518,6 +2518,10 @@ body.case-study-standalone :is(.case-study-video-link, .systems-footer-links a) 
 }
 
 @media (width <= 900px) {
+  .case-study-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .systems-hero-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2737,10 +2741,6 @@ body.case-study-standalone :is(.case-study-video-link, .systems-footer-links a) 
   .systems-evidence-card,
   .systems-case-flow {
     padding: 0.95rem;
-  }
-
-  .case-study-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .case-study-header h1 {

@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-sitewide-formatting-review',
+    date: '2026-12-16',
+    type: 'fix',
+    title: 'Clear tables and consistent page formatting',
+    summary:
+      'A full page review corrected tablet case-study metrics, mobile Monitor rows, calendar and selected-tab contrast, and contribution text during refresh. Wide article tables now explain horizontal scrolling. Systems and Uses controls have valid roles, and assistant-only typography no longer changes page headings.',
+    tags: ['design', 'blog', 'monitor'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    model: 'GPT-6 / Codex',
+    ide: 'Codex',
+    purpose: 'Audit every page, article and case study across responsive sizes and both themes.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-mobile-article-tables',
     date: '2026-12-16',
     type: 'fix',

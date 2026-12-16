@@ -4900,30 +4900,20 @@ html[data-theme='dark'] .privacy-content::-webkit-scrollbar-thumb {
   padding: 0 4px 6px 4px !important;
 }
 
-.section-title {
+.privacy-section .section-title {
   margin: 0 !important;
   font-size: 0.78rem !important;
   font-weight: var(--ui-weight-medium) !important;
-  color: #6e6e73 !important;
+  color: var(--ui-text-secondary) !important;
   text-transform: none !important;
   letter-spacing: 0.04em !important;
 }
 
-html.dark .section-title,
-html[data-theme='dark'] .section-title {
-  color: #98989d !important;
-}
-
-.section-desc {
-  color: #86868b !important;
+.privacy-section .section-desc {
+  color: var(--ui-text-secondary) !important;
   font-size: 0.74rem !important;
   margin: 2px 0 0 0 !important;
   line-height: 1.35 !important;
-}
-
-html.dark .section-desc,
-html[data-theme='dark'] .section-desc {
-  color: #8e8e93 !important;
 }
 
 .privacy-card {

@@ -980,9 +980,11 @@ html.dark body #contact .card-tag.tag-orange {
 }
 
 html body #contact .card-tag.tag-purple {
+  --contact-tag-text: #7f32a8;
+
   background: rgba(175, 82, 222, 0.1) !important;
-  color: #af52de !important;
-  -webkit-text-fill-color: #af52de !important;
+  color: var(--contact-tag-text) !important;
+  -webkit-text-fill-color: var(--contact-tag-text) !important;
   border: 1px solid rgba(175, 82, 222, 0.22) !important;
 }
 

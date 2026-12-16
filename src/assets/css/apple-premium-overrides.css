@@ -1257,7 +1257,7 @@ html.dark .day-cell:hover:not(.empty, .selected, .today) {
 }
 
 .day-cell.today {
-  background: #ff3b30 !important;
+  background: var(--ui-critical-action) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   font-weight: var(--ui-weight-medium) !important;
@@ -1265,7 +1265,7 @@ html.dark .day-cell:hover:not(.empty, .selected, .today) {
 }
 
 html.dark .day-cell.today {
-  background: #ff453a !important;
+  background: var(--ui-critical-action) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   box-shadow: none !important;
@@ -1281,7 +1281,7 @@ html.dark .day-cell.today {
 }
 
 html.dark .day-cell.selected:not(.today) {
-  background: #0a84ff !important;
+  background: var(--ui-action) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   box-shadow: none !important;
@@ -1925,9 +1925,9 @@ html.dark .empty-state-title {
 }
 
 .empty-action-btn {
-  background: rgba(0, 113, 227, 0.08);
-  color: #0071e3;
-  border: 1px solid rgba(0, 113, 227, 0.2);
+  background: var(--ui-surface);
+  color: var(--ui-accent);
+  border: 1px solid var(--ui-control-border);
   padding: 6px 14px;
   border-radius: 9999px;
   font-size: 0.75rem;
@@ -1940,23 +1940,23 @@ html.dark .empty-state-title {
 }
 
 .empty-action-btn:hover {
-  background: #0071e3;
-  color: #ffffff;
-  border-color: #0071e3;
-  transform: translateY(-1px);
+  background: var(--ui-action);
+  color: var(--ui-on-accent);
+  border-color: var(--ui-action);
+  transform: none;
   box-shadow: none;
 }
 
 html.dark .empty-action-btn {
-  background: #000000 !important;
-  color: #2997ff !important;
-  border-color: rgba(41, 151, 255, 0.45) !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-accent) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
 html.dark .empty-action-btn:hover {
-  background: #0a84ff;
-  color: #ffffff;
-  border-color: #0a84ff;
+  background: var(--ui-action) !important;
+  color: var(--ui-on-accent) !important;
+  border-color: var(--ui-action) !important;
   box-shadow: none;
 }
 

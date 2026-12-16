@@ -271,3 +271,11 @@ Exact model variant, reasoning mode, and token usage: unavailable.
 ### Public calendar and compact chat
 
 Hide Panchang unless all daily fields match today and the official source. Keep sync timestamps, browser-storage implementation notes, and owner sign-in links out of the public calendar. AssistMe shows a single set of response actions; model and source details expand on demand. No public routing, billing, or token telemetry. The launcher hides while chat is open and the composer uses one focus ring.
+
+### Responsive reading and data views
+
+Keep article tables inside their rounded border. Let simple tables wrap. For wide data, keep the scroll hint visible while moving between columns and hide it when all columns fit. Case study metrics use two columns through 900px so long values stay together. In the mobile Monitor layout, wrap response charts within the value column.
+
+Scope assistant typography to its own panels. Check both the text and nested icons on filled controls, including selected calendar days and active Monitor tabs. Keep contribution values legible while fetching another year and expose the loading state with `aria-busy`.
+
+See the [site formatting review](qa/site-format-review-2026-12-16.md) for the browser checks.
