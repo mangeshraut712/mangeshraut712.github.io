@@ -441,6 +441,13 @@ html.high-contrast {
     border-color: var(--ui-control-border) !important;
     transform: none !important;
   }
+  #chatbot-input-wrapper:has(#chatbot-input:focus-visible) {
+    outline: 2px solid var(--ui-accent) !important;
+    outline-offset: 1px !important;
+  }
+  #chatbot-input:focus-visible {
+    outline: none !important;
+  }
   :where(#chatbot-typing-indicator) {
     padding: 8px 0 !important;
     min-height: 0 !important;

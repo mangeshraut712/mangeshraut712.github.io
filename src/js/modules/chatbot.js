@@ -1,3 +1,4 @@
+import { mountComposer } from '../chatbot/composer.js';
 import { answerLocalUtility } from '../chatbot/local-tools.js';
 /**
  * Apple Intelligence Chatbot — 2026 Premium Edition
@@ -370,6 +371,12 @@ class AppleIntelligenceChatbot {
     this.initVoiceRecognition();
     this.initRealtimeVoice();
     this.initVoiceMode();
+    this.updateComposer = mountComposer(this.elements, {
+      stop: () => this.stopGeneration(),
+      edit: () => this.takeFollowup(true),
+      remove: () => this.takeFollowup(false),
+      resize: () => this.autoResizeTextarea(this.elements.input),
+    });
     this.bindEvents();
     this.ensureStatusIndicator();
     void this.hydrateTranscript();
@@ -495,47 +502,78 @@ class AppleIntelligenceChatbot {
   }
 
   setComposerBusy(busy) {
-    const sendBtn = this.elements.sendBtn;
-    const input = this.elements.input;
-    if (sendBtn) {
-      sendBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
-      sendBtn.classList.toggle('is-busy', Boolean(busy));
-      sendBtn.classList.toggle('is-stop', Boolean(busy));
-      sendBtn.setAttribute('aria-label', busy ? 'Stop generating' : 'Send message');
-      sendBtn.title = busy ? 'Stop generating' : 'Send message';
-      const icon = sendBtn.querySelector('i');
-      if (icon) {
-        icon.className = busy ? 'fas fa-stop' : 'fas fa-arrow-up';
-      }
-    }
-    if (input) {
-      input.setAttribute('aria-busy', busy ? 'true' : 'false');
-    }
-    if (!busy) this.syncSendButtonState();
+    this.elements.input?.setAttribute('aria-busy', String(busy));
+    this.syncSendButtonState();
   }
 
   composerHasDraft() {
-    const text = this.normalizeInput(this.elements.input?.value);
-    return Boolean(text) || Boolean(this.pendingAttachments?.length);
+    return Boolean(
+      this.normalizeInput(this.elements.input?.value) || this.pendingAttachments?.length
+    );
   }
 
   syncSendButtonState() {
-    const sendBtn = this.elements.sendBtn;
-    if (!sendBtn) return;
-    if (this.isProcessing) {
-      sendBtn.disabled = false;
-      sendBtn.classList.remove('is-empty');
+    this.updateComposer?.({
+      busy: this.isProcessing,
+      canQueue: this.acceptsFollowup,
+      pending: this.queuedTurn,
+      hasDraft: this.composerHasDraft(),
+      readingFiles: this.readingFiles,
+      cancellable: Boolean(this.activeAskController && !this.activeAskController.signal.aborted),
+    });
+  }
+
+  setDraft(text, attachments = []) {
+    this.elements.input.value = text;
+    this.pendingAttachments = attachments;
+    this.renderAttachPreview();
+    this.autoResizeTextarea(this.elements.input);
+    this.syncSendButtonState();
+    this.syncComposerHeight();
+  }
+
+  takeFollowup(edit) {
+    if (!this.queuedTurn || (edit && this.composerHasDraft())) return;
+    const turn = this.queuedTurn;
+    this.queuedTurn = null;
+    if (edit) this.setDraft(turn.text, turn.attachments);
+    this.syncSendButtonState();
+    this.syncComposerHeight();
+    this.elements.input.focus({ preventScroll: true });
+  }
+
+  pauseFollowup() {
+    if (this.queuedTurn) this.queuedTurn.auto = false;
+    this.acceptsFollowup = false;
+    this.syncSendButtonState();
+  }
+
+  finishFollowup(completed) {
+    const next = this.queuedTurn;
+    if (
+      !completed ||
+      !this.isOpen ||
+      this.contactIntake ||
+      privacyDashboard.isOpen ||
+      !next?.auto ||
+      (this.getRemainingQueries() <= 0 &&
+        (next.attachments.length || !answerLocalUtility(next.text)))
+    ) {
+      this.pauseFollowup();
       return;
     }
-    const hasDraft = this.composerHasDraft();
-    sendBtn.disabled = !hasDraft;
-    sendBtn.classList.toggle('is-empty', !hasDraft);
+    this.queuedTurn = null;
+    this.syncSendButtonState();
+    this.syncComposerHeight();
+    void this.handleSendMessage(next);
   }
 
   stopGeneration() {
     if (!this.activeAskController) return;
     try {
       this.activeAskController.abort();
+      this.pauseFollowup();
+      this.elements.input?.focus({ preventScroll: true });
     } catch {
       // ignore
     }
@@ -1618,7 +1656,26 @@ class AppleIntelligenceChatbot {
       event.stopPropagation();
       this.togglePlusMenu();
     });
-    this.elements.attachInput?.addEventListener('change', e => this.handleAttachFiles(e));
+    this.elements.attachInput?.addEventListener('change', event => {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      void this.handleAttachFiles(files);
+    });
+    const composer = this.elements.form;
+    composer?.addEventListener('dragover', event => {
+      if (!event.dataTransfer?.types.includes('Files')) return;
+      event.preventDefault();
+      composer.classList.add('has-file-drag');
+    });
+    composer?.addEventListener('dragleave', event => {
+      if (!composer.contains(event.relatedTarget)) composer.classList.remove('has-file-drag');
+    });
+    composer?.addEventListener('drop', event => {
+      composer.classList.remove('has-file-drag');
+      if (!event.dataTransfer?.files.length) return;
+      event.preventDefault();
+      void this.handleAttachFiles(Array.from(event.dataTransfer.files));
+    });
 
     this.elements.form?.addEventListener('submit', e => {
       e.preventDefault();
@@ -1632,11 +1689,30 @@ class AppleIntelligenceChatbot {
     };
     this.elements.input?.addEventListener('input', onComposerDraftChange);
     this.elements.input?.addEventListener('change', onComposerDraftChange);
-    this.elements.input?.addEventListener('paste', () => {
-      queueMicrotask(onComposerDraftChange);
+    this.elements.input?.addEventListener('paste', event => {
+      const files = Array.from(event.clipboardData?.files || []);
+      if (!files.length) return;
+      event.preventDefault();
+      void this.handleAttachFiles(files);
     });
 
     this.elements.input?.addEventListener('keydown', e => {
+      if (
+        e.key === 'ArrowUp' &&
+        !e.isComposing &&
+        !e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !this.composerHasDraft() &&
+        !this.contactIntake &&
+        !this.isProcessing &&
+        this.lastUserMessage
+      ) {
+        e.preventDefault();
+        this.setDraft(this.lastUserMessage);
+        return;
+      }
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -1701,6 +1777,10 @@ class AppleIntelligenceChatbot {
           } else {
             void this.toggleVoiceMode();
           }
+          return;
+        }
+        if (this.activeAskController && !this.activeAskController.signal.aborted) {
+          this.stopGeneration();
           return;
         }
         this.closeWidget();
@@ -1818,17 +1898,16 @@ class AppleIntelligenceChatbot {
   }
 
   closeWidget() {
-    // Abort any in-flight chat stream so reopen is not stuck on isProcessing
+    this.pauseFollowup();
+    // Leave the request busy until its own finally block has run.
     if (this.activeAskController) {
       try {
         this.activeAskController.abort();
       } catch {
         // ignore
       }
-      this.activeAskController = null;
     }
-    this.isProcessing = false;
-    this.setComposerBusy(false);
+    this.syncSendButtonState();
     this.hideTypingIndicator?.();
     this.scrollEngine?.saveSession();
     this.closeWritingTools();
@@ -1903,6 +1982,8 @@ class AppleIntelligenceChatbot {
 
   commitClearChat({ withUndo = true } = {}) {
     this.dismissClearUndo();
+    this.queuedTurn = null;
+    this.syncSendButtonState();
     this.contactIntake = null;
     const snapshot = {
       html: this.elements.messages?.innerHTML || '',
@@ -2022,7 +2103,8 @@ class AppleIntelligenceChatbot {
       return;
     }
     this.dismissWelcomeMessage();
-    if (history.some(msg => msg.role === 'user')) {
+    this.lastUserMessage = history.findLast(msg => msg.role === 'user')?.content || '';
+    if (this.lastUserMessage) {
       const marker = document.createElement('div');
       marker.className = 'chat-transcript-resume';
       marker.setAttribute('role', 'separator');
@@ -2252,7 +2334,20 @@ class AppleIntelligenceChatbot {
     );
   }
 
-  async handleSendMessage() {
+  async handleSendMessage(turn = null) {
+    if (this.readingFiles && !turn) return;
+    if (this.isProcessing) {
+      if (!turn && this.acceptsFollowup && !this.queuedTurn && this.composerHasDraft()) {
+        this.queuedTurn = {
+          text: this.normalizeInput(this.elements.input.value) || 'Describe the attached files.',
+          attachments: [...this.pendingAttachments],
+          auto: true,
+        };
+        this.setDraft('');
+        this.elements.input.focus({ preventScroll: true });
+      }
+      return;
+    }
     // Sending must dismiss dictation review — do not re-enter review via stopDictation(false)
     this._dictationWanted = false;
     this.dictationHoldActive = false;
@@ -2275,30 +2370,27 @@ class AppleIntelligenceChatbot {
     this.elements.inputWrapper?.classList.remove('dictating');
     this.elements.input?.classList.remove('dictating');
 
-    // ChatGPT-style: tap send while generating → Stop
-    if (this.isProcessing) {
-      this.stopGeneration();
-      return;
-    }
-
     if (this.isVoiceModeActive()) {
       this.addErrorMessage('End Voice Mode before sending a typed message.');
       return;
     }
 
+    const imagesForTurn = turn?.attachments ?? [...this.pendingAttachments];
     const text =
+      turn?.text ||
       this.normalizeInput(this.elements.input?.value) ||
-      (this.pendingAttachments?.length ? 'Describe the attached files.' : '');
+      (imagesForTurn.length ? 'Describe the attached files.' : '');
     if (!text) return;
 
     if (this.contactIntake) {
+      if (turn) return;
       await this.handleContactIntakeInput(text);
       return;
     }
 
     // Check rate limit first
     const remaining = this.getRemainingQueries();
-    const localUtility = !this.pendingAttachments?.length && answerLocalUtility(text);
+    const localUtility = !imagesForTurn.length && answerLocalUtility(text);
     if (remaining <= 0 && !localUtility) {
       this.addErrorMessage(
         `You have reached the daily estimate of ${this.maxSessionMessages} free AI messages. Please try again later.`
@@ -2313,13 +2405,12 @@ class AppleIntelligenceChatbot {
     }
 
     this.dismissWelcomeMessage();
+    this.acceptsFollowup = !this.queuedTurn;
     this.isProcessing = true;
     this.setComposerBusy(true);
     this.lastUserMessage = text;
     this.retryCount = 0;
-    const imagesForTurn = [...(this.pendingAttachments || [])];
-    this.pendingAttachments = [];
-    this.renderAttachPreview();
+    this.currentTurn = { text, attachments: imagesForTurn };
     if (this.elements.rateStatus) this.elements.rateStatus.textContent = '';
     this.removeFollowupChips();
     this.closeWritingTools();
@@ -2329,16 +2420,13 @@ class AppleIntelligenceChatbot {
     // Add user message (attachments live inside the same bubble — no second card row)
     this.addMessage(text, 'user', { images: imagesForTurn });
 
-    // Clear input
-    if (this.elements.input) {
-      this.elements.input.value = '';
-      this.autoResizeTextarea(this.elements.input);
-    }
+    // A queued turn or replay must never consume a newer unsent draft.
+    if (!turn) this.setDraft('');
     this.dictationBase = '';
 
     // Detect and show agentic action chip (real execution happens in ChatAPI)
     this._agenticChipShown = false;
-    const agenticAction = !localUtility && this.detectAgenticAction(text);
+    const agenticAction = !turn?.repeat && !localUtility && this.detectAgenticAction(text);
     if (agenticAction) {
       this.showAgenticChip(agenticAction);
       this._agenticChipShown = true;
@@ -2355,6 +2443,7 @@ class AppleIntelligenceChatbot {
         completed =
           (await this.streamAIResponse(text, startTime, false, {
             attachments: imagesForTurn,
+            repeat: turn?.repeat,
           })) !== false;
       } else {
         await this.simulateTyping(this.getFallbackResponse(text), startTime);
@@ -2384,15 +2473,13 @@ class AppleIntelligenceChatbot {
       this.setAgentComposerStatus('idle');
       if (completed && !this._abortedLastAsk) {
         this.messageCount++;
-      } else if (!this._abortedLastAsk && this.elements.input && !this.elements.input.value) {
-        this.elements.input.value = text;
-        this.pendingAttachments = imagesForTurn;
-        this.renderAttachPreview();
-        this.autoResizeTextarea(this.elements.input);
-        this.syncSendButtonState();
+      } else if (!this._abortedLastAsk && !this.composerHasDraft()) {
+        this.setDraft(text, imagesForTurn);
       }
+      this.currentTurn = null;
       this._abortedLastAsk = false;
       this.updateRateLimitBadge();
+      this.finishFollowup(completed);
     }
   }
 
@@ -2436,27 +2523,22 @@ class AppleIntelligenceChatbot {
 
   // ── Apple Intelligence streaming paint ──────────────────────
 
-  async paintStreamingContent(contentDiv, fullText) {
-    if (!contentDiv) return;
-
-    const paintGeneration = this._streamPaintGeneration ?? 0;
-    // Stream with plain text only — full markdown is deferred to finalizeStreamingContent
-    // to avoid O(n²) marked re-renders on long answers (vanilla JS hot path).
-    if (paintGeneration !== this._streamPaintGeneration) return;
-    contentDiv.replaceChildren();
-    contentDiv.append(document.createTextNode(fullText));
-    const caretNode = document.createElement('span');
-    caretNode.className = 'siri-stream-caret';
-    caretNode.setAttribute('aria-hidden', 'true');
-    contentDiv.appendChild(caretNode);
-
+  paintStreamingContent(contentDiv, fullText) {
+    // Keep a stable node during streaming so a selection survives later chunks.
+    if (!contentDiv.firstChild) {
+      const caret = document.createElement('span');
+      caret.className = 'siri-stream-caret';
+      caret.setAttribute('aria-hidden', 'true');
+      contentDiv.append(document.createTextNode(''), caret);
+    }
+    const node = contentDiv.firstChild;
+    node.appendData(fullText.slice(node.length));
     this.scrollEngine?.followLiveContent(this.getStreamingMessageEl(contentDiv));
   }
 
   async finalizeStreamingContent(contentDiv, fullText, response) {
     if (!contentDiv) return;
 
-    this._streamPaintGeneration = (this._streamPaintGeneration ?? 0) + 1;
     const rendered = await markdownService.renderForChatAsync(fullText, {
       userPrompt: this.lastUserMessage || '',
     });
@@ -2525,7 +2607,11 @@ class AppleIntelligenceChatbot {
     let metadata = {};
     let messageDiv = null;
     let contentDiv = null;
-    let lastRender = 0;
+    let paintFrame = 0;
+    const cancelPaint = () => {
+      if (paintFrame) cancelAnimationFrame(paintFrame);
+      paintFrame = 0;
+    };
 
     const ensureStreamBubble = () => {
       if (messageDiv) return;
@@ -2542,7 +2628,6 @@ class AppleIntelligenceChatbot {
     try {
       this.scrollEngine?.onStreamStart();
       this.updateThinkingStage('generating');
-      this._streamPaintGeneration = (this._streamPaintGeneration ?? 0) + 1;
 
       if (this.activeAskController) {
         try {
@@ -2552,18 +2637,19 @@ class AppleIntelligenceChatbot {
         }
       }
       this.activeAskController = new AbortController();
+      this.syncSendButtonState();
       const signal = this.activeAskController.signal;
 
       const response = await this.chatAPI.ask(userMessage, {
         signal,
-        regenerate: Boolean(askOptions.regenerate),
+        repeat: Boolean(askOptions.repeat),
         ephemeral: Boolean(askOptions.ephemeral),
         context: this.buildPageContextPayload(),
         session_id: this.chatAPI.sessionId,
-        attachments: askOptions.attachments || this.pendingAttachments || [],
+        attachments: askOptions.attachments || [],
         onReset: () => {
+          cancelPaint();
           fullText = '';
-          this._streamPaintGeneration = (this._streamPaintGeneration ?? 0) + 1;
           contentDiv?.replaceChildren();
         },
         onChunk: chunk => {
@@ -2572,29 +2658,18 @@ class AppleIntelligenceChatbot {
           fullText += chunk;
           ensureStreamBubble();
           this.updateThinkingStage('streaming');
-          const now = Date.now();
-          if (now - lastRender >= 32 || /[\n.!?]$/.test(chunk)) {
-            lastRender = now;
-            void this.paintStreamingContent(contentDiv, fullText);
-          } else {
-            this.scrollEngine?.followLiveContent(this.getStreamingMessageEl(contentDiv));
+          if (!paintFrame) {
+            paintFrame = requestAnimationFrame(() => {
+              paintFrame = 0;
+              if (!signal.aborted) this.paintStreamingContent(contentDiv, fullText);
+            });
           }
         },
       });
-
-      // Prefer authoritative final answer (e.g. done.full_content after stream
-      // fallback replaced classifier junk) over partial painted chunks.
-      const finalAnswer = (response && (response.answer || response.content)) || '';
-      if (finalAnswer && finalAnswer !== fullText) {
-        fullText = finalAnswer;
-        ensureStreamBubble();
-        if (contentDiv) {
-          void this.paintStreamingContent(contentDiv, fullText);
-        }
-      } else if (!fullText && finalAnswer) {
-        fullText = finalAnswer;
-        ensureStreamBubble();
-      }
+      cancelPaint();
+      signal.throwIfAborted();
+      // A final frame can replace every earlier chunk.
+      fullText = response?.answer || response?.content || fullText;
 
       if (fullText && this.chatAPI?.isUpstreamFailureText?.(fullText)) {
         messageDiv?.remove();
@@ -2611,6 +2686,7 @@ class AppleIntelligenceChatbot {
         this.retryCount++;
         this.showThinkingIndicator();
         await new Promise(r => setTimeout(r, 500));
+        signal.throwIfAborted();
         return this.streamAIResponse(userMessage, startTime, true, askOptions);
       }
 
@@ -2642,7 +2718,7 @@ class AppleIntelligenceChatbot {
         messageDiv.classList.remove('streaming');
       }
 
-      if (messageDiv)
+      if (messageDiv && !askOptions.ephemeral)
         messageDiv.assistmeTurn = {
           prompt: userMessage,
           attachments: askOptions.attachments || [],
@@ -2742,8 +2818,21 @@ class AppleIntelligenceChatbot {
           error instanceof DOMException &&
           error.name === 'AbortError')
       ) {
-        messageDiv?.remove();
+        cancelPaint();
         this.hideTypingIndicator();
+        if (fullText && contentDiv) {
+          contentDiv.textContent = fullText;
+          messageDiv.classList.remove('streaming');
+          const note = document.createElement('span');
+          note.className = 'chat-stopped';
+          note.textContent = 'Stopped · Partial reply';
+          contentDiv.append(document.createElement('br'), note);
+        } else {
+          messageDiv?.remove();
+          if (this.currentTurn && !this.composerHasDraft()) {
+            this.setDraft(this.currentTurn.text, this.currentTurn.attachments);
+          }
+        }
         throw error;
       }
       if (error?.code === 'RATE_LIMITED') {
@@ -2752,7 +2841,11 @@ class AppleIntelligenceChatbot {
       if (error?.code === 'STREAM_INTERRUPTED') {
         messageDiv?.remove();
         this.hideTypingIndicator();
-        this.addErrorMessage('The response was interrupted. Your draft is ready to retry.');
+        this.addErrorMessage(
+          this.composerHasDraft()
+            ? 'The response was interrupted. Retry the previous message below.'
+            : 'The response was interrupted. Your draft is ready to retry.'
+        );
         return false;
       }
       console.error('Streaming error:', error);
@@ -2774,7 +2867,11 @@ class AppleIntelligenceChatbot {
 
       if (!fullText) {
         messageDiv?.remove();
-        this.addErrorMessage('The response was interrupted. Your draft is ready to retry.');
+        this.addErrorMessage(
+          this.composerHasDraft()
+            ? 'The response was interrupted. Retry the previous message below.'
+            : 'The response was interrupted. Your draft is ready to retry.'
+        );
         return false;
       }
 
@@ -2804,6 +2901,7 @@ class AppleIntelligenceChatbot {
       this.addErrorMessage('Partial response shown. Tap Retry for a complete response.');
       return false;
     } finally {
+      cancelPaint();
       this.scrollEngine?.onStreamEnd();
     }
   }
@@ -2900,7 +2998,9 @@ class AppleIntelligenceChatbot {
     const regenBtn = this.createActionButton('fa-redo', 'Regenerate', () => {
       this.regenerateAssistantMessage(messageDiv);
     });
-    actionsDiv.appendChild(regenBtn);
+    if (messageDiv.assistmeTurn && !messageDiv.classList.contains('action-message')) {
+      actionsDiv.appendChild(regenBtn);
+    }
 
     const speakBtn = this.createActionButton('fa-volume-up', 'Read Aloud', () => {
       this.speakText(contentDiv.textContent, speakBtn);
@@ -3238,19 +3338,27 @@ class AppleIntelligenceChatbot {
     contentDiv.textContent = text;
     messageDiv.appendChild(contentDiv);
 
-    // Retry button
+    const failed = this.currentTurn;
+    if (!failed) {
+      this.appendToMessages(messageDiv);
+      return;
+    }
     const retryBtn = document.createElement('button');
-    retryBtn.setAttribute('type', 'button');
+    retryBtn.setAttribute('aria-label', 'Retry');
     retryBtn.type = 'button';
     retryBtn.className = 'chatbot-retry-btn';
-    retryBtn.innerHTML = '<i class="fas fa-redo"></i> Retry';
+    retryBtn.innerHTML = '<i class="fas fa-redo" aria-hidden="true"></i> Retry';
     retryBtn.onclick = e => {
       e.stopPropagation();
+      if (this.isProcessing || this.contactIntake) return;
       messageDiv.remove();
-      if (this.lastUserMessage) {
-        this.elements.input.value = this.lastUserMessage;
-        this.handleSendMessage();
-      }
+      if (
+        this.elements.input.value === failed.text &&
+        this.pendingAttachments.length === failed.attachments.length &&
+        this.pendingAttachments.every((file, index) => file === failed.attachments[index])
+      )
+        this.setDraft('');
+      void this.handleSendMessage({ ...failed, repeat: true });
     };
     messageDiv.appendChild(retryBtn);
 
@@ -3493,6 +3601,10 @@ class AppleIntelligenceChatbot {
   summarizeConversation() {
     if (this.isProcessing) return;
 
+    if (this.getRemainingQueries() <= 0) {
+      this.updateRateLimitBadge();
+      return;
+    }
     if (this.countUserMessages() === 0 && this.messageCount === 0) {
       this.addMessage(
         'There is nothing to summarize yet — ask me something first, then I can recap the conversation.',
@@ -3534,33 +3646,11 @@ class AppleIntelligenceChatbot {
     }
   }
 
-  async regenerateAssistantMessage(messageDiv) {
-    if (this.isProcessing || !this.lastUserMessage) return;
-    messageDiv?.remove();
-    this.removeFollowupChips();
-    this.isProcessing = true;
-    this.setComposerBusy(true);
-    this.showThinkingIndicator();
-    const startTime = Date.now();
-    try {
-      await this.streamAIResponse(
-        messageDiv.assistmeTurn?.prompt || this.lastUserMessage,
-        startTime,
-        false,
-        { regenerate: true, attachments: messageDiv.assistmeTurn?.attachments || [] }
-      );
-    } catch (error) {
-      if (error?.name !== 'AbortError') {
-        console.error('Regenerate failed:', error);
-        this.addErrorMessage('Could not regenerate. Please try again.');
-      }
-    } finally {
-      this.activeAskController = null;
-      this.isProcessing = false;
-      this.setComposerBusy(false);
-      this.setAgentComposerStatus('idle');
-      this.updateRateLimitBadge();
-    }
+  regenerateAssistantMessage(messageDiv) {
+    const turn = messageDiv.assistmeTurn;
+    if (this.isProcessing || this.contactIntake || !turn?.prompt) return;
+    // A replay is a new turn. Keep later messages and any draft intact.
+    void this.handleSendMessage({ text: turn.prompt, attachments: turn.attachments, repeat: true });
   }
 
   // ── Composer Plus menu (InputGroup pattern) ──────────────────
@@ -3722,9 +3812,13 @@ class AppleIntelligenceChatbot {
       return;
     }
 
+    if (this.isProcessing) {
+      setToolStatus('Wait for this reply to finish before using Writing Tools.');
+      return;
+    }
     setToolStatus(`${tool.label}…`);
-    const wasProcessing = this.isProcessing;
     this.isProcessing = true;
+    this.setComposerBusy(true);
 
     try {
       const response = await this.chatAPI.ask(`${tool.instruction}\n\n"${draft}"`, {
@@ -3737,9 +3831,13 @@ class AppleIntelligenceChatbot {
         .replace(/["'\u201d]+$/, '');
 
       if (rewritten) {
+        this.decrementRemainingQueries();
+        if (this.normalizeInput(this.elements.input.value) !== draft) {
+          setToolStatus('Kept your newer draft.');
+          return;
+        }
         this.elements.input.value = rewritten;
         this.autoResizeTextarea(this.elements.input);
-        this.decrementRemainingQueries();
         setToolStatus(`${tool.label} applied — review and send.`);
       } else {
         setToolStatus('Writing Tools returned nothing. Try again.');
@@ -3752,19 +3850,33 @@ class AppleIntelligenceChatbot {
           : 'Writing Tools hit a snag. Try again.'
       );
     } finally {
-      this.isProcessing = wasProcessing;
-      this.elements.input?.focus();
-      this.updateRateLimitBadge();
+      this.isProcessing = false;
+      this.setComposerBusy(false);
+      if (this.isOpen) this.elements.input?.focus({ preventScroll: true });
     }
   }
 
-  async handleAttachFiles(event) {
-    const files = Array.from(event?.target?.files || []);
-    if (!files.length) return;
+  async handleAttachFiles(files) {
+    if (!files.length || this.readingFiles || this.contactIntake) return;
+    this.readingFiles = true;
+    this.syncSendButtonState();
+    try {
+      await this.prepareAttachments(files);
+    } catch {
+      if (this.elements.rateStatus)
+        this.elements.rateStatus.textContent = 'Could not read this file.';
+    } finally {
+      this.readingFiles = false;
+      this.syncSendButtonState();
+      this.syncComposerHeight();
+    }
+  }
 
-    let attachmentError = '';
+  async prepareAttachments(files) {
+    const available = Math.max(0, 2 - this.pendingAttachments.length);
+    let attachmentError = files.length > available ? 'Attach up to two files per message.' : '';
     const next = [];
-    for (const file of files.slice(0, 2)) {
+    for (const file of files.slice(0, available)) {
       const mime =
         file.type ||
         {
@@ -3814,13 +3926,13 @@ class AppleIntelligenceChatbot {
       const src = await this.readFileAsDataUrl(new Blob([file], { type: mime }));
       if (src) next.push({ src, name: file.name, kind });
     }
-    if (event?.target) event.target.value = '';
-    this.pendingAttachments = next;
+    if (this.contactIntake) return;
+    this.pendingAttachments.push(...next);
     this.renderAttachPreview();
-    this.syncSendButtonState();
+    const count = this.pendingAttachments.length;
     if (this.elements.rateStatus)
       this.elements.rateStatus.textContent =
-        attachmentError || `${next.length} file${next.length === 1 ? '' : 's'} attached`;
+        attachmentError || `${count} file${count === 1 ? '' : 's'} attached`;
   }
 
   readFileAsDataUrl(file) {
@@ -4008,17 +4120,8 @@ class AppleIntelligenceChatbot {
       this.openWidget();
     }
 
-    if (this.elements.input) {
-      this.elements.input.value = question;
-      this.autoResizeTextarea(this.elements.input);
-    }
-
-    setTimeout(
-      () => {
-        this.handleSendMessage();
-      },
-      this.isOpen ? 0 : 300
-    );
+    if (this.isProcessing || this.contactIntake) return;
+    void this.handleSendMessage({ text: question, attachments: [] });
   }
 }
 

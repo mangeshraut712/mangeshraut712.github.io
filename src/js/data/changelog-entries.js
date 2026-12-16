@@ -54,6 +54,21 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-16-composer',
+    date: '2026-12-16',
+    type: 'improvement',
+    title: 'Queue a follow-up in AssistMe',
+    summary:
+      'Write your next question while AssistMe replies. Edit or remove it before it sends, press Escape to stop a reply, or press the up arrow in an empty composer to reuse your last prompt.',
+    tags: ['assistme', 'design'],
+    sha: null,
+    commitVerified: false,
+    status: 'unreleased',
+    purpose: 'Keep drafts and later messages intact when you revisit an earlier question.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-12-16-assistme',
     date: '2026-12-16',
     type: 'fix',

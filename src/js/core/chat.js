@@ -341,7 +341,7 @@ class IntelligentAssistant {
       const hasAttachments = options.attachments?.length || options.images?.length;
       const local = hasAttachments ? null : answerLocalUtility(trimmed);
       const actionResult =
-        ephemeral || regenerate || hasAttachments || local
+        ephemeral || regenerate || options.repeat || hasAttachments || local
           ? { actionDetected: false }
           : await agenticActions.detectAndExecute(trimmed);
 
@@ -397,14 +397,12 @@ class IntelligentAssistant {
 
       return response;
     } catch (error) {
-      if (error?.code === 'RATE_LIMITED') {
-        throw error;
-      }
       // User cancelled stream — do not inject offline answer into conversation history
       if (
         error?.name === 'AbortError' ||
         error?.code === 'ABORT_ERR' ||
         error?.code === 'STREAM_INTERRUPTED' ||
+        error?.code === 'RATE_LIMITED' ||
         (typeof DOMException !== 'undefined' &&
           error instanceof DOMException &&
           error.name === 'AbortError')
@@ -417,6 +415,7 @@ class IntelligentAssistant {
           this.conversation[this.conversation.length - 1]?.role === 'user'
         ) {
           this.conversation.pop();
+          this.history.pop();
           saveConversation(this.conversation, MAX_CHAT_HISTORY);
         }
         throw error;

@@ -366,7 +366,7 @@ export class AccessibilityEnhancer {
     }
 
     if (document.body.classList.contains('chatbot-open')) {
-      window.appleIntelligenceChatbot?.closeWidget?.();
+      // AssistMe owns Escape for its menus, pending reply and dialog.
       return;
     }
 
