@@ -23,6 +23,10 @@ Real screenshots of the live website, captured November 9, 2026. [View the galle
 
 [Experience](#1-the-experience) · [Architecture](#2-how-it-works) · [Run locally](#3-run-locally) · [Verification](#4-engineering-and-verification) · [Contributing](#5-maintenance-and-contribution)
 
+Open a case study for the design decisions behind a project. For changes to the site, start with its architecture and publishing guides.
+
+[Architecture](ARCHITECTURE.md) · [Design system](docs/DESIGN.md) · [Article guide](docs/BLOG_AUTHORING.md)
+
 ## 1. The experience
 
 - **Portfolio and projects.** My background, experience, education, publications, résumé, and repository case studies, with filters and project previews.

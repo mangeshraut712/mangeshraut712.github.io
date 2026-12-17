@@ -1,5 +1,7 @@
 # Documentation
 
+[Architecture](../ARCHITECTURE.md) · [Design system](DESIGN.md) · [Article guide](BLOG_AUTHORING.md)
+
 Start with the [portfolio README](../README.md) for the product and local setup. This index separates maintained operating guides from dated evidence and historical plans.
 
 ## Current guides
