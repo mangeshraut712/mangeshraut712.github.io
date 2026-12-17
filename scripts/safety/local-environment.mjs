@@ -57,7 +57,17 @@ export function localEnvironment(
   }
   const cache = resolve(root, '.cache/local-runtime');
   // Chrome's Linux singleton socket must fit sockaddr_un (108 bytes).
-  const temporary = platform === 'linux' ? resolve(root, '.tmp') : resolve(cache, 'tmp');
+  // The Actions checkout repeats the repository name. Use the job-scoped directory
+  // when that makes even .tmp too long for Chrome's socket.
+  let temporary = platform === 'linux' ? resolve(root, '.tmp') : resolve(cache, 'tmp');
+  if (
+    platform === 'linux' &&
+    source.GITHUB_ACTIONS === 'true' &&
+    source.RUNNER_TEMP &&
+    Buffer.byteLength(resolve(temporary, 'com.google.Chrome.XXXXXX/SingletonSocket')) >= 108
+  ) {
+    temporary = resolve(source.RUNNER_TEMP, 'portfolio');
+  }
   if (createDirectories) {
     mkdirSync(temporary, { recursive: true });
     mkdirSync(cache, { recursive: true });

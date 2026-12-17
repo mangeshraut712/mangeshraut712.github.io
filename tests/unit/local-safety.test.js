@@ -69,3 +69,13 @@ test('Linux browser sockets fit inside the repository temporary path', () => {
   assert.ok(Buffer.byteLength(`${env.TMPDIR}/com.google.Chrome.XXXXXX/SingletonSocket`) < 108);
   assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, '/home/runner/.cache/ms-playwright');
 });
+
+test('account-site CI keeps Chrome sockets inside the runner job temp directory', () => {
+  const root = '/home/runner/work/mangeshraut712.github.io/mangeshraut712.github.io';
+  const runtime = { GITHUB_ACTIONS: 'true', RUNNER_TEMP: '/home/runner/work/_temp' };
+  const env = localEnvironment(runtime, root, { createDirectories: false, platform: 'linux' });
+  assert.ok(Buffer.byteLength(`${env.TMPDIR}/com.google.Chrome.XXXXXX/SingletonSocket`) < 108);
+  assert.equal(env.TMPDIR, runtime.RUNNER_TEMP + '/portfolio');
+  assert.equal(env.TEMP, env.TMPDIR);
+  assert.equal(env.TMP, env.TMPDIR);
+});
