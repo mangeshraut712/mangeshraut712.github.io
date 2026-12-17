@@ -61,7 +61,7 @@ _Design for growth from the start: isolate stateful parts, keep interfaces stabl
 - **Repository Implementation:**
   - **Runtime Isolation:** FastAPI processes and Worker isolates may retain local memory between requests. That state is not shared reliably across instances and must not be treated as durable global storage.
   - **Persistence Boundaries:** Inspect each adapter. Supabase-backed integration data and browser localStorage have different lifetimes from in-process caches and rate-limit state. Durable or cross-instance behavior requires an explicit shared store; do not infer it from a serverless deployment.
-  - **Stable Schema Contracts:** API request/response payloads are validated via Pydantic v2 schemas (`api/models.py`), ensuring backward compatibility across frontend updates.
+  - **Stable Schema Contracts:** API request/response payloads are validated via Pydantic v2 schemas defined alongside the API routes (for example `api/routes/ingest_url.py` and `api/routes/tts.py`), ensuring backward compatibility across frontend updates.
 
 ---
 
