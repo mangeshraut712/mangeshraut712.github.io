@@ -82,7 +82,9 @@ export function getWorkStream(repo) {
     repo.archived ||
     repo.private ||
     topics.has('portfolio-exclude') ||
-    ['.github', 'mangeshraut712', 'mangeshraut712.github.io', 'rs-10871-demo'].includes(name)
+    ['.github', 'mangeshraut712', 'portfolio-redirect-backup-20261217', 'rs-10871-demo'].includes(
+      name
+    )
   )
     return null;
   return hackathonProjects[name] ||

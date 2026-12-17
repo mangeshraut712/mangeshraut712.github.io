@@ -32,6 +32,8 @@ test('contribution evidence excludes duplicates, own accounts, unmerged work and
 test('work streams keep forks and profile infrastructure out of original project cards', () => {
   assert.equal(getWorkStream({ name: 'example', fork: true }), null);
   assert.equal(getWorkStream({ name: 'mangeshraut712' }), null);
+  assert.equal(getWorkStream({ name: 'mangeshraut712.github.io' }), 'projects');
+  assert.equal(getWorkStream({ name: 'portfolio-redirect-backup-20261217' }), null);
   for (const name of ['fieldfix', 'maharashtra-sachet', 'bolsalon', 'briefgate-promptwars']) {
     assert.equal(getWorkStream({ name }), 'hackathons');
   }

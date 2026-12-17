@@ -2104,7 +2104,7 @@ export const workEvidence = {
     }),
     repository({
       id: 962943116,
-      name: 'mangeshrautarchive',
+      name: 'mangeshraut712.github.io',
       description:
         'Mangesh Raut’s portfolio: native web design, a source-backed technology journal, and AssistMe. Built with Cloudflare Workers, FastAPI, and OpenRouter; verified with Playwright and CodeQL.',
       homepage: 'https://mangeshraut712.github.io/mangeshrautarchive/',
@@ -2646,9 +2646,10 @@ export const workEvidence = {
     }),
     repository({
       id: 1314102291,
-      name: 'mangeshraut712.github.io',
-      description: 'Host-root favicons + redirect to mangeshrautarchive',
-      homepage: 'https://mangeshraut712.github.io/',
+      name: 'portfolio-redirect-backup-20261217',
+      archived: true,
+      description: 'Archived portfolio redirect and icons.',
+      homepage: '',
       language: 'HTML',
       topics: ['favicon', 'github-pages', 'redirect'],
       size: 470,
