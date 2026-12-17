@@ -128,7 +128,7 @@ test.describe('Engineering evidence dashboard', () => {
     await expect(portfolioRow).toBeVisible();
     await expect(
       portfolioRow.locator('a.project-evidence-link', { hasText: 'Repo' })
-    ).toHaveAttribute('href', 'https://github.com/mangeshraut712/mangeshrautarchive');
+    ).toHaveAttribute('href', 'https://github.com/mangeshraut712/mangeshraut712.github.io');
     await expect(
       portfolioRow.locator('a.project-evidence-link', { hasText: 'Architecture' })
     ).toHaveAttribute('href', 'systems.html#architecture-dual-host');

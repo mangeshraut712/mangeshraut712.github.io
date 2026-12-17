@@ -17,7 +17,7 @@ test('each featured repository has one project story and working evidence paths'
     'Hindai',
     'repair-proof',
     'VoteDine',
-    'mangeshrautarchive',
+    'mangeshraut712.github.io',
   ];
   assert.equal(new Set(caseStudies.map(s => s.slug)).size, caseStudies.length);
   for (const name of repos) {

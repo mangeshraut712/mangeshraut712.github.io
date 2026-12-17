@@ -1,4 +1,5 @@
 import express from 'express';
+import { existsSync } from 'fs';
 import { readFile, stat } from 'fs/promises';
 import { brotliCompressSync, gzipSync } from 'zlib';
 import { fileURLToPath } from 'url';
@@ -8,7 +9,12 @@ import { isPathInsideRoot, resolveStaticCandidate } from './static-path.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const projectRoot = resolve(__dirname, '../../');
-const distDir = resolve(projectRoot, process.env.DIST_DIR || 'dist');
+// Serve the application mount for local journeys in both output layouts.
+const nestedSite = resolve(projectRoot, 'dist/mangeshrautarchive');
+const distDir = resolve(
+  projectRoot,
+  process.env.DIST_DIR || (existsSync(nestedSite) ? nestedSite : 'dist')
+);
 const port = Number.parseInt(process.env.PORT || '4180', 10);
 
 const app = express();

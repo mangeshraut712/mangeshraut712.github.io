@@ -2,9 +2,9 @@
 Contact: mailto:mangeshraut712@gmail.com
 Contact: mailto:mbr63@drexel.edu
 Contact: mailto:mbr63drexel@gmail.com
-Contact: https://github.com/mangeshraut712/mangeshrautarchive/security/advisories/new
+Contact: https://github.com/mangeshraut712/mangeshraut712.github.io/security/advisories/new
 Expires: 2027-07-19T23:59:59.000Z
 Preferred-Languages: en
 Canonical: https://mangeshraut712.github.io/mangeshrautarchive/.well-known/security.txt
-Policy: https://github.com/mangeshraut712/mangeshrautarchive/blob/main/SECURITY.md
+Policy: https://github.com/mangeshraut712/mangeshraut712.github.io/blob/main/SECURITY.md
 Hiring: https://mangeshraut712.github.io/mangeshrautarchive/#contact

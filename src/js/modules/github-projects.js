@@ -79,7 +79,7 @@ class GitHubProjects {
     this.repoActivityCache = new Map();
 
     this.featuredProjectOrder = [
-      'mangeshrautarchive',
+      'mangeshraut712.github.io',
       'Gravity-SaaS-Agent',
       'Stanford-CS336',
       'Dotfit-Fitness',

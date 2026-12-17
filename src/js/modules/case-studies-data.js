@@ -12,7 +12,7 @@ export { BRAND_TAGLINE };
 export const flagshipOssProjects = [
   {
     slug: 'portfolio',
-    title: 'mangeshrautarchive',
+    title: 'mangeshraut712.github.io',
     summary: 'Agentic portfolio with WebMCP, OpenRouter, public monitor',
     status: 'Production',
     href: 'case-studies/portfolio.html',
@@ -283,11 +283,11 @@ const projectNotes = [
 export const caseStudies = [
   {
     slug: 'portfolio',
-    repoName: 'mangeshrautarchive',
+    repoName: 'mangeshraut712.github.io',
     title: 'Agentic Portfolio',
     tagline: BRAND_TAGLINE,
     demoUrl: 'https://mangeshraut712.github.io/mangeshrautarchive/',
-    repoUrl: 'https://github.com/mangeshraut712/mangeshrautarchive',
+    repoUrl: 'https://github.com/mangeshraut712/mangeshraut712.github.io',
     blogId: null,
     blogHref: 'index.html#blog',
     videoUrl: 'https://www.youtube.com/@mangeshraut71298',
@@ -406,7 +406,7 @@ export const caseStudies = [
     title: 'AssistMe (portfolio assistant)',
     tagline: 'Voice + chat assistant shipping inside the live portfolio stack.',
     demoUrl: 'https://mangeshraut712.github.io/mangeshrautarchive/',
-    repoUrl: 'https://github.com/mangeshraut712/mangeshrautarchive',
+    repoUrl: 'https://github.com/mangeshraut712/mangeshraut712.github.io',
     blogId: null,
     blogHref: 'case-studies/portfolio.html',
     videoUrl: 'https://www.youtube.com/@mangeshraut71298',

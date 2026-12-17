@@ -2607,7 +2607,7 @@ const PROBE_TARGETS = [
   },
   {
     name: 'GitHub API (repo)',
-    url: 'https://api.github.com/repos/mangeshraut712/mangeshrautarchive',
+    url: 'https://api.github.com/repos/mangeshraut712/mangeshraut712.github.io',
     type: 'api',
   },
   { name: 'OpenRouter models', url: 'https://openrouter.ai/api/v1/models', type: 'api' },

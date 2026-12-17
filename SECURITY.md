@@ -18,7 +18,7 @@ Please report security issues **privately**. Do **not** open a public GitHub iss
 
 ### Preferred channels (in order)
 
-1. **GitHub private advisory** — [Report a vulnerability](https://github.com/mangeshraut712/mangeshrautarchive/security/advisories/new)
+1. **GitHub private advisory** — [Report a vulnerability](https://github.com/mangeshraut712/mangeshraut712.github.io/security/advisories/new)
 2. **Email** (include a clear subject like `SECURITY: short summary`):
    - [mangeshraut712@gmail.com](mailto:mangeshraut712@gmail.com)
    - [mbr63@drexel.edu](mailto:mbr63@drexel.edu)

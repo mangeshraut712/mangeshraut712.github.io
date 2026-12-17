@@ -8,7 +8,7 @@ My portfolio brings together the systems I build, the decisions behind them, and
 
 [Explore the portfolio](https://mangeshraut712.github.io/mangeshrautarchive/) · [Projects](https://mangeshraut712.github.io/mangeshrautarchive/#projects) · [Case studies](https://mangeshraut712.github.io/mangeshrautarchive/case-studies/) · [Journal](https://mangeshraut712.github.io/mangeshrautarchive/blog/) · [Privacy](https://mangeshraut712.github.io/mangeshrautarchive/privacy.html) · [Accessibility](https://mangeshraut712.github.io/mangeshrautarchive/accessibility.html) · [Documentation](docs/README.md)
 
-[![Pages CI](https://img.shields.io/github/actions/workflow/status/mangeshraut712/mangeshrautarchive/deploy.yml?branch=main&style=flat-square&label=Pages%20CI)](https://github.com/mangeshraut712/mangeshrautarchive/actions/workflows/deploy.yml)
+[![Pages CI](https://img.shields.io/github/actions/workflow/status/mangeshraut712/mangeshraut712.github.io/deploy.yml?branch=main&style=flat-square&label=Pages%20CI)](https://github.com/mangeshraut712/mangeshraut712.github.io/actions/workflows/deploy.yml)
 [![Node 22–26](https://img.shields.io/badge/Node-22–26-339933?style=flat-square)](package.json)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776ab?style=flat-square)](pyproject.toml)
 [![MIT](https://img.shields.io/badge/Code-MIT-0071e3?style=flat-square)](LICENSE)
@@ -88,8 +88,8 @@ There is no client-side React, Vue, Angular, or Svelte runtime. Tailwind runs at
 Use Node.js `>=22 <27` (Node 22 recommended), Python 3.12+, [uv](https://docs.astral.sh/uv/), and Git.
 
 ```bash
-git clone https://github.com/mangeshraut712/mangeshrautarchive.git
-cd mangeshrautarchive
+git clone https://github.com/mangeshraut712/mangeshraut712.github.io.git
+cd mangeshraut712.github.io
 npm ci
 uv venv --python 3.12 venv
 uv pip install --python venv/bin/python -r requirements.txt -r requirements-dev.txt
@@ -254,3 +254,9 @@ Code is released under the [MIT License](LICENSE). See [CITATION.cff](CITATION.c
 The seven upstream engineering case studies were prepared with GPT-6 / Codex using the upstream review and merge records.
 
 The homepage Selected Engineering Impact index was implemented and checked with GPT-6 / Codex.
+
+## GitHub Pages layout
+
+This repository owns the account landing page and portfolio. The Pages build places the portfolio under `/mangeshrautarchive/` to preserve existing links. The host root redirects there with the query string and fragment intact. Browser icons come from the same build. Other deployment targets use the flat output.
+
+To reproduce the Pages layout locally, run `GITHUB_PAGES=true GITHUB_REPOSITORY=mangeshraut712/mangeshraut712.github.io npm run build` and serve `dist/` as the web root.

@@ -212,7 +212,7 @@ export const openSourceActivity = {
     { label: 'Current branch', value: 'main', liveKey: 'currentBranch' },
     { label: 'Recent PR', value: 'Merged', liveKey: 'recentPr' },
     { label: 'Recent issue', value: '—', liveKey: 'recentIssue' },
-    { label: 'Most active repo', value: 'mangeshrautarchive', liveKey: 'activeRepo' },
+    { label: 'Most active repo', value: 'mangeshraut712.github.io', liveKey: 'activeRepo' },
     { label: 'Repositories', value: '58' },
     { label: 'Contributions', value: 'Active', liveKey: 'streak' },
   ],

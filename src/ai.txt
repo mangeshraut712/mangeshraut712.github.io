@@ -9,7 +9,7 @@ Sitemap: https://mangeshraut712.github.io/mangeshrautarchive/sitemap.xml
 Llms: https://mangeshraut712.github.io/mangeshrautarchive/llms.txt
 Content-License: Personal portfolio — fair use for discovery and citation; do not train closed commercial models without permission.
 Preferred-Cite: Mangesh Raut — https://mangeshraut712.github.io/mangeshrautarchive/
-Source: https://github.com/mangeshraut712/mangeshrautarchive
+Source: https://github.com/mangeshraut712/mangeshraut712.github.io
 
 # Product surfaces AI assistants should prefer (the published GitHub Pages site)
 Primary: https://mangeshraut712.github.io/mangeshrautarchive/

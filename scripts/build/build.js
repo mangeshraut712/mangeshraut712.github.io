@@ -1,7 +1,7 @@
 import { inspectDeletion, removeWithinRepo } from '../safety/safe-files.mjs';
 import { fileURLToPath } from 'url';
 import { dirname, resolve, join, relative } from 'path';
-import { mkdir, readdir, stat, readFile, writeFile } from 'fs/promises';
+import { copyFile, mkdir, readdir, stat, readFile, writeFile } from 'fs/promises';
 import { execSync } from 'child_process';
 import { transform } from 'esbuild';
 import { inlineHeadScripts, removePageComments } from './html-edits.mjs';
@@ -427,13 +427,18 @@ async function inlineThemeHead(distDir) {
 }
 
 async function build() {
-  const distDir = await resolveDistDir();
+  const outputRoot = await resolveDistDir();
+  // The account site owns the hostname. Preserve all existing project-site paths.
+  const accountSite =
+    process.env.GITHUB_PAGES === 'true' &&
+    process.env.GITHUB_REPOSITORY === 'mangeshraut712/mangeshraut712.github.io';
+  const distDir = accountSite ? resolve(outputRoot, 'mangeshrautarchive') : outputRoot;
 
   const sourceExists = await pathExists(srcDir);
   if (!sourceExists) {
     throw new Error('Source directory "src/" not found.');
   }
-  await removeWithinRepo(projectRoot, distDir, { apply: true });
+  await removeWithinRepo(projectRoot, outputRoot, { apply: true });
 
   await assertVendorAssets();
 
@@ -510,6 +515,27 @@ export const retiredBlogPosts = ${JSON.stringify(retiredBlogPosts)};
     generateFeeds(distDir),
   ]);
 
+  if (accountSite) {
+    await copyFile(resolve(__dirname, 'account-root.html'), resolve(outputRoot, 'index.html'));
+    // Browsers and security clients request these from the host root.
+    for (const asset of [
+      'apple-touch-icon.png',
+      'apple-touch-icon-precomposed.png',
+      'favicon.ico',
+      'favicon.svg',
+      'favicon-16x16.png',
+      'favicon-32x32.png',
+      'robots.txt',
+      'security.txt',
+    ]) {
+      await copyFile(resolve(distDir, asset), resolve(outputRoot, asset));
+    }
+    await mkdir(resolve(outputRoot, '.well-known'), { recursive: true });
+    await copyFile(
+      resolve(distDir, 'security.txt'),
+      resolve(outputRoot, '.well-known/security.txt')
+    );
+  }
   console.log(`✨ Build complete. Static assets written to ${distDir}`);
 }
 

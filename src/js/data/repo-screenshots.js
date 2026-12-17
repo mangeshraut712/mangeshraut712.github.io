@@ -98,12 +98,12 @@ export const REPO_SCREENSHOTS = Object.freeze({
     file: '/assets/images/repo-screenshots/kashishbeautyparlour.webp',
     alt: 'Homepage: book beauty services in Pune',
   },
-  mangeshrautarchive: {
+  'mangeshraut712.github.io': {
     file: '/assets/images/homepage-light.png',
     alt: 'Mangesh Raut portfolio homepage in light mode',
     width: 3024,
     height: 1692,
-    caption: 'Homepage screenshot shown in the mangeshrautarchive README.',
+    caption: 'Homepage screenshot shown in the portfolio README.',
   },
   'maharashtra-sachet': {
     file: '/assets/images/repo-screenshots/maharashtra-sachet.webp',

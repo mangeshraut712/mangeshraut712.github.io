@@ -4,8 +4,12 @@ import AxeBuilder from '@axe-core/playwright';
 test.use({ serviceWorkers: 'block' });
 const repos = Array.from({ length: 106 }, (_, i) => ({
   name:
-    i === 0 ? 'mangeshrautarchive' : i === 105 ? 'प्रयोग' : `project-${String(i).padStart(3, '0')}`,
-  full_name: `mangeshraut712/${i === 0 ? 'mangeshrautarchive' : i === 105 ? 'प्रयोग' : `project-${String(i).padStart(3, '0')}`}`,
+    i === 0
+      ? 'mangeshraut712.github.io'
+      : i === 105
+        ? 'प्रयोग'
+        : `project-${String(i).padStart(3, '0')}`,
+  full_name: `mangeshraut712/${i === 0 ? 'mangeshraut712.github.io' : i === 105 ? 'प्रयोग' : `project-${String(i).padStart(3, '0')}`}`,
   description: 'A documented software project.',
   html_url: `https://github.com/mangeshraut712/project-${i}`,
   language: i % 2 ? 'Python' : 'JavaScript',

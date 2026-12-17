@@ -29,10 +29,10 @@ test('writing archive opens a complete article', async ({ app, browser }) => {
 test('repository preview opens and closes', async ({ app, browser }) => {
   const repos = [
     {
-      name: 'mangeshrautarchive',
-      full_name: 'mangeshraut712/mangeshrautarchive',
+      name: 'mangeshraut712.github.io',
+      full_name: 'mangeshraut712/mangeshraut712.github.io',
       description: 'Portfolio repository preview fixture.',
-      html_url: 'https://github.com/mangeshraut712/mangeshrautarchive',
+      html_url: 'https://github.com/mangeshraut712/mangeshraut712.github.io',
       language: 'JavaScript',
       stargazers_count: 1,
       forks_count: 0,
