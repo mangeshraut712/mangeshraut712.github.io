@@ -170,3 +170,7 @@ By contributing to this repository, you agree that your contributions will be li
 ## Scheduled GitHub statistics
 
 The weekly statistics workflow formats its generated cache and opens a reviewable draft PR. Repository **Settings → Actions → General → Workflow permissions** must allow GitHub Actions to create and approve pull requests, while the default token permission remains read-only. The workflow explicitly requests only the write permissions it needs. Enabling this setting does not automatically approve or merge drafts. Check its Actions result before deleting an automation branch; a failed PR-creation step can still have pushed a fresh branch.
+
+## Documentation map
+
+See [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) for project references and documentation maintenance rules.

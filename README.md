@@ -264,3 +264,5 @@ The homepage Selected Engineering Impact index was implemented and checked with 
 This repository owns the account landing page and portfolio. The Pages build places the portfolio under `/mangeshrautarchive/` to preserve existing links. The host root redirects there with the query string and fragment intact. Browser icons come from the same build. Other deployment targets use the flat output.
 
 To reproduce the Pages layout locally, run `GITHUB_PAGES=true GITHUB_REPOSITORY=mangeshraut712/mangeshraut712.github.io npm run build` and serve `dist/` as the web root.
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
