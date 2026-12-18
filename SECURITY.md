@@ -8,7 +8,7 @@
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `main` (latest)                                                                                    | ✅ Fully supported                                         |
 | [mangeshraut712.github.io/mangeshrautarchive](https://mangeshraut712.github.io/mangeshrautarchive) | ✅ GitHub Pages (primary public frontend)                  |
-| `mangeshraut.pro`                                                         | ✅ Optional Vercel hostname; deployment currently disabled |
+| `mangeshraut.pro`                                                                                  | ✅ Optional Vercel hostname; deployment currently disabled |
 
 Only the latest commit on `main` receives security fixes. Older tags or forks are not supported.
 
