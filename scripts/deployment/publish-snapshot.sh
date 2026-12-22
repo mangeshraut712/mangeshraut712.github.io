@@ -26,6 +26,8 @@ for file in "${files[@]}"; do
   git ls-files --error-unmatch -- "$file" >/dev/null
   test -s "$file"
 done
+# Compare with main, not the bot branch. A failed PR creation still leaves
+# a diff here on the next refresh unless main already has the desired data.
 if git diff --quiet HEAD -- "${files[@]}"; then
   echo "Snapshot unchanged."
   exit 0
@@ -66,7 +68,7 @@ fi
 owner=${GITHUB_REPOSITORY%%/*}
 existing=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&head=$owner:$branch" --jq '.[0].html_url // empty')
 if [[ -n $existing ]]; then
-  echo "Updated $existing"
+  echo "Open snapshot pull request: $existing"
 else
   gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
     --title "$message" --body "Generated from main. Review the latest snapshot before merging. Scheduled refreshes reuse this branch."
