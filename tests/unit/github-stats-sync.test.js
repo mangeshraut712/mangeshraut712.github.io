@@ -121,14 +121,15 @@ test('GitHub stats sync is idempotent when the fetched public data is unchanged'
   assert.equal(changed.payload.lastSyncedAt, '2026-10-30T12:00:00.000Z');
 });
 
-test('scheduled snapshots use main and never request pull request permissions', () => {
+test('scheduled snapshots propose changes from main for manual review', () => {
   for (const { path, kind } of snapshotWorkflows) {
     const source = readFileSync(path, 'utf8');
-    assert.deepEqual(extractPermissions(source), { contents: 'write' });
+    assert.deepEqual(extractPermissions(source), { contents: 'write', 'pull-requests': 'write' });
     assert.ok(source.includes("if: github.ref == 'refs/heads/main'"));
     assert.match(source, /uses: actions\/checkout@v7\s+with:\s+ref: main/);
     assert.ok(source.includes(`bash scripts/deployment/publish-snapshot.sh ${kind}`));
-    assert.doesNotMatch(source, /create-pull-request|gh\s+pr|--force|--admin/);
+    assert.ok(source.includes('GH_TOKEN: ${{ github.token }}'));
+    assert.doesNotMatch(source, /--force|--admin|gh\s+pr\s+merge/);
   }
 });
 

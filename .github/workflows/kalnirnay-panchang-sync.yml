@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: kalnirnay-panchang-sync
@@ -26,7 +27,9 @@ jobs:
           python-version: '3.12'
       - name: Fetch the official dated Panchang
         run: python scripts/integrations/sync-kalnirnay-panchang.py
-      - name: Validate and publish the Panchang snapshot on main
-        run: |
-          python -m json.tool src/assets/data/kalnirnay-panchang.json > /dev/null
-          bash scripts/deployment/publish-snapshot.sh panchang
+      - name: Validate the Panchang snapshot
+        run: python -m json.tool src/assets/data/kalnirnay-panchang.json > /dev/null
+      - name: Open or update the snapshot pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/deployment/publish-snapshot.sh panchang
