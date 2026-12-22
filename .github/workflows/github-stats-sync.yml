@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: github-stats-sync
@@ -47,8 +48,12 @@ jobs:
           node scripts/integrations/sync-work-evidence.mjs
           node_modules/.bin/prettier --write src/js/data/github-stats.json
 
-      - name: Validate and publish the GitHub snapshot on main
+      - name: Validate the GitHub snapshot
         run: |
           node --check src/js/data/work-evidence.js
           node --test tests/unit/github-stats-sync.test.js
-          bash scripts/deployment/publish-snapshot.sh github
+          bash tests/unit/publish-snapshot.sh
+      - name: Open or update the snapshot pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/deployment/publish-snapshot.sh github
