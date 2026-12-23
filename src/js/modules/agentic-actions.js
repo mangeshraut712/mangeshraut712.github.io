@@ -1,3 +1,4 @@
+import { EDGE_API_BASE, isStaticMirrorHost } from '../utils/api-host.js';
 /**
  * Agentic AI Actions - 2026 Enhancement
  * Transforms the chatbot from passive Q&A to active agent that performs actions
@@ -1594,13 +1595,7 @@ export class AgenticActionHandler {
 
   async getNowPlaying() {
     try {
-      let apiBase = '';
-      if (typeof window !== 'undefined') {
-        const host = window.location.hostname;
-        if (host.endsWith('github.io')) {
-          apiBase = 'https://assistme-chat.mangeshraut712.workers.dev';
-        }
-      }
+      const apiBase = isStaticMirrorHost(globalThis.location?.hostname) ? EDGE_API_BASE : '';
       const url = `${apiBase}/api/music/recent?user=mbr63&limit=2`;
       const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

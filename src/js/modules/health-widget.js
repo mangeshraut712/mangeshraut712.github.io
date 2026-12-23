@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 import { applyWhoopMetricTone } from '../utils/whoop-metric-tone.js';
 
 /**
@@ -41,7 +42,7 @@ function resolveApiBase() {
     }
     return EDGE;
   }
-  if (hostname.endsWith('github.io')) {
+  if (isStaticMirrorHost(hostname)) {
     if (base && !/mangeshraut\.pro|vercel\.app/i.test(base)) {
       return base.replace(/\/$/, '');
     }

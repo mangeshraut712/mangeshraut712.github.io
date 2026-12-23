@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from './api-host.js';
 /** Delay before warming below-fold CSS/modules.
  * Keep near-zero so section CSS arrives before users can scroll into unstyled layout.
  */
@@ -19,7 +20,7 @@ export function resolveGithubApiBase(context = globalThis) {
   const configuredBase = context.APP_CONFIG?.apiBaseUrl || context.buildConfig?.apiBaseUrl || '';
 
   // GitHub Pages: always prefer AssistMe edge (never raw api.github.com — 403 → PSI BP fail).
-  const pagesFallback = hostname.endsWith('github.io')
+  const pagesFallback = isStaticMirrorHost(hostname)
     ? 'https://assistme-chat.mangeshraut712.workers.dev'
     : '';
   const base = configuredBase || pagesFallback || location.origin || '';
