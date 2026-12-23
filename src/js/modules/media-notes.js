@@ -48,10 +48,36 @@ function createShelf(grid, music) {
   const category = panel.querySelector('select');
   const count = panel.querySelector('output');
   const expand = panel.querySelector('[data-all-media]');
+  const steps = [...panel.querySelectorAll('[data-step]')];
   let cards = [];
   let active;
   let next;
   let artworkObserver;
+
+  function updateSteps() {
+    const max = grid.scrollWidth - grid.clientWidth;
+    for (const step of steps) {
+      step.hidden = grid.classList.contains('media-index') || max <= 1;
+      step.disabled =
+        step.dataset.step === '-1' ? grid.scrollLeft <= 1 : grid.scrollLeft >= max - 1;
+    }
+  }
+  grid.addEventListener('scroll', updateSteps, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(updateSteps).observe(grid);
+  for (const step of steps) {
+    step.onclick = () => {
+      const [first, second] = cards.filter(card => !card.node.hidden);
+      if (!second) return;
+      const stride = second.node.offsetLeft - first.node.offsetLeft;
+      const instant =
+        document.documentElement.classList.contains('reduce-motion') ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches;
+      grid.scrollBy({
+        left: Number(step.dataset.step) * stride,
+        behavior: instant ? 'instant' : 'smooth',
+      });
+    };
+  }
 
   function close(restoreFocus) {
     if (!active) return;
@@ -116,12 +142,17 @@ function createShelf(grid, music) {
         Boolean(category.value && ![item.genre, item.type].includes(category.value));
       if (!node.hidden) matches++;
     }
-    count.textContent = matches
-      ? `${matches} of ${cards.length}`
-      : music
-        ? 'No matching tracks'
-        : 'No matching titles';
+    const unit = music ? 'track' : 'title';
+    count.textContent =
+      matches && matches === cards.length
+        ? `${matches} ${unit}${matches === 1 ? '' : 's'}`
+        : matches
+          ? `${matches} of ${cards.length}`
+          : music
+            ? 'No matching tracks'
+            : 'No matching titles';
     expand.disabled = !matches && !grid.classList.contains('media-index');
+    updateSteps();
   }
   function reset() {
     close(false);
@@ -133,6 +164,7 @@ function createShelf(grid, music) {
     const all = grid.classList.toggle('media-index');
     expand.setAttribute('aria-expanded', String(all));
     expand.textContent = all ? 'Back to shelf' : 'View all';
+    updateSteps();
     if (!all) {
       filter();
       if (active)

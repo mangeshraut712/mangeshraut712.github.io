@@ -606,12 +606,22 @@ test.describe('Chrome smoke tests', () => {
     const note = page.locator('#shows-note');
     await expect(note).toBeHidden();
     await expect(screen.locator('.media-note-toggle')).toHaveCount(27);
+    const posters = screen.locator('#shows-grid');
+    const nextTitle = screen.getByRole('button', { name: 'Next title' });
+    const prevTitle = screen.getByRole('button', { name: 'Previous title' });
+    await expect(prevTitle).toBeDisabled();
+    await nextTitle.click();
+    await expect.poll(() => posters.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await prevTitle.click();
+    await expect.poll(() => posters.evaluate(el => el.scrollLeft)).toBe(0);
     await screen.getByRole('combobox').selectOption('Movie');
     await screen.getByRole('searchbox').fill('RRR');
     await expect(screen.locator('.show-card:visible')).toHaveCount(1);
     const rrr = screen.getByRole('button', { name: 'Notes for RRR', exact: true });
     await rrr.press('Enter');
-    await expect(note).toHaveCSS('display', 'block');
+    await expect(note).toBeVisible();
+    await expect(nextTitle).toBeHidden();
+    await expect.poll(() => note.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await expect(note).toContainText('Naatu Naatu');
     await expect(note.getByRole('link', { name: 'Find on IMDb' })).toHaveAttribute(
       'href',
@@ -699,6 +709,17 @@ test.describe('Chrome smoke tests', () => {
     await toggle.press('Enter');
     await expect(notes).toBeVisible();
     await expect(first.locator('.note-body')).toHaveCSS('background-color', 'rgb(253, 251, 247)');
+    if (page.viewportSize().width >= 1024) {
+      await expect
+        .poll(() => first.evaluate(el => el.offsetWidth / el.parentElement.clientWidth))
+        .toBeGreaterThan(0.96);
+    }
+    await page.locator('#book-next').click();
+    const second = page.locator('.book-card').nth(1);
+    await expect(second.locator('.note-body')).toBeInViewport();
+    await expect(notes).toBeHidden();
+    await page.locator('#book-prev').click();
+    await expect(notes).toBeInViewport();
     await toggle.press('Space');
     await expect(notes).toBeHidden();
     await expect(first.locator('.note-cover h4')).toHaveCSS('color', 'rgb(38, 31, 25)');

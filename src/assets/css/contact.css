@@ -7411,6 +7411,8 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
 
   html body #contact #books-grid .book-card {
     background: var(--paper) !important;
+    /* Snap points must update together when one book opens and another closes. */
+    transition-property: none !important;
     color-scheme: light;
     padding: 0 !important;
     border: 0 !important;
@@ -7548,25 +7550,16 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
   }
   #contact #currently-section :is(#shows-grid, #music-grid).media-index {
     display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 109px), 1fr)) !important;
+    grid-template-columns: repeat(var(--per-row, 2), minmax(0, 1fr)) !important;
     grid-template-rows: none !important;
     grid-auto-flow: row !important;
     overflow: visible !important;
     justify-items: center;
   }
   #contact #currently-section :is(#shows-grid, #music-grid).media-index .media-card {
-    width: min(100%, 150px) !important;
+    width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-  }
-  #contact #currently-section .media-index .media-poster {
-    width: 100% !important;
-    min-width: 0 !important;
-    height: auto !important;
-    aspect-ratio: 3 / 4;
-  }
-  #contact #currently-section #music-grid.media-index .media-poster {
-    aspect-ratio: 1;
   }
   #contact #currently-section :is(#shows-grid, #music-grid) .media-card[hidden],
   #contact #currently-section :is(.media-note, .shelf-tools select)[hidden] {
@@ -7600,9 +7593,6 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
   }
   #contact .media-note-toggle[aria-expanded='true']::after {
     transform: rotate(225deg);
-  }
-  #contact .media-note-toggle:is(:hover, [aria-expanded='true']) {
-    background: color-mix(in srgb, var(--ui-accent) 10%, transparent) !important;
   }
   #contact #currently-section .media-note:not([hidden]) {
     display: block !important;
@@ -7715,5 +7705,476 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
     display: inline-flex;
     min-height: 44px !important;
     align-items: center;
+  }
+}
+
+/* Use the available shelf width, independent of the contact columns. */
+@layer portfolio-foundation {
+  @media (width < 1024px) {
+    #contact .health-card {
+      order: 6 !important;
+    }
+  }
+  #contact #currently-section {
+    grid-column: 1 / -1;
+    order: 9 !important;
+    width: 100%;
+    min-width: 0;
+    padding: clamp(14px, 3vw, 32px) !important;
+    container: library / inline-size;
+    transform: none !important;
+    border-color: var(--ui-border) !important;
+    --library-control: #f5f5f7;
+    --library-chrome: #e8e8ed;
+    --library-pressed: #fff;
+  }
+  html.dark #contact #currently-section {
+    --library-control: #1c1c1e;
+    --library-chrome: #303033;
+    --library-pressed: #48484a;
+  }
+  #currently-section > .currently-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 16px !important;
+    margin: 0 !important;
+  }
+  #contact #currently-section #currently-heading {
+    color: var(--ui-text) !important;
+    font-size: clamp(1.55rem, 3.5cqw, 2rem) !important;
+    letter-spacing: -0.04em !important;
+    margin: 0 !important;
+  }
+  #contact #currently-section .currently-tabs {
+    display: grid !important;
+    grid-template-columns: max-content 1fr 1fr !important;
+    gap: 2px !important;
+    background: var(--library-control) !important;
+    padding: 4px !important;
+    border: 0 !important;
+    border-radius: 18px !important;
+    max-width: 100% !important;
+    width: auto !important;
+  }
+  #contact #currently-section .currently-tab {
+    color: var(--ui-text-secondary) !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-size: 0.92rem !important;
+    min-height: 44px !important;
+    min-width: 0 !important;
+    padding-inline: 18px !important;
+    margin: 0 !important;
+    gap: 7px !important;
+  }
+  #contact #currently-section .currently-tab :is(i, span) {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-size: inherit !important;
+  }
+  #contact #currently-section .currently-tab[aria-selected='true'] {
+    background: var(--library-pressed) !important;
+    color: var(--ui-text) !important;
+    box-shadow: 0 1px 4px #0002 !important;
+  }
+  #contact #currently-section .currently-tab[aria-selected='true'] i {
+    color: var(--ui-accent) !important;
+  }
+  #contact #currently-section .shelf-tools {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+    gap: 8px !important;
+    margin: 22px 0 !important;
+  }
+  #contact #currently-section .shelf-tools :is(input, select, button) {
+    background: var(--library-control) !important;
+    border: 1px solid transparent !important;
+    border-radius: 13px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    color: var(--ui-text) !important;
+    font-size: 0.94rem !important;
+    padding: 0 14px !important;
+  }
+  #contact #currently-section .shelf-tools input {
+    flex: 1 1 200px !important;
+    max-width: 25rem !important;
+    font-size: 1rem !important;
+  }
+  #contact #currently-section .shelf-tools select {
+    max-width: 16rem !important;
+    padding-right: 8px !important;
+  }
+  #contact #currently-section .shelf-tools button {
+    color: var(--ui-accent) !important;
+    flex: none !important;
+  }
+  #contact #currently-section .shelf-tools :is([data-step], #book-next, #book-prev) {
+    width: 44px !important;
+    font-size: 1.6rem !important;
+    color: var(--ui-text) !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    border-radius: 50% !important;
+    order: 2;
+  }
+  #contact #currently-section .shelf-tools output {
+    margin-left: auto !important;
+    padding-inline: 4px;
+    font-size: 0.875rem !important;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text-secondary) !important;
+  }
+  #contact #currently-section .shelf-tools [hidden] {
+    display: none !important;
+  }
+  #contact #currently-section .shelf-tools :disabled {
+    opacity: 0.42 !important;
+  }
+  #contact #currently-section .shelf-tools :is(button, select):enabled:hover {
+    background: var(--library-chrome) !important;
+  }
+  #contact #currently-section :is(.shelf-tools, .currently-tabs) :focus-visible {
+    outline: 2px solid var(--ui-accent) !important;
+    outline-offset: -2px !important;
+  }
+  #contact #currently-section :is(#shows-grid, #music-grid) {
+    --shelf-gap: clamp(12px, 2cqw, 22px);
+    --tile: calc((100% + var(--shelf-gap)) / var(--per-row, 2) - var(--shelf-gap));
+    gap: var(--shelf-gap) !important;
+    padding: 2px 0 14px !important;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-border) transparent;
+  }
+  #contact #currently-section :is(#shows-grid, #music-grid):not(.media-index) .media-card {
+    width: var(--tile) !important;
+    min-width: var(--tile) !important;
+    max-width: var(--tile) !important;
+    scroll-snap-align: start;
+  }
+  #contact #currently-section :is(#shows-grid, #music-grid) .media-card {
+    border: 0 !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    text-align: left !important;
+    transform: none !important;
+  }
+  #contact #currently-section .media-card .media-poster {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 2/3 !important;
+    border-radius: 15px !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+  #contact #currently-section #music-grid .media-poster {
+    aspect-ratio: 1 !important;
+  }
+  #contact #currently-section .media-poster img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  #contact #currently-section .media-card .media-badge {
+    font-size: 0.7rem !important;
+    padding: 4px 8px !important;
+    letter-spacing: 0 !important;
+    background: #151518d9 !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 9px !important;
+  }
+  #contact #currently-section .media-card .media-info {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px 2px 0 !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: 100% !important;
+  }
+  #contact #currently-section .media-card .media-info h4 {
+    font-size: 1rem !important;
+    line-height: 1.25 !important;
+    min-height: 2.5em !important;
+    text-align: left !important;
+    color: var(--ui-text) !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 !important;
+  }
+  #contact #currently-section .media-card .media-info p {
+    color: var(--ui-text-secondary) !important;
+    font-size: 0.875rem !important;
+    line-height: 1.4 !important;
+    text-align: left !important;
+    margin: 2px 0 0 !important;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #contact #currently-section .media-card .watch-btn {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    font-size: 0.875rem !important;
+    color: var(--ui-accent) !important;
+    justify-content: start !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+  }
+  #contact #currently-section .media-card .media-note-toggle {
+    background: var(--library-control) !important;
+    color: var(--ui-text) !important;
+    border-radius: 12px !important;
+    border: 0 !important;
+    font-size: 0.875rem !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
+  }
+  #contact #currently-section .media-card .media-note-toggle:is(:hover, [aria-expanded='true']) {
+    background: var(--library-chrome) !important;
+    color: var(--ui-accent) !important;
+  }
+  #contact #currently-section .media-card :focus-visible {
+    outline: 2px solid var(--ui-accent) !important;
+    outline-offset: -3px !important;
+  }
+  #contact #currently-section .media-note p {
+    max-width: 68ch;
+  }
+  #contact #currently-section .media-note dl {
+    gap: 16px !important;
+  }
+  #contact #currently-section .media-note-links {
+    gap: 4px 18px !important;
+  }
+  #contact #currently-section .media-note-top h4 {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+    letter-spacing: -0.035em !important;
+  }
+  #contact #currently-section .media-note-top .media-note-art {
+    border-radius: 11px !important;
+  }
+  html.dark #contact #currently-section .media-note {
+    --note-ink: #f5f5f7;
+    --note-paper: #131f2c;
+    --note-accent: #92caff;
+  }
+  html.dark #contact #currently-section #music-note {
+    --note-ink: #fff5ef;
+    --note-paper: #291c1b;
+    --note-accent: #ffb29e;
+  }
+
+  @container (width < 730px) {
+    #contact #currently-section .shelf-tools input {
+      flex-basis: 100% !important;
+      max-width: 100% !important;
+    }
+    #contact #currently-section .shelf-tools select {
+      flex: 1 1 120px;
+    }
+    #contact #currently-section .currently-tabs {
+      width: 100% !important;
+      grid-template-columns: 1.6fr 1fr 1fr !important;
+    }
+    #contact #currently-section .currently-tab {
+      padding-inline: 6px !important;
+    }
+  }
+
+  @container (width < 480px) {
+    #contact #currently-section .currently-tab {
+      font-size: clamp(0.76rem, 3.9cqw, 0.9rem) !important;
+    }
+    #contact #currently-section .currently-tab i {
+      display: none !important;
+    }
+    #contact #currently-section .shelf-tools {
+      margin: 14px 0 !important;
+    }
+    #contact #currently-section .shelf-tools select {
+      max-width: none !important;
+      flex-basis: calc(100% - 116px) !important;
+      font-size: 1rem !important;
+    }
+    #contact #currently-section .shelf-tools output {
+      margin: 0 auto 0 0 !important;
+    }
+    #contact #currently-section .media-card .media-note-toggle {
+      gap: 6px;
+      font-size: 0.8rem !important;
+    }
+    #contact #currently-section .media-card .media-info h4 {
+      font-size: 0.9rem !important;
+    }
+  }
+
+  @container (width >= 720px) {
+    #contact #currently-section .media-note:not([hidden]) {
+      display: grid !important;
+      grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr);
+      column-gap: 32px !important;
+      position: relative;
+      align-items: start;
+      padding: 28px !important;
+    }
+    #contact #currently-section .media-note-top {
+      grid-row: 1 / span 4;
+      flex-direction: column;
+      align-items: start !important;
+    }
+    #contact #currently-section .media-note-top .media-note-art {
+      width: 50% !important;
+      max-width: 148px !important;
+    }
+    #contact #currently-section .media-note [data-close-note] {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+    }
+    #contact #currently-section .media-note > :not(.media-note-top) {
+      grid-column: 2;
+    }
+    #contact #currently-section .media-note dl {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+      border-top: 0 !important;
+      padding-right: 48px !important;
+    }
+  }
+
+  @container (width >= 460px) {
+    #currently-section .media-grid {
+      --per-row: 3;
+    }
+  }
+
+  @container (width >= 630px) {
+    #currently-section .media-grid {
+      --per-row: 4;
+    }
+    #contact #currently-section #books-grid.reading-shelf:not(.expanded) .book-card {
+      width: calc((100% - 16px) / 2) !important;
+    }
+  }
+
+  @container (width >= 800px) {
+    #currently-section .media-grid {
+      --per-row: 5;
+    }
+  }
+
+  @container (width >= 990px) {
+    #currently-section .media-grid {
+      --per-row: 6;
+    }
+  }
+
+  @container (width >= 900px) {
+    #contact #currently-section #books-grid.reading-shelf:not(.expanded) .book-card {
+      width: calc((100% - 32px) / 3) !important;
+    }
+    #contact #currently-section #books-grid.expanded {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+  }
+
+  @container library (width >= 630px) {
+    #contact
+      #currently-section
+      #books-grid.reading-shelf:not(.expanded)
+      .book-card:has(details[open]) {
+      width: 100% !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: stretch;
+    }
+    #contact #books-grid .book-card:has(details[open]) .note-cover {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: start !important;
+      align-items: start !important;
+      gap: 28px !important;
+      padding: clamp(20px, 4cqw, 44px) !important;
+    }
+    #contact #books-grid .book-card:has(details[open]) .note-cover img {
+      width: min(100%, 200px) !important;
+    }
+    #contact #books-grid .book-card:has(details[open]) .note-cover h4 {
+      font-size: clamp(26px, 3.6cqw, 40px) !important;
+      margin: 16px 0 !important;
+    }
+    #books-grid .book-explanation[open] {
+      container-type: inline-size;
+      min-width: 0;
+    }
+    #contact #books-grid .book-explanation[open] .note-body {
+      padding: 0 26px 24px !important;
+    }
+    #books-grid .book-explanation[open] .note-body h5 {
+      margin: 22px 0 10px !important;
+    }
+    #books-grid .book-explanation[open] .note-body li {
+      margin-block: 12px !important;
+      padding-left: 30px !important;
+    }
+    #books-grid .book-explanation[open] .note-end {
+      margin: 16px 0 !important;
+      padding: 16px 0 !important;
+    }
+  }
+
+  @container (width >= 600px) {
+    #books-grid .book-explanation[open] ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 20px;
+    }
+  }
+
+  html.high-contrast
+    #contact
+    #currently-section
+    :is(
+      .currently-tab[aria-selected='true'],
+      .media-note-toggle,
+      .shelf-tools input,
+      .shelf-tools button,
+      .shelf-tools select
+    ) {
+    border: 1px solid currentColor !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion)
+      #contact
+      #currently-section
+      :is(.media-note:not([hidden]), .book-explanation[open] .note-body) {
+      animation: library-reveal 200ms ease-out both;
+    }
+  }
+}
+
+@keyframes library-reveal {
+  from {
+    opacity: 0.5;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }
