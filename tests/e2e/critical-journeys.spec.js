@@ -223,6 +223,9 @@ test('homepage has no serious accessibility violations', async ({ page }) => {
   await page.waitForLoadState('load');
   await page.locator('#skills').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => !document.getElementById('skills-loading'));
+  // Include deferred Contact styles and controls in the homepage contrast check.
+  await page.locator('#currently-section').scrollIntoViewIfNeeded();
+  await expect(page.locator('#shows-grid .media-note-toggle').first()).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(result.violations.filter(item => ['critical', 'serious'].includes(item.impact))).toEqual(
     []

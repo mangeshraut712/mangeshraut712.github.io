@@ -7724,11 +7724,13 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
     container: library / inline-size;
     transform: none !important;
     border-color: var(--ui-border) !important;
+    --library-link: #005eb8;
     --library-control: #f5f5f7;
     --library-chrome: #e8e8ed;
     --library-pressed: #fff;
   }
   html.dark #contact #currently-section {
+    --library-link: #78beff;
     --library-control: #1c1c1e;
     --library-chrome: #303033;
     --library-pressed: #48484a;
@@ -7781,7 +7783,7 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
     box-shadow: 0 1px 4px #0002 !important;
   }
   #contact #currently-section .currently-tab[aria-selected='true'] i {
-    color: var(--ui-accent) !important;
+    color: var(--library-link) !important;
   }
   #contact #currently-section .shelf-tools {
     display: flex !important;
@@ -7791,8 +7793,8 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
     margin: 22px 0 !important;
   }
   #contact #currently-section .shelf-tools :is(input, select, button) {
-    background: var(--library-control) !important;
-    border: 1px solid transparent !important;
+    background: var(--ui-surface) !important;
+    border: 1px solid var(--ui-control-border) !important;
     border-radius: 13px !important;
     width: auto !important;
     min-width: 0 !important;
@@ -7811,7 +7813,9 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
     padding-right: 8px !important;
   }
   #contact #currently-section .shelf-tools button {
-    color: var(--ui-accent) !important;
+    background: var(--library-control) !important;
+    border-color: transparent !important;
+    color: var(--library-link) !important;
     flex: none !important;
   }
   #contact #currently-section .shelf-tools :is([data-step], #book-next, #book-prev) {
@@ -7929,7 +7933,7 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
     border: none !important;
     padding: 0 !important;
     font-size: 0.875rem !important;
-    color: var(--ui-accent) !important;
+    color: var(--library-link) !important;
     justify-content: start !important;
     min-height: 44px !important;
     margin: 0 !important;
@@ -7945,7 +7949,7 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
   }
   #contact #currently-section .media-card .media-note-toggle:is(:hover, [aria-expanded='true']) {
     background: var(--library-chrome) !important;
-    color: var(--ui-accent) !important;
+    color: var(--library-link) !important;
   }
   #contact #currently-section .media-card :focus-visible {
     outline: 2px solid var(--ui-accent) !important;
