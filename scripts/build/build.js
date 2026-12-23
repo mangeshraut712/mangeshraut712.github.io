@@ -309,25 +309,29 @@ async function bundleAboveFoldCss(distDir) {
 
   // Combine adjacent blocking sheets in their original cascade order. The
   // bundle lives beside its sources so relative font and image URLs still work.
-  const layout = html.match(/<!-- build:home-layout -->([\s\S]*?)<!-- end:home-layout -->/);
-  if (!layout) throw new Error('Missing homepage layout stylesheet group');
-  const sources = [];
-  // Consume complete tags only. Fail the build instead of dropping unrelated
-  // markup if this region later gains a different kind of resource.
-  const token =
-    /\s*(?:<!--[^]*?-->|<noscript\s*>[\s\S]*?<\/noscript>|<link\s+rel="stylesheet"\s+href="(assets\/css\/[\w.-]+\.css)(?:\?[^"]*)?"\s*\/>)/y;
-  const markup = layout[1].trim();
-  while (token.lastIndex < markup.length) {
-    const match = token.exec(markup);
-    if (!match) throw new Error('Unexpected homepage layout markup');
-    if (match[1]) sources.push(match[1]);
+  // Theme and accessibility sheets between these groups must stay individually
+  // addressable for theme ordering and first-paint readiness checks.
+  for (const name of ['home-layout', 'home-polish']) {
+    const layout = html.match(new RegExp(`<!-- build:${name} -->([\\s\\S]*?)<!-- end:${name} -->`));
+    if (!layout) throw new Error('Missing homepage layout stylesheet group');
+    const sources = [];
+    // Consume complete tags only. Fail the build instead of dropping unrelated
+    // markup if this region later gains a different kind of resource.
+    const token =
+      /\s*(?:<!--[^]*?-->|<noscript\s*>[\s\S]*?<\/noscript>|<link\s+rel="stylesheet"\s+href="(assets\/css\/[\w.-]+\.css)(?:\?[^"]*)?"\s*\/>)/y;
+    const markup = layout[1].trim();
+    while (token.lastIndex < markup.length) {
+      const match = token.exec(markup);
+      if (!match) throw new Error('Unexpected homepage layout markup');
+      if (match[1]) sources.push(match[1]);
+    }
+    if (!sources.length) throw new Error('No homepage stylesheets found');
+    await bundleCssGroup(distDir, sources, `${name}.bundle.css`);
+    html = html.replace(
+      layout[0],
+      `<link rel="stylesheet" href="assets/css/${name}.bundle.css?v=${ASSET_VER}" />`
+    );
   }
-  if (!sources.length) throw new Error('No homepage stylesheets found');
-  await bundleCssGroup(distDir, sources, 'home-layout.bundle.css');
-  html = html.replace(
-    layout[0],
-    `<link rel="stylesheet" href="assets/css/home-layout.bundle.css?v=${ASSET_VER}" />`
-  );
 
   // Document-relative ../ paths break when this CSS is inlined into index.html
   // (e.g. ../vendor/fontawesome → https://host/vendor/... on GitHub project Pages).
