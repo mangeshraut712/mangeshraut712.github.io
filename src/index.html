@@ -4706,6 +4706,13 @@ html.dark #home .hero-name-text {
 
               <!-- Shows & Movies Section -->
               <div class="currently-content active" id="shows-content" role="tabpanel" aria-labelledby="currently-tab-shows">
+                <div class="shelf-tools">
+                  <input type="search" placeholder="Title, genre or platform" aria-label="Search by title, genre or platform" />
+                  <select aria-label="Screen category"><option value="">All categories</option></select>
+                  <button type="button" data-all-media aria-controls="shows-grid" aria-expanded="false">View all</button>
+                  <output aria-live="polite"></output>
+                </div>
+                <div role="region" id="shows-note" class="media-note" aria-label="Screen notes" hidden></div>
                 <div class="media-grid" id="shows-grid" aria-busy="true">
                   <div class="currently-loading-container">
                     <div class="loading-spinner health-spinner"></div>
@@ -4716,6 +4723,13 @@ html.dark #home .hero-name-text {
 
               <!-- Music Section - Now Playing shelf -->
               <div class="currently-content" id="music-content" role="tabpanel" aria-labelledby="currently-tab-music" hidden>
+                <div class="shelf-tools">
+                  <input type="search" placeholder="Song, artist or album" aria-label="Search by song, artist or album" />
+                  <select aria-label="Music category"><option value="">All categories</option></select>
+                  <button type="button" data-all-media aria-controls="music-grid" aria-expanded="false">View all</button>
+                  <output aria-live="polite"></output>
+                </div>
+                <div role="region" id="music-note" class="media-note" aria-label="Track notes" hidden></div>
                 <div class="media-grid music-shelf-grid" id="music-grid" aria-busy="true">
                   <!-- Featured / now playing card -->
                   <div class="media-card currently-music-card currently-music-state now-playing" id="now-playing-card" hidden>

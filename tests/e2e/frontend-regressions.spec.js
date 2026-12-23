@@ -294,6 +294,11 @@ test('partial music refresh keeps distinct completed plays behind the live song'
   await page.locator('#currently-tab-music').click();
   const cards = page.locator('#recent-tracks-container .recent-track-card');
   await expect(cards.locator('h4')).toHaveText(['One', 'Two', 'Three', 'Four', 'Five', 'Six']);
+  const musicNote = page.locator('#music-note');
+  await expect(musicNote).toBeHidden();
+  await page.getByRole('button', { name: 'Notes for Two', exact: true }).click();
+  await expect(musicNote).toContainText('Last played');
+  await expect(musicNote).toContainText('Three · Artist');
   const snapshot = await page.evaluate(() => {
     const service = window.lastFmService;
     const live = { name: 'Two', artist: { '#text': 'Artist' }, '@attr': { nowplaying: 'true' } };
@@ -302,4 +307,11 @@ test('partial music refresh keeps distinct completed plays behind the live song'
   });
   expect(snapshot).toEqual(['Two', 'One', 'Three', 'Four', 'Five', 'Six']);
   await expect(page.locator('#music-content')).toBeVisible();
+  await expect(musicNote.locator('h4')).toHaveText('Two');
+  await expect(musicNote).toContainText('Now Playing');
+  await expect(musicNote).not.toContainText('Last played');
+  await expect(musicNote).toContainText('One · Artist');
+  await page.locator('#music-content input[type=search]').fill('missing');
+  await expect(musicNote).toBeHidden();
+  await expect(page.locator('#music-content output')).toHaveText('No matching tracks');
 });

@@ -88,12 +88,12 @@ export function initCurrentlySection() {
     content.setAttribute('role', 'tabpanel');
   });
 
-  const openLinkedBookTab = () => {
-    const books = tabList.find(tab => tab.id === 'currently-tab-books');
-    if (books && window.location.hash === '#currently-tab-books') activateTab(books);
+  const openLinkedTab = () => {
+    const linked = tabList.find(tab => '#' + tab.id === window.location.hash);
+    if (linked) activateTab(linked);
   };
-  window.addEventListener('hashchange', openLinkedBookTab);
-  openLinkedBookTab();
+  window.addEventListener('hashchange', openLinkedTab);
+  openLinkedTab();
   if (section) section.dataset.currentlyInit = 'true';
 }
 
