@@ -1,11 +1,5 @@
 const DEFAULT_NAV_OFFSET_SELECTOR = 'nav';
 
-import {
-  lockBodyScroll,
-  releaseBodyScrollStyles,
-  restoreBodyScrollPosition,
-} from '../utils/scroll-lock.js';
-
 export {
   lockBodyScroll,
   releaseBodyScrollStyles,
@@ -35,7 +29,6 @@ export function initOverlayMenu(options = {}) {
 
   const openMenu = () => {
     if (body.classList.contains('menu-open')) return;
-    lockBodyScroll(body);
     body.classList.add('menu-open');
     overlayMenu.style.setProperty('display', 'flex', 'important');
     overlayMenu.setAttribute('aria-hidden', 'false');
@@ -56,18 +49,12 @@ export function initOverlayMenu(options = {}) {
 
   const closeMenu = () => {
     if (!body.classList.contains('menu-open')) return;
-    const released = releaseBodyScrollStyles(body);
     body.classList.remove('menu-open');
     menuToggle.setAttribute('aria-expanded', 'false');
     overlayMenu.style.setProperty('display', 'none', 'important');
     overlayMenu.setAttribute('aria-hidden', 'true');
     overlayMenu.setAttribute('inert', '');
 
-    // Restore scroll first; focus after with preventScroll so WebKit doesn't jump to the toggle
-    restoreBodyScrollPosition(released.scrollY, {
-      anchorId: released.anchorId,
-      anchorTop: released.anchorTop,
-    });
     if (typeof menuToggle.focus === 'function') {
       try {
         menuToggle.focus({ preventScroll: true });
@@ -75,11 +62,6 @@ export function initOverlayMenu(options = {}) {
         // Avoid plain focus() on Safari — it scrolls the page to the toggle
       }
     }
-    // Final restore after focus/layout settles (iOS visualViewport)
-    restoreBodyScrollPosition(released.scrollY, {
-      anchorId: released.anchorId,
-      anchorTop: released.anchorTop,
-    });
   };
 
   menuToggle.addEventListener('click', () => {
@@ -165,7 +147,6 @@ export function initOverlayNavigation(options = {}) {
       if (!targetElement) return;
 
       if (body && closeClass) {
-        releaseBodyScrollStyles(body);
         body.classList.remove(closeClass);
       }
       const menuToggle = documentRef.getElementById('menu-btn');

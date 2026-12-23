@@ -567,6 +567,12 @@ html.dark .button-secondary:hover {
 
 /* Overlay Menu */
 
+/* Keep the page in flow so closing the sheet never needs to replay a saved scroll offset. */
+html:root:has(> body.menu-open #overlay-menu) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
 body.menu-open {
   overflow: hidden !important;
   overscroll-behavior: none;

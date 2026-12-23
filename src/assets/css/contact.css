@@ -2642,6 +2642,18 @@ html.dark .support-mode-toggle {
   box-shadow: none;
 }
 
+#contact .support-mode-toggle > button.support-mode-pill {
+  border-radius: 9999px !important;
+  min-width: 0;
+  padding-inline: clamp(2px, 1vw, 12px);
+}
+
+@media (max-width: 380px) {
+  #contact .support-mode-toggle > .support-mode-pill i {
+    display: none;
+  }
+}
+
 .support-mode-pill {
   flex: 1;
   display: inline-flex;
@@ -7146,6 +7158,7 @@ html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
 }
 #books-content .shelf-tools :is(#book-next, #book-prev) {
   width: 44px;
+  touch-action: manipulation;
   border-radius: 50%;
   font-size: 24px;
 }

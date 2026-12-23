@@ -42,7 +42,7 @@ test('Contact does not load homepage music until the visitor returns to Home', a
   await expect.poll(() => musicRequests).toBeGreaterThan(0);
 });
 
-test('Contact avoids warming offscreen section styles until the visitor interacts', async ({
+test('Contact defers offscreen section styles until the reader scrolls back', async ({
   page,
   isMobile,
 }) => {
@@ -52,6 +52,17 @@ test('Contact avoids warming offscreen section styles until the visitor interact
   const aboutStyles = page.locator('link[data-lazy-style-key~="about"]');
   await expect(aboutStyles).not.toHaveAttribute('data-style-loaded', 'true');
 
-  await page.locator('#contact').click({ position: { x: 10, y: 10 }, force: true });
+  const contact = page.locator('#contact');
+  const offset = () => contact.evaluate(el => el.getBoundingClientRect().top);
+  const before = await offset();
+  const x = (await contact.boundingBox()).x + 10;
+  const y = Math.max(110, before + 15);
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await page.waitForTimeout(1000);
+  expect(Math.abs((await offset()) - before)).toBeLessThan(30);
+  await expect(aboutStyles).not.toHaveAttribute('data-style-loaded', 'true');
+
+  await page.locator('#about').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
   await expect(aboutStyles).toHaveAttribute('data-style-loaded', 'true');
 });
