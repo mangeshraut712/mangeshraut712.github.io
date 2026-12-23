@@ -1,3 +1,4 @@
+import { bindMediaNotes } from './media-notes.js';
 import { analytics } from '../services/AnalyticsService.js';
 import { isPerformanceAudit } from '../utils/perf-audit.js';
 import { escapeHtml as escapeHtmlShared } from '../utils/escape-html.js';
@@ -25,6 +26,10 @@ const API_HOST_DEAD_UNTIL_KEY = 'portfolio_api_host_dead_until_v1';
 export const CURATED_FALLBACK_TRACKS = [
   {
     name: 'Hale Dil',
+    cue: 'Listen to how the voice stretches the end of a phrase while the accompaniment keeps moving.',
+    milestone: 'Harshit Saxena both composed and sang this song for Murder 2.',
+    source: 'T-Series',
+    sourceUrl: 'https://www.youtube.com/watch?v=uSibwB2TQC4',
     artist: { '#text': 'Harshit Saxena', name: 'Harshit Saxena' },
     album: { '#text': 'Murder 2 (Original Motion Picture Soundtrack)' },
     resolved_artwork:
@@ -50,6 +55,12 @@ export const CURATED_FALLBACK_TRACKS = [
   },
   {
     name: 'Main Yahaan Hoon',
+    cue: 'Follow the melody of the title line. How does it sound different when it comes back after a verse?',
+    milestone:
+      'The Veer-Zaara soundtrack brought previously unused melodies by Madan Mohan to the screen.',
+    source: 'The Indian Express',
+    sourceUrl:
+      'https://indianexpress.com/article/entertainment/bollywood/javed-akhtar-creative-bankruptcy-bollywoodrefused-to-rewrite-songs-border-2-sandese-aate-hain-10483763/',
     artist: { '#text': 'Madan Mohan', name: 'Madan Mohan' },
     album: { '#text': 'Veer - Zaara' },
     resolved_artwork:
@@ -68,6 +79,7 @@ export const CURATED_FALLBACK_TRACKS = [
   },
   {
     name: 'Aadat',
+    cue: 'Try following only the guitar for the first verse. Listen for the moment the whole band takes over.',
     artist: { '#text': 'Jal', name: 'Jal' },
     album: { '#text': 'Kalyug (Original Motion Picture Soundtrack)' },
     resolved_artwork:
@@ -86,6 +98,7 @@ export const CURATED_FALLBACK_TRACKS = [
   },
   {
     name: 'Deewaana Deewaana',
+    cue: 'Follow the repeated title phrase and count how many voices or instruments answer it.',
     artist: { '#text': 'A.R. Rahman', name: 'A.R. Rahman' },
     album: { '#text': 'Tere Ishk Mein' },
     resolved_artwork:
@@ -104,6 +117,10 @@ export const CURATED_FALLBACK_TRACKS = [
   },
   {
     name: 'Teri Deewani',
+    cue: 'Listen for the grain in Kailash Kher’s voice as a quiet phrase rises into the refrain.',
+    milestone: 'Sony’s recording credits date this Kailasa track to 2006.',
+    source: 'Sony Music',
+    sourceUrl: 'https://www.youtube.com/watch?v=zZasH6qkn8M',
     artist: { '#text': 'Kailash Kher', name: 'Kailash Kher' },
     album: { '#text': 'Kailasa' },
     resolved_artwork:
@@ -122,6 +139,7 @@ export const CURATED_FALLBACK_TRACKS = [
   },
   {
     name: 'Aap Ki Kashish',
+    cue: 'Tap the pulse under the hook. Notice how the vocal slides across the beat instead of landing squarely on it.',
     artist: { '#text': 'Himesh Reshammiya', name: 'Himesh Reshammiya' },
     album: { '#text': 'Aashiq Banaya Aapne' },
     resolved_artwork:
@@ -141,6 +159,7 @@ export const CURATED_FALLBACK_TRACKS = [
   },
   {
     name: 'Kaho Na Kaho',
+    cue: 'Listen for the change in vocal rhythm as the song moves between Hindi and Arabic.',
     artist: { '#text': 'Anu Malik', name: 'Anu Malik' },
     album: { '#text': 'Murder (Original Motion Picture Soundtrack)' },
     resolved_artwork:
@@ -159,6 +178,7 @@ export const CURATED_FALLBACK_TRACKS = [
   },
   {
     name: 'Zara Zara',
+    cue: 'Listen to the spaces between Bombay Jayashri’s phrases. Which instrument fills the silence?',
     artist: { '#text': 'Bombay Jayashri', name: 'Bombay Jayashri' },
     album: { '#text': 'Rehnaa Hai Terre Dil Mein' },
     resolved_artwork:
@@ -1443,11 +1463,45 @@ class LastFmService {
     }
   }
 
+  trackNotes(track, title, artist, status) {
+    const pick = CURATED_FALLBACK_TRACKS.find(
+      item => item.name === title && this.getArtistName(item) === artist
+    );
+    const album =
+      typeof track.album === 'string' ? track.album : track.album?.['#text'] || track.album?.name;
+    const date = new Date(Number(track.date?.uts) * 1000);
+    // Allow a small clock difference between the feed and the visitor's device.
+    const latestValidPlay = Date.now() + 5 * 60 * 1000;
+    const played =
+      status === 'Recent' && date.getTime() > 0 && date.getTime() <= latestValidPlay
+        ? date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+        : '';
+    return {
+      key: JSON.stringify([title, artist]),
+      title,
+      artist,
+      status,
+      played,
+      timestamp: played ? date.getTime() : null,
+      genre: (typeof track.genre === 'string' && track.genre) || pick?.genre,
+      album: album || pick?.album?.['#text'],
+      cue:
+        pick?.cue ||
+        (album
+          ? 'Play the next track on the album. Does it carry over a rhythm, a sound or a mood from this one?'
+          : 'Follow one instrument from the opening to the final bars. When does it take the lead?'),
+      milestone: pick?.milestone,
+      source: pick?.source,
+      sourceUrl: pick?.sourceUrl,
+    };
+  }
+
   renderMusicShelf(tracks = []) {
     if (!this.currently?.recentContainer) return;
 
     const fragment = document.createDocumentFragment();
 
+    const notes = [];
     tracks.forEach(item => {
       const track = item.track || item;
       const trackName = track?.name || 'Unknown Track';
@@ -1461,6 +1515,7 @@ class LastFmService {
         : isNowPlaying
           ? 'Now Playing'
           : 'Recent';
+      notes.push(this.trackNotes(track, trackName, artistName, badgeText));
       const actionText = isNowPlaying ? 'Listen' : 'View';
       const actionIcon = isNowPlaying ? 'fa-play' : 'fa-arrow-up-right-from-square';
 
@@ -1523,7 +1578,21 @@ class LastFmService {
       fragment.append(card);
     });
 
+    const history = notes.filter(item => item.timestamp).sort((a, b) => b.timestamp - a.timestamp);
+    for (const item of notes) {
+      const earlier = history.find(
+        entry =>
+          item.status === 'Now Playing' || (item.timestamp && entry.timestamp < item.timestamp)
+      );
+      if (earlier) item.preceding = earlier.title + ' · ' + earlier.artist;
+    }
+    const focusBeforeRefresh = document.activeElement;
     this.currently.recentContainer.replaceChildren(fragment);
+    bindMediaNotes(
+      this.currently.recentContainer.closest('#music-grid'),
+      notes,
+      focusBeforeRefresh
+    );
   }
 
   updateCurrently(tracks) {

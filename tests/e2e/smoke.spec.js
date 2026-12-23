@@ -602,6 +602,35 @@ test.describe('Chrome smoke tests', () => {
       'show and movie cards should use local raster poster assets'
     ).toBe(true);
 
+    const screen = page.locator('#shows-content');
+    const note = page.locator('#shows-note');
+    await expect(note).toBeHidden();
+    await expect(screen.locator('.media-note-toggle')).toHaveCount(27);
+    await screen.getByRole('combobox').selectOption('Movie');
+    await screen.getByRole('searchbox').fill('RRR');
+    await expect(screen.locator('.show-card:visible')).toHaveCount(1);
+    const rrr = screen.getByRole('button', { name: 'Notes for RRR', exact: true });
+    await rrr.press('Enter');
+    await expect(note).toHaveCSS('display', 'block');
+    await expect(note).toContainText('Naatu Naatu');
+    await expect(note.getByRole('link', { name: 'Find on IMDb' })).toHaveAttribute(
+      'href',
+      /imdb.com.*RRR/
+    );
+    await page.keyboard.press('Escape');
+    await expect(note).toBeHidden();
+    await expect(rrr).toBeFocused();
+    await screen.getByRole('searchbox').fill('not on shelf');
+    await expect(screen.locator('output')).toHaveText('No matching titles');
+    await screen.getByRole('searchbox').clear();
+    await screen.getByRole('combobox').selectOption('');
+    await screen.getByRole('button', { name: 'View all' }).click();
+    await expect(screen.locator('#shows-grid')).toHaveCSS('display', 'grid');
+    await screen.getByRole('button', { name: 'Notes for CID', exact: true }).click();
+    await note.locator('[data-next-note]').click();
+    await expect(note.locator('h4')).toHaveText('Mirzapur');
+    await note.locator('[data-close-note]').click();
+
     await booksTab.scrollIntoViewIfNeeded();
     await booksTab.click();
     await expect(page.locator('#books-content')).toHaveClass(/active/);

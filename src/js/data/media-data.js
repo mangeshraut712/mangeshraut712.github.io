@@ -8,6 +8,13 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Taarak Mehta Ka Ooltah Chashmah',
     type: 'Series',
+    genre: 'Sitcom',
+    story: 'A dispute in one Mumbai flat soon becomes the whole housing society’s business.',
+    cue: 'Follow a rumour from balcony to balcony. Which neighbour changes the story the most?',
+    milestone: 'The show reached 4,000 episodes in 2024.',
+    source: 'The Times of India',
+    sourceUrl:
+      'https://timesofindia.indiatimes.com/tv/news/hindi/taarak-mehta-ka-ooltah-chashmah-4000-episodes-producer-asit-kumarr-modi-collective-achievement/articleshow/107457990.cms',
     poster: 'assets/images/currently/taarak-mehta-ka-ooltah-chashmah.jpg',
     link: 'https://www.sonyliv.com/shows/taarak-mehta-ka-ooltah-chashmah',
     platform: 'SonyLIV',
@@ -15,6 +22,13 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'CID',
     type: 'Series',
+    genre: 'Crime',
+    story: 'A team of Mumbai detectives pieces together a case from the evidence left behind.',
+    cue: 'Pause before the lab report. Which clue would change your theory?',
+    milestone: 'In 2004, the team filmed a 111-minute episode in a single continuous shot.',
+    source: 'The Times of India',
+    sourceUrl:
+      'https://timesofindia.indiatimes.com/tv/news/telugu/cid-returns-with-new-episodes-on-a-leading-telugu-tv-channel/articleshow/62539300.cms',
     poster: 'assets/images/currently/cid.jpg',
     link: 'https://www.sonyliv.com/shows/cid',
     platform: 'SonyLIV',
@@ -22,6 +36,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Mahabharat',
     type: 'Series',
+    genre: 'Epic',
+    story:
+      'Two branches of a royal family compete for a throne while old promises pull relatives in opposite directions.',
+    cue: 'Pick one vow and follow its cost across generations. Who ends up paying for it?',
     poster: 'assets/images/currently/mahabharat.jpg',
     link: 'https://www.hotstar.com/in/tv/mahabharat/435',
     platform: 'Hotstar',
@@ -29,6 +47,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Scam 1992',
     type: 'Series',
+    genre: 'Drama',
+    story:
+      'A broker learns how money moves between Indian banks and the stock market. A reporter follows the paper trail.',
+    cue: 'Listen for the theme when a trade starts to look like a gamble.',
     poster: 'assets/images/currently/scam-1992.jpg',
     link: 'https://www.sonyliv.com/shows/scam-1992',
     platform: 'SonyLIV',
@@ -36,6 +58,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Mirzapur',
     type: 'Series',
+    genre: 'Crime',
+    story: 'A wedding in Mirzapur draws two brothers into the orbit of a powerful local family.',
+    cue: 'Watch who sits, who stands and who waits for permission to speak.',
     poster: 'assets/images/currently/mirzapur.jpg',
     link: 'https://www.primevideo.com/detail/Mirzapur',
     platform: 'Prime',
@@ -43,6 +68,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'The Family Man',
     type: 'Series',
+    genre: 'Thriller',
+    story: 'An intelligence officer tries to keep a secret job from taking over family life.',
+    cue: 'Notice how often a phone call turns a tense operation into a domestic comedy.',
     poster: 'assets/images/currently/the-family-man.jpg',
     link: 'https://www.primevideo.com/detail/The-Family-Man',
     platform: 'Prime',
@@ -50,6 +78,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Breaking Bad',
     type: 'Series',
+    genre: 'Crime',
+    story: 'A chemistry teacher starts making methamphetamine with a former student.',
+    cue: 'Watch a scene twice, once for the dialogue and once for the colours of the clothes and rooms.',
     poster: 'assets/images/currently/breaking-bad.jpg',
     link: 'https://www.netflix.com/title/70143836',
     platform: 'Netflix',
@@ -57,6 +88,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Money Heist',
     type: 'Series',
+    genre: 'Thriller',
+    story:
+      'A crew with city names takes over Spain’s Royal Mint under the direction of the Professor.',
+    cue: 'Keep two lists in mind. What did the Professor plan, and what did the crew improvise?',
     poster: 'assets/images/currently/money-heist.jpg',
     link: 'https://www.netflix.com/title/80192098',
     platform: 'Netflix',
@@ -64,6 +99,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Narcos',
     type: 'Series',
+    genre: 'Crime',
+    story:
+      'The rise of the Colombian cocaine trade unfolds through the people running it and the agents pursuing them.',
+    cue: 'Watch the cuts between archival footage and staged scenes. When does the narration change your allegiance?',
     poster: 'assets/images/currently/narcos.jpg',
     link: 'https://www.netflix.com/title/80025172',
     platform: 'Netflix',
@@ -71,6 +110,12 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Squid Game',
     type: 'Series',
+    genre: 'Thriller',
+    story: 'Strangers in debt enter a tournament built around familiar playground games.',
+    cue: 'Look for the rules hidden in the set before anyone explains them.',
+    milestone: 'The first season earned six wins from 14 nominations at the 74th Emmy Awards.',
+    source: 'Netflix',
+    sourceUrl: 'https://about.netflix.com/en/news/squid-game-emmy-awards-press-conference',
     poster: 'assets/images/currently/squid-game.jpg',
     link: 'https://www.netflix.com/title/81040344',
     platform: 'Netflix',
@@ -78,6 +123,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Stranger Things',
     type: 'Series',
+    genre: 'Sci-fi',
+    story:
+      'A boy vanishes in Hawkins, Indiana. His friends give the mystery a vocabulary borrowed from their tabletop game.',
+    cue: 'Listen to the low synth notes before the danger appears on screen.',
     poster: 'assets/images/currently/stranger-things.jpg',
     link: 'https://www.netflix.com/title/80057281',
     platform: 'Netflix',
@@ -85,6 +134,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Formula 1: Drive to Survive',
     type: 'Series',
+    genre: 'Sports',
+    story:
+      'Formula 1 drivers and team principals fight for points, contracts and a place on next year’s grid.',
+    cue: 'Follow a midfield team for a race. A single point can change the mood of an entire garage.',
     poster: 'assets/images/currently/formula-1-drive-to-survive.jpg',
     link: 'https://www.netflix.com/title/80204890',
     platform: 'Netflix',
@@ -92,6 +145,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'KGF Chapter 1',
     type: 'Movie',
+    genre: 'Action',
+    story: 'Rocky’s climb through the underworld takes him into the Kolar gold mines.',
+    cue: 'Notice how long the camera spends on a crowd’s reaction before it reveals Rocky.',
     poster: 'assets/images/currently/kgf-chapter-1.jpg',
     link: 'https://www.primevideo.com/detail/KGF',
     platform: 'Prime',
@@ -99,6 +155,12 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'RRR',
     type: 'Movie',
+    genre: 'Action',
+    story: 'Two men become friends in colonial India, each unaware of the other’s mission.',
+    cue: 'Follow the fire and water imagery from the opening introductions into the action sequences.',
+    milestone: '“Naatu Naatu” won the Oscar for original song in 2023.',
+    source: 'The Academy',
+    sourceUrl: 'https://www.oscars.org/oscars/ceremonies/2023',
     poster: 'assets/images/currently/rrr.jpg',
     link: 'https://www.netflix.com/title/81295574',
     platform: 'Netflix',
@@ -106,6 +168,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Dangal',
     type: 'Movie',
+    genre: 'Sports',
+    story: 'A former wrestler trains his daughters Geeta and Babita to compete.',
+    cue: 'Compare the early practice bouts with the tournament matches. Which moves can you recognise?',
     poster: 'assets/images/currently/dangal.jpg',
     link: 'https://www.netflix.com/title/80166185',
     platform: 'Netflix',
@@ -113,6 +178,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Bajrangi Bhaijaan',
     type: 'Movie',
+    genre: 'Drama',
+    story: 'A man sets out to reunite a young Pakistani girl separated from her family in India.',
+    cue: 'Notice how the girl steers their journey with gestures, glances and the occasional photograph.',
     poster: 'assets/images/currently/bajrangi-bhaijaan.jpg',
     link: 'https://www.primevideo.com/detail/Bajrangi-Bhaijaan',
     platform: 'Prime',
@@ -120,6 +188,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'PK',
     type: 'Movie',
+    genre: 'Satire',
+    story:
+      'A visitor from another planet tries to make sense of the rituals people take for granted.',
+    cue: 'Listen for ordinary phrases that become absurd when PK takes them literally.',
     poster: 'assets/images/currently/pk.jpg',
     link: 'https://www.netflix.com/title/80057473',
     platform: 'Netflix',
@@ -127,6 +199,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Vikram',
     type: 'Movie',
+    genre: 'Thriller',
+    story: 'An investigator follows a string of killings through a maze of undercover identities.',
+    cue: 'Keep track of who has actually seen each suspect and who is repeating a story.',
     poster: 'assets/images/currently/vikram.jpg',
     link: 'https://www.primevideo.com/detail/Vikram',
     platform: 'Prime',
@@ -134,6 +209,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Jailer',
     type: 'Movie',
+    genre: 'Action',
+    story:
+      'A retired prison officer is pulled back into conflict when his police officer son disappears.',
+    cue: 'Watch the shift from quiet household routines to the first confrontation. What happens to the pace?',
     poster: 'assets/images/currently/jailer.jpg',
     link: 'https://www.primevideo.com/detail/Jailer',
     platform: 'Prime',
@@ -141,6 +220,10 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Kantara',
     type: 'Movie',
+    genre: 'Drama',
+    story:
+      'A forest officer and a village clash over land, tradition and who has the right to set boundaries.',
+    cue: 'Listen for how the forest sounds change as the story moves from everyday work to ritual.',
     poster: 'assets/images/currently/kantara.jpg',
     link: 'https://www.netflix.com/title/81663360',
     platform: 'Netflix',
@@ -148,6 +231,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Baahubali 2',
     type: 'Movie',
+    genre: 'Epic',
+    story: 'A son learns how a struggle over the throne shaped his father’s fate in Mahishmati.',
+    cue: 'Look for matching gestures between father and son, especially in the way each addresses a crowd.',
     poster: 'assets/images/currently/baahubali-2.jpg',
     link: 'https://www.netflix.com/title/80218621',
     platform: 'Netflix',
@@ -155,6 +241,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Pushpa',
     type: 'Movie',
+    genre: 'Action',
+    story: 'A labourer in the red sandalwood trade begins to challenge the people controlling it.',
+    cue: 'Watch how Pushpa’s posture changes the balance of a negotiation before he speaks.',
     poster: 'assets/images/currently/pushpa.jpg',
     link: 'https://www.primevideo.com/detail/Pushpa',
     platform: 'Prime',
@@ -162,6 +251,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Avengers: Endgame',
     type: 'Movie',
+    genre: 'Sci-fi',
+    story: 'The surviving Avengers search for a way to undo the damage left by Thanos.',
+    cue: 'Pick one returning character and look for a shot that echoes an earlier film.',
     poster: 'assets/images/currently/avengers-endgame.jpg',
     link: 'https://www.disneyplus.com/movies/avengers-endgame',
     platform: 'Disney+',
@@ -169,6 +261,13 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'The Social Network',
     type: 'Movie',
+    genre: 'Drama',
+    story:
+      'The birth of Facebook is retold through friendships that have turned into legal disputes.',
+    cue: 'Close your eyes during the rowing sequence and listen to how the score sets the speed of each cut.',
+    milestone: 'Trent Reznor and Atticus Ross won the 2011 original score Oscar for this film.',
+    source: 'The Academy',
+    sourceUrl: 'https://www.oscars.org/oscars/ceremonies/2011',
     poster: 'assets/images/currently/the-social-network.jpg',
     link: 'https://www.netflix.com/title/70132721',
     platform: 'Netflix',
@@ -176,6 +275,13 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'The Blind Side',
     type: 'Movie',
+    genre: 'Sports',
+    story:
+      'This dramatisation follows Michael Oher’s school years and his path into American football.',
+    cue: 'Watch whose perspective frames each scene. How often does Michael get to tell his own story?',
+    milestone: 'Sandra Bullock won the 2010 leading actress Oscar for this role.',
+    source: 'The Academy',
+    sourceUrl: 'https://www.oscars.org/oscars/ceremonies/2010',
     poster: 'assets/images/currently/the-blind-side.jpg',
     link: 'https://www.netflix.com/title/70102660',
     platform: 'Netflix',
@@ -183,6 +289,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: '777 Charlie',
     type: 'Movie',
+    genre: 'Drama',
+    story: 'A solitary factory worker finds his routine upended by a stray Labrador.',
+    cue: 'Watch the height of the camera. How does the journey feel when you see it from Charlie’s level?',
     poster: 'assets/images/currently/777-charlie.jpg',
     link: 'https://www.primevideo.com/detail/777-Charlie',
     platform: 'Prime',
@@ -190,6 +299,9 @@ export const SHOWS_AND_MOVIES = [
   {
     title: 'Fast Five',
     type: 'Movie',
+    genre: 'Action',
+    story: 'A crew of street racers gathers in Rio de Janeiro to pull off a heist.',
+    cue: 'Before the chase, count how many different jobs the crew needs to fill beyond driving.',
     poster: 'assets/images/currently/fast-five.jpg',
     link: 'https://www.netflix.com/title/70157102',
     platform: 'Netflix',

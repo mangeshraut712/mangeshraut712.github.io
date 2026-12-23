@@ -1,3 +1,4 @@
+import { bindMediaNotes } from './media-notes.js';
 import { BOOKS, SHOWS_AND_MOVIES } from '../data/media-data.js';
 import { analytics } from '../services/AnalyticsService.js';
 import { isPerformanceAudit } from '../utils/perf-audit.js';
@@ -111,6 +112,10 @@ class RealMediaLoader {
 
     container.removeAttribute('aria-busy');
     this.bindMediaTracking(container);
+    bindMediaNotes(
+      container,
+      mediaItems.map(item => ({ ...item, key: item.title }))
+    );
   }
 
   bindShelf(container, books) {
