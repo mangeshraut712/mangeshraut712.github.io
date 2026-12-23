@@ -59,38 +59,15 @@ export function restoreBodyScrollPosition(
       : scrollY;
   const targetY = Math.max(0, restoredY);
 
-  const applyScroll = () => {
-    // Prefer window.scrollTo with instant behavior; also set documentElement/body for WebKit
-    if (typeof windowRef?.scrollTo === 'function') {
-      try {
-        windowRef.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
-      } catch {
-        windowRef.scrollTo(0, targetY);
-      }
+  // Restore once. Replaying this offset after a swipe undoes the user's scroll.
+  if (typeof windowRef?.scrollTo === 'function') {
+    try {
+      windowRef.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
+    } catch {
+      windowRef.scrollTo(0, targetY);
     }
-    if (documentRef?.documentElement) {
-      documentRef.documentElement.scrollTop = targetY;
-    }
-    if (documentRef?.body) {
-      documentRef.body.scrollTop = targetY;
-    }
-  };
-
-  applyScroll();
-
-  if (typeof windowRef.requestAnimationFrame === 'function') {
-    windowRef.requestAnimationFrame(() => {
-      applyScroll();
-      windowRef.requestAnimationFrame(applyScroll);
-    });
-  }
-
-  // iOS Safari often reflows chrome (URL bar / visual viewport) after unlock;
-  // re-apply a few times so the menu close lands near the pre-open Y.
-  if (typeof windowRef.setTimeout === 'function') {
-    windowRef.setTimeout(applyScroll, 32);
-    windowRef.setTimeout(applyScroll, 120);
-    windowRef.setTimeout(applyScroll, 280);
+  } else if (documentRef?.documentElement) {
+    documentRef.documentElement.scrollTop = targetY;
   }
 
   return targetY;

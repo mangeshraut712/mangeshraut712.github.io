@@ -965,7 +965,8 @@ function anchorMobileSections() {
   const measure = () =>
     sections.map(section => {
       let top = 0;
-      for (let node = section; node; node = node.offsetParent) top += node.offsetTop;
+      for (let node = section; node && node !== document.body; node = node.offsetParent)
+        top += node.offsetTop;
       return top;
     });
   let tops = measure();
@@ -983,17 +984,34 @@ function anchorMobileSections() {
   );
   const observer = new ResizeObserver(() => {
     const next = measure();
-    const y = window.scrollY;
+    const { body } = document;
+    const locked = body.dataset.scrollLocked === 'true';
+    const y = locked ? Number(body.dataset.overlayScrollY) : window.scrollY;
     if (mobile.matches && width === root.clientWidth && y > 0) {
-      const clamped = y + root.clientHeight >= root.scrollHeight - 1 ? Math.max(0, lastY - y) : 0;
-      // Only compensate for changes above the visible card or section.
-      // Changes inside it (e.g. opening book notes) are intentional.
-      for (let index = tops.length - 1; index >= 0; index--) {
-        if (!tops[index] || !next[index] || tops[index] > y + clamped + 100) continue;
-        const shift = next[index] - tops[index];
+      const clamped =
+        !locked && y + root.clientHeight >= root.scrollHeight - 1 ? Math.max(0, lastY - y) : 0;
+      // Contact uses flex order on phones. Pick the closest preceding layout
+      // position, regardless of the card's position in the source.
+      let anchor = -1;
+      tops.forEach((top, index) => {
+        if (
+          top > 0 &&
+          next[index] > 0 &&
+          top <= y + clamped + 100 &&
+          (anchor === -1 || top > tops[anchor])
+        )
+          anchor = index;
+      });
+      if (anchor !== -1) {
+        const shift = next[anchor] - tops[anchor];
         const delta = shift < 0 ? Math.min(0, shift + clamped) : shift;
-        if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
-        break;
+        if (delta && locked) {
+          const target = Math.max(0, y + delta);
+          body.dataset.overlayScrollY = String(target);
+          body.style.top = `-${target}px`;
+        } else if (delta) {
+          window.scrollBy({ top: delta, behavior: 'instant' });
+        }
       }
     }
     width = root.clientWidth;
