@@ -77,3 +77,15 @@ test('inbox enforces its byte limit across streamed chunks', async () => {
   const request = new Request(url, { method: 'POST', body, duplex: 'half' });
   assert.equal((await handle(request, env, { user: 'alice' })).status, 413);
 });
+
+test('interrupted request bodies return a clean service error', async () => {
+  const body = new ReadableStream({
+    start(controller) {
+      controller.error(new Error('Interrupted transfer'));
+    },
+  });
+  const request = new Request(url, { method: 'POST', body, duplex: 'half' });
+  const response = await handle(request, env, { user: 'alice' });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: 'Inbox temporarily unavailable' });
+});

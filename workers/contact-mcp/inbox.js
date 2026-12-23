@@ -1,4 +1,4 @@
-/* global Response, Request, crypto */
+/* global Response, Request, Headers, crypto */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 
@@ -148,17 +148,20 @@ export async function handle(request, env, { user, owner }) {
     return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   if (Number(request.headers.get('content-length')) > maxBytes)
     return json({ error: 'Body too large' }, 413);
-  const body = await readBody(request.body);
-  if (body === null) return json({ error: 'Body too large' }, 413);
   const server = createInbox(env.INBOX, user, owner === true);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   });
   try {
+    const body = await readBody(request.body);
+    if (body === null) return json({ error: 'Body too large' }, 413);
+    const headers = new Headers(request.headers);
+    headers.delete('content-length');
+    headers.delete('transfer-encoding');
     await server.connect(transport);
     const response = await transport.handleRequest(
-      new Request(request.url, { method: 'POST', headers: request.headers, body })
+      new Request(request.url, { method: 'POST', headers, body })
     );
     response.headers.set('Cache-Control', 'no-store');
     return response;
