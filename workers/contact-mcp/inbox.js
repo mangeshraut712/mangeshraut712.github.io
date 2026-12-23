@@ -1,4 +1,4 @@
-/* global Response, crypto */
+/* global Response, Request, crypto */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 
@@ -119,12 +119,37 @@ function createInbox(db, user, owner) {
   return server;
 }
 
+const maxBytes = 32 * 1024;
+
+async function readBody(stream) {
+  if (!stream) return new Uint8Array();
+  const reader = stream.getReader();
+  const bytes = new Uint8Array(maxBytes);
+  let used = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return bytes.subarray(0, used);
+      if (used + value.byteLength > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      bytes.set(value, used);
+      used += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function handle(request, env, { user, owner }) {
   if (!user) return json({ error: 'Connection required' }, 401);
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  if (Number(request.headers.get('content-length')) > 32768)
+  if (Number(request.headers.get('content-length')) > maxBytes)
     return json({ error: 'Body too large' }, 413);
+  const body = await readBody(request.body);
+  if (body === null) return json({ error: 'Body too large' }, 413);
   const server = createInbox(env.INBOX, user, owner === true);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
@@ -132,7 +157,9 @@ export async function handle(request, env, { user, owner }) {
   });
   try {
     await server.connect(transport);
-    const response = await transport.handleRequest(request);
+    const response = await transport.handleRequest(
+      new Request(request.url, { method: 'POST', headers: request.headers, body })
+    );
     response.headers.set('Cache-Control', 'no-store');
     return response;
   } catch {

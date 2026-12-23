@@ -1,4 +1,4 @@
-/* global URL, Request */
+/* global URL, Request, ReadableStream */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -64,4 +64,16 @@ test('MCP HTTP clients exchange private replies and enforce quotas and expiry', 
   await scheduled({}, env);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM threads').get().n, 0);
   await Promise.all([sender, other, owner].map(c => c.close()));
+});
+
+test('inbox enforces its byte limit across streamed chunks', async () => {
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(32768));
+      controller.enqueue(new Uint8Array(1));
+      controller.close();
+    },
+  });
+  const request = new Request(url, { method: 'POST', body, duplex: 'half' });
+  assert.equal((await handle(request, env, { user: 'alice' })).status, 413);
 });
