@@ -208,7 +208,7 @@ test('cors allows loopback and production origins and rejects lookalike hosts', 
   for (const origin of [
     'http://localhost:4000',
     'http://127.0.0.1:8001',
-    'https://mangeshraut.pro',
+    'https://mangeshrautarchive.vercel.app',
     'https://mangeshraut712.github.io',
   ]) {
     const response = await worker.fetch(

@@ -157,7 +157,7 @@ jobs:
             --max-attempts=5
 
       - name: Lighthouse — live Vercel quality floor
-        # Soft while Vercel may be DEPLOYMENT_DISABLED.
+        # Lighthouse scores vary between hosted runners.
         id: lh_vercel
         timeout-minutes: 8
         continue-on-error: true
@@ -203,7 +203,7 @@ jobs:
             echo "| Lighthouse Vercel | $(mark '${{ steps.lh_vercel.outcome }}') (soft) |"
             echo ""
             echo "Schedule: daily 14:00 UTC · also \`workflow_dispatch\`."
-            echo "Hard gates: Pages + Worker only. Vercel is soft while DEPLOYMENT_DISABLED."
+            echo "Required checks cover Pages, the Worker and Vercel release parity."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload monitoring artifacts

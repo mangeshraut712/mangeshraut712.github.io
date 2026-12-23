@@ -164,6 +164,7 @@ async function fetchPageTitle(baseUrl, pagePath = '') {
 }
 
 async function verifyRemoteSync(options) {
+  const snapshots = ['js/data/github-stats.json', 'js/data/work-evidence.js'];
   const surfaces = [
     { name: 'GitHub Pages', url: CONFIG.githubPagesUrl, required: true },
     { name: 'Vercel Production', url: CONFIG.vercelProductionUrl, required: true },
@@ -188,11 +189,19 @@ async function verifyRemoteSync(options) {
 
     for (const surface of surfaces) {
       try {
-        const [config, homeTitle, travelTitle, monitorTitle] = await Promise.all([
+        const [config, homeTitle, travelTitle, monitorTitle, ...data] = await Promise.all([
           fetchBuildConfig(surface.url),
           fetchPageTitle(surface.url),
           fetchPageTitle(surface.url, 'travel.html'),
           fetchPageTitle(surface.url, 'monitor.html'),
+          ...snapshots.map(async path => {
+            const response = await fetch(new URL(path, surface.url), {
+              cache: 'no-store',
+              signal: AbortSignal.timeout(CONFIG.requestTimeoutMs),
+            });
+            if (!response.ok) throw new Error(path + ' returned HTTP ' + response.status);
+            return response.text();
+          }),
         ]);
 
         const synced = options.parity
@@ -200,6 +209,7 @@ async function verifyRemoteSync(options) {
           : config.gitCommit === expectedCommit;
         results.push({
           ...surface,
+          data,
           synced,
           config,
           homeTitle,
@@ -233,6 +243,16 @@ async function verifyRemoteSync(options) {
           `Cross-surface parity: GitHub Pages ${githubPages.config.gitCommit} · Vercel ${vercelProd.config.gitCommit}`,
           parityOk ? 'success' : 'warning'
         );
+      }
+    }
+
+    if (allRequiredSynced) {
+      const [pages, mirror] = results;
+      for (const [index, path] of snapshots.entries()) {
+        if (!pages.data[index] || pages.data[index] !== mirror.data[index]) {
+          log('Snapshot differs: ' + path, 'warning');
+          allRequiredSynced = false;
+        }
       }
     }
 

@@ -15,10 +15,15 @@ await cp('dist', output + '/static', {
 
 const routes = [
   {
-    src: '/(build-config[.]json|sw[.]js)',
+    src: '/(build-config[.]json|service-worker[.]js)',
     headers: { 'Cache-Control': 'no-cache' },
     continue: true,
   },
+  // These snapshots are refreshed in the Pages workflow even when main hasn't changed.
+  ...['github-stats.json', 'work-evidence.js'].map(file => ({
+    src: '/js/data/' + file.replace('.', '[.]') + '$',
+    dest: 'https://mangeshraut712.github.io/mangeshrautarchive/js/data/' + file,
+  })),
   { handle: 'filesystem' },
   { src: '/(systems|monitor|travel|uses|changelog|cities)/?', dest: '/$1.html' },
   { src: '/(.*)', status: 404, dest: '/404.html' },

@@ -443,9 +443,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          # Full history so deployment ancestor checks work.
-          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

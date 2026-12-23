@@ -1,0 +1,3 @@
+# The mirror is static. Keep the optional FastAPI server out of function discovery.
+api/
+workers/
