@@ -127,7 +127,17 @@ class RealMediaLoader {
       genre.add(new Option(type, type));
     }
     const cards = container.querySelectorAll('.book-card');
+    const closeNotes = () => {
+      const active = container.querySelector('.book-explanation[open]');
+      if (active) active.open = false;
+    };
     const sync = () => {
+      const active = container.querySelector('.book-explanation[open]');
+      if (active && !container.classList.contains('expanded')) {
+        const card = active.parentElement.getBoundingClientRect();
+        const shelf = container.getBoundingClientRect();
+        if (card.right <= shelf.left || card.left >= shelf.right) active.open = false;
+      }
       const max = container.scrollWidth - container.clientWidth;
       prev.disabled = container.scrollLeft <= 1;
       next.disabled = container.scrollLeft >= max - 1;
@@ -146,6 +156,7 @@ class RealMediaLoader {
     container.onscroll = sync;
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sync).observe(container);
     const update = () => {
+      closeNotes();
       const query = search.value.trim().toLowerCase();
       let matches = 0;
       books.forEach(({ title, author, type }, index) => {
@@ -162,14 +173,19 @@ class RealMediaLoader {
     search.oninput = genre.onchange = update;
     for (const card of cards) {
       card.querySelector('.note-open').onclick = () => {
+        const notes = card.querySelector('.book-explanation');
+        const summary = notes?.querySelector('summary');
+        if (!summary) return;
         expand.click();
         container.scrollLeft =
           card.offsetLeft - container.querySelector('.book-card:not([hidden])').offsetLeft;
-        container.focus({ preventScroll: true });
+        notes.open = true;
+        summary.focus({ preventScroll: true });
         container.scrollIntoView({ block: 'start', behavior: 'instant' });
       };
     }
     expand.onclick = () => {
+      closeNotes();
       const expanded = container.classList.toggle('expanded');
       expand.setAttribute('aria-expanded', String(expanded));
       expand.textContent = expanded ? 'Back to notes' : 'View all';
@@ -211,6 +227,8 @@ class RealMediaLoader {
             <button type="button" class="note-open" aria-label="Open notes for ${attr}">Open notes</button>
           </div>
         </div>
+        <details class="book-explanation" name="book-notes">
+        <summary>Reading notes</summary>
         <div class="note-body">
           <dl>${facts}</dl>
           <h5>The idea</h5>
@@ -225,6 +243,7 @@ class RealMediaLoader {
             <a href="${this.escapeAttribute(book.link)}" target="_blank" rel="noopener noreferrer" aria-label="Read ${attr}" data-media-track data-media-title="${attr}" data-media-type="${this.escapeAttribute(book.type)}">Read ↗</a>
           </div>
         </div>
+        </details>
       </article>`;
       })
       .join('');

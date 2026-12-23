@@ -644,3 +644,87 @@ html.high-contrast {
 .blog-standalone-page > .visitor-links {
   padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
 }
+
+@layer portfolio-foundation {
+  html:has(.visitor-links) {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  main :is(h1, h2, h3, h4) {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  :is(.case-study-story, .blog-article-main, .systems-shell) :is(p, li) {
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .case-study-step p {
+    max-width: 70ch;
+    line-height: 1.65;
+  }
+  .case-study-step + .case-study-step {
+    margin-top: clamp(1.6rem, 4vw, 2.5rem);
+  }
+
+  @media (769px <= width <= 1200px) {
+    body:is(.systems-page, .blog-standalone-page) #main-content {
+      max-width: calc(100% - 112px - env(safe-area-inset-right)) !important;
+      margin-inline: auto calc(88px + env(safe-area-inset-right)) !important;
+    }
+  }
+
+  @media (width <= 768px) {
+    main :is(input:not([type='range'], [type='checkbox'], [type='radio']), select, textarea) {
+      font-size: max(1rem, 16px) !important;
+      max-width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion)
+      :is(
+        a,
+        button,
+        .dream-company-item,
+        .dream-car-item,
+        .skill-card,
+        .certification-logo-container
+      ) {
+      --icon-lift: 0px;
+      --icon-scale: 1;
+    }
+    html:not(.reduce-motion)
+      :is(
+        a,
+        button,
+        .dream-company-item,
+        .dream-car-item,
+        .skill-card,
+        .certification-logo-container
+      ):is(:hover, :focus-visible) {
+      --icon-lift: -2px;
+      --icon-scale: 1.09;
+    }
+    html:not(.reduce-motion) :is(a, button):active {
+      --icon-lift: 0px;
+      --icon-scale: 0.95;
+    }
+    html:not(.reduce-motion)
+      :is(
+        .inbox-apps > * > img,
+        .dots-mark,
+        .dream-company-item img,
+        .dream-car-item img,
+        .skill-card img,
+        .certification-logo,
+        .nav-logo img,
+        :is(a, button, .skill-card) :is(i, .inline-icon, svg)
+      ) {
+      translate: 0 var(--icon-lift, 0px);
+      scale: var(--icon-scale, 1);
+      transition:
+        scale 220ms ease,
+        translate 260ms cubic-bezier(0.2, 0.8, 0.25, 1.3);
+    }
+  }
+}

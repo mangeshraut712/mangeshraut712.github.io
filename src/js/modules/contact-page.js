@@ -24,16 +24,19 @@ export function initContactInteractions() {
 }
 
 function initInboxSetup() {
-  const codex = document.getElementById('inbox-codex');
   const setup = document.getElementById('inbox-setup');
-  if (codex && setup && !codex.dataset.bound) {
-    codex.dataset.bound = 'true';
-    codex.addEventListener('click', () => {
+  if (!setup || setup.dataset.bound) return;
+  setup.dataset.bound = 'true';
+  const triggers = document.querySelectorAll('[aria-controls="inbox-setup"]');
+  for (const button of triggers) {
+    button.addEventListener('click', () => {
       setup.open = !setup.open;
       if (setup.open) setup.querySelector('summary').focus();
     });
-    setup.addEventListener('toggle', () => codex.setAttribute('aria-expanded', String(setup.open)));
   }
+  setup.addEventListener('toggle', () => {
+    for (const button of triggers) button.setAttribute('aria-expanded', String(setup.open));
+  });
 }
 
 function initGuidedMessageButton() {

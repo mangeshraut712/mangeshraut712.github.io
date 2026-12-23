@@ -4286,20 +4286,26 @@ html.dark .follow-section {
 }
 
 /* Social layout — 6 top + 6 bottom grid layout with generous vertical clearance */
-#contact .contact-social-wrapper.wrapper {
+#contact .follow-card .contact-social-wrapper.wrapper {
   display: grid !important;
   grid-template-columns: repeat(6, 1fr) !important;
   column-gap: 0.75rem !important;
-  row-gap: 3.75rem !important;
+  row-gap: 3rem !important;
   justify-items: center !important;
   align-items: center !important;
   margin-top: 1.25rem !important;
-  margin-bottom: 2.75rem !important;
+  margin-bottom: 1.75rem !important;
   padding: 0 0.25rem !important;
   overflow: visible !important;
 }
 
-/* Tooltip lane under each tile */
+/* Keep the label within the reserved lane, independent of card line height. */
+#contact .follow-card .contact-social-wrapper .tooltip {
+  top: calc(100% + 6px) !important;
+  line-height: 1.25 !important;
+  padding-block: 4px !important;
+}
+
 #contact .contact-social-wrapper .icon {
   margin-bottom: 0 !important;
   width: 3.25rem !important;
@@ -4314,12 +4320,12 @@ html.dark .follow-section {
 }
 
 @media (max-width: 768px) {
-  #contact .contact-social-wrapper.wrapper {
+  #contact .follow-card .contact-social-wrapper.wrapper {
     grid-template-columns: repeat(6, 1fr) !important;
     column-gap: 0.5rem !important;
-    row-gap: 3.25rem !important;
+    row-gap: 3.75rem !important;
     padding: 0 !important;
-    margin-bottom: 2.5rem !important;
+    margin-bottom: 1.75rem !important;
   }
 
   #contact .contact-social-wrapper .icon {
@@ -7020,7 +7026,7 @@ html.dark #contact .year-progress-caption {
 }
 
 #contact .inbox-connect {
-  margin-top: 24px;
+  margin-top: 44px;
   text-align: left;
   width: 100%;
   min-width: 0;
@@ -7036,8 +7042,9 @@ html.dark #contact .year-progress-caption {
 }
 #contact .inbox-apps {
   display: flex;
-  gap: 4px;
-  margin: 10px 0 4px -10px;
+  gap: clamp(0px, 1vw, 8px);
+  margin: 8px -8px 2px;
+  flex-wrap: wrap;
 }
 #contact .inbox-apps :is(a, button) {
   display: grid;
@@ -7051,20 +7058,36 @@ html.dark #contact .year-progress-caption {
   border-radius: 50%;
 }
 #contact .inbox-apps img {
-  width: 24px;
-  height: 24px;
-  filter: brightness(0);
-  opacity: 0.69;
+  display: block;
+  width: 25px;
+  height: 25px;
 }
-html.dark #contact .inbox-apps img {
-  filter: brightness(0) invert(1);
-  opacity: 0.85;
+#contact .inbox-apps [aria-label='Grok Bot'] img {
+  width: 34px;
+  height: 34px;
+}
+html.dark #contact .inbox-apps [aria-label='ChatGPT'] img {
+  filter: invert(1);
+}
+#contact .dots-mark {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 40px;
+  height: 28px;
+  border-radius: 8px;
+  background: #000;
+}
+#contact .dots-mark img {
+  position: absolute;
+  width: 70px;
+  max-width: none;
+  height: auto;
+  left: -15px;
+  top: -1px;
 }
 #contact .inbox-apps :is(a, button):is(:hover, :focus-visible) {
   background: color-mix(in srgb, currentColor 8%, transparent);
-}
-#contact .inbox-apps :is(a, button):hover img {
-  opacity: 1;
 }
 #inbox-setup {
   font-size: 0.875rem;
@@ -7438,7 +7461,7 @@ html.dark #contact .inbox-apps img {
 #books-grid .note-open {
   display: none;
 }
-#books-grid.expanded .note-body {
+#books-grid.expanded .book-explanation {
   display: none;
 }
 #books-grid.expanded .note-cover {
@@ -7476,4 +7499,43 @@ html.dark #contact .inbox-apps img {
 }
 #books-grid {
   scroll-margin-top: 85px;
+}
+
+@layer portfolio-foundation {
+  #books-grid .book-explanation summary {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px !important;
+    -webkit-text-fill-color: currentColor !important;
+    min-height: 48px;
+    list-style: none;
+    color: var(--accent) !important;
+    background: var(--paper);
+    font:
+      500 0.95rem/1.4 -apple-system,
+      BlinkMacSystemFont,
+      sans-serif;
+    cursor: pointer;
+  }
+  #books-grid .book-explanation summary::-webkit-details-marker {
+    display: none;
+  }
+  #books-grid .book-explanation summary:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: -4px !important;
+  }
+  #books-grid .book-explanation summary::after {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0 !important;
+    border-style: solid !important;
+    transform: rotate(45deg);
+    transition: transform 200ms ease;
+  }
+  #books-grid .book-explanation[open] summary::after {
+    transform: rotate(225deg);
+  }
 }

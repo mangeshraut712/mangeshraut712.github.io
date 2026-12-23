@@ -662,7 +662,16 @@ test.describe('Chrome smoke tests', () => {
     await expect(first.locator('h4')).toHaveText('Atomic Habits');
     await expect(first.locator('h4')).toBeInViewport();
     await page.emulateMedia({ colorScheme: 'dark' });
+    const notes = first.locator('.note-body');
+    const toggle = first.locator('summary');
+    await expect(notes).toBeHidden();
+    await expect(toggle).toHaveCSS('display', 'flex');
+    await expect(toggle).toHaveCSS('color', 'rgb(121, 71, 34)');
+    await toggle.press('Enter');
+    await expect(notes).toBeVisible();
     await expect(first.locator('.note-body')).toHaveCSS('background-color', 'rgb(253, 251, 247)');
+    await toggle.press('Space');
+    await expect(notes).toBeHidden();
     await expect(first.locator('.note-cover h4')).toHaveCSS('color', 'rgb(38, 31, 25)');
   });
 
@@ -683,6 +692,21 @@ test.describe('Chrome smoke tests', () => {
       expect(url.searchParams.get('q')).toContain(endpoint);
       expect(url.searchParams.get('q')).toContain('confirm');
     }
+    await expect(panel.getByRole('link', { name: 'ChatGPT Dots' })).toHaveAttribute(
+      'href',
+      'https://chatgpt.com/dots/'
+    );
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(panel.locator('.inbox-apps img')).toHaveCount(5);
+    for (const name of ['Claude', 'Codex', 'ChatGPT Dots', 'Grok Bot']) {
+      await expect(panel.locator(`[aria-label="${name}"] img`)).toHaveCSS('filter', 'none');
+    }
+    const grok = panel.getByRole('button', { name: 'Grok Bot' });
+    await grok.click();
+    await expect(panel.getByText(/In Grok Bot/)).toBeVisible();
+    await expect(grok).toHaveAttribute('aria-expanded', 'true');
+    await grok.click();
+    await expect(panel.locator('code')).toBeHidden();
     await panel.getByRole('button', { name: 'Codex' }).click();
     await expect(panel.locator('code')).toBeVisible();
     await expect(panel.locator('code')).toHaveText(endpoint);
