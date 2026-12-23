@@ -107,7 +107,7 @@ const SECTION_MODULES = [
     modulePath: '../modules/publications-preview.js',
     rootMargin: '200px 0px',
   },
-  { sectionId: 'contact', modulePath: '../modules/calendar.js', rootMargin: '200px 0px' },
+  { sectionId: 'calendar-widget', modulePath: '../modules/calendar.js', rootMargin: '200px 0px' },
   {
     sectionId: 'contact-world-clocks',
     modulePath: '../modules/contact-time.js',

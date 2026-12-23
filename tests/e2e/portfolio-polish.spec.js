@@ -43,6 +43,7 @@ for (const width of [375, 768, 1440]) {
       );
       await expect(page.locator('#calendar-widget')).not.toContainText('Owner sign-in');
       await expect(page.locator('#contact-panchang')).toBeHidden();
+      await page.locator('#calendar-widget').scrollIntoViewIfNeeded();
       const today = page.locator('#calendar-widget .day-cell.today');
       await expect(today).toBeVisible();
       await page.locator('#calendar-widget .day-cell:not(.empty):not(.today)').first().click();
