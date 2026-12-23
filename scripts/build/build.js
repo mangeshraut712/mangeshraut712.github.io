@@ -312,17 +312,17 @@ async function bundleAboveFoldCss(distDir) {
   const layout = html.match(/<!-- build:home-layout -->([\s\S]*?)<!-- end:home-layout -->/);
   if (!layout) throw new Error('Missing homepage layout stylesheet group');
   const sources = [];
-  const remaining = layout[1]
-    .replace(/<!--[^]*?-->/g, '')
-    .replace(/<noscript\s*>[\s\S]*?<\/noscript>/g, '')
-    .replace(
-      /<link\s+rel="stylesheet"\s+href="(assets\/css\/[\w.-]+\.css)(?:\?[^"]*)?"\s*\/>/g,
-      (_, path) => {
-        sources.push(path);
-        return '';
-      }
-    );
-  if (remaining.trim() || !sources.length) throw new Error('Unexpected homepage layout markup');
+  // Consume complete tags only. Fail the build instead of dropping unrelated
+  // markup if this region later gains a different kind of resource.
+  const token =
+    /\s*(?:<!--[^]*?-->|<noscript\s*>[\s\S]*?<\/noscript>|<link\s+rel="stylesheet"\s+href="(assets\/css\/[\w.-]+\.css)(?:\?[^"]*)?"\s*\/>)/y;
+  const markup = layout[1].trim();
+  while (token.lastIndex < markup.length) {
+    const match = token.exec(markup);
+    if (!match) throw new Error('Unexpected homepage layout markup');
+    if (match[1]) sources.push(match[1]);
+  }
+  if (!sources.length) throw new Error('No homepage stylesheets found');
   await bundleCssGroup(distDir, sources, 'home-layout.bundle.css');
   html = html.replace(
     layout[0],

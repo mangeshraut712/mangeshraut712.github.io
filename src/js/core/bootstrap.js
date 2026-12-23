@@ -955,7 +955,11 @@ function initChatbotWarmPrefetch() {
 // placeholders. Apply only the layout delta above the reader, never a saved Y.
 function anchorMobileSections() {
   if (!('ResizeObserver' in window)) return;
-  const sections = [...document.querySelectorAll('main > section, #contact .contact-card')];
+  const sections = [
+    ...document.querySelectorAll(
+      'main > section, main > section article, .certification-card, #contact .contact-card'
+    ),
+  ];
   if (!sections.length) return;
 
   const root = document.documentElement;
