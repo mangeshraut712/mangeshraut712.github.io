@@ -696,6 +696,11 @@ test.describe('Chrome smoke tests', () => {
       'href',
       'https://chatgpt.com/dots/'
     );
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(panel.locator('.inbox-apps img')).toHaveCount(5);
+    for (const name of ['Claude', 'Codex', 'ChatGPT Dots', 'Grok Bot']) {
+      await expect(panel.locator(`[aria-label="${name}"] img`)).toHaveCSS('filter', 'none');
+    }
     const grok = panel.getByRole('button', { name: 'Grok Bot' });
     await grok.click();
     await expect(panel.getByText(/In Grok Bot/)).toBeVisible();

@@ -173,12 +173,14 @@ class RealMediaLoader {
     search.oninput = genre.onchange = update;
     for (const card of cards) {
       card.querySelector('.note-open').onclick = () => {
+        const notes = card.querySelector('.book-explanation');
+        const summary = notes?.querySelector('summary');
+        if (!summary) return;
         expand.click();
         container.scrollLeft =
           card.offsetLeft - container.querySelector('.book-card:not([hidden])').offsetLeft;
-        const notes = card.querySelector('.book-explanation');
         notes.open = true;
-        notes.querySelector('summary').focus({ preventScroll: true });
+        summary.focus({ preventScroll: true });
         container.scrollIntoView({ block: 'start', behavior: 'instant' });
       };
     }

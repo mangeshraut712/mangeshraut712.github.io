@@ -4290,16 +4290,22 @@ html.dark .follow-section {
   display: grid !important;
   grid-template-columns: repeat(6, 1fr) !important;
   column-gap: 0.75rem !important;
-  row-gap: 2rem !important;
+  row-gap: 3rem !important;
   justify-items: center !important;
   align-items: center !important;
   margin-top: 1.25rem !important;
-  margin-bottom: 0 !important;
+  margin-bottom: 1.75rem !important;
   padding: 0 0.25rem !important;
   overflow: visible !important;
 }
 
-/* Tooltip lane under each tile */
+/* Keep the label within the reserved lane, independent of card line height. */
+#contact .follow-card .contact-social-wrapper .tooltip {
+  top: calc(100% + 6px) !important;
+  line-height: 1.25 !important;
+  padding-block: 4px !important;
+}
+
 #contact .contact-social-wrapper .icon {
   margin-bottom: 0 !important;
   width: 3.25rem !important;
@@ -4317,9 +4323,9 @@ html.dark .follow-section {
   #contact .follow-card .contact-social-wrapper.wrapper {
     grid-template-columns: repeat(6, 1fr) !important;
     column-gap: 0.5rem !important;
-    row-gap: 1.5rem !important;
+    row-gap: 3.75rem !important;
     padding: 0 !important;
-    margin-bottom: 0 !important;
+    margin-bottom: 1.75rem !important;
   }
 
   #contact .contact-social-wrapper .icon {
@@ -7020,7 +7026,7 @@ html.dark #contact .year-progress-caption {
 }
 
 #contact .inbox-connect {
-  margin-top: 24px;
+  margin-top: 44px;
   text-align: left;
   width: 100%;
   min-width: 0;
