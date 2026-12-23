@@ -1,4 +1,5 @@
-const EDGE_API_BASE = 'https://assistme-chat.mangeshraut712.workers.dev';
+import { EDGE_API_BASE, isStaticMirrorHost } from '../utils/api-host.js';
+
 const LOCAL_API_BASE = 'http://127.0.0.1:8001';
 const TRACKED_UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'];
 
@@ -7,7 +8,7 @@ export function getFormsApiBase(location = globalThis.location || {}) {
   if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '0.0.0.0') {
     return LOCAL_API_BASE;
   }
-  if (hostname.endsWith('github.io')) {
+  if (isStaticMirrorHost(hostname)) {
     return EDGE_API_BASE;
   }
   return String(globalThis.APP_CONFIG?.apiBaseUrl || '').replace(/\/$/, '');

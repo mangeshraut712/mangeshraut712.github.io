@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 import { bindMediaNotes } from './media-notes.js';
 import { analytics } from '../services/AnalyticsService.js';
 import { isPerformanceAudit } from '../utils/perf-audit.js';
@@ -563,7 +564,7 @@ class LastFmService {
       return configured.replace(/\/$/, '');
     }
 
-    if (host.endsWith('github.io')) {
+    if (isStaticMirrorHost(host)) {
       // Edge worker hosts /api/music/recent — never hit blocked Vercel
       if (configured && !/mangeshraut\.pro|vercel\.app/i.test(configured)) {
         return configured.replace(/\/$/, '');

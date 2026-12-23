@@ -91,11 +91,12 @@ test('verified contributions lead into original project cards and wider GitHub a
     )
   ).toBeTruthy();
   await expect(page.locator('.showcase-project-card').first()).toBeAttached();
+  const width = await page.evaluate(() => window.innerWidth);
   expect(
     await page
       .locator('#github-projects-container')
       .evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length)
-  ).toBe(3);
+  ).toBe(width <= 760 ? 1 : width <= 1100 ? 2 : 3);
   await page.locator('#projects-expand-btn').click();
   const cards = page.locator('.showcase-project-card');
   expect(await cards.count()).toBeGreaterThan(10);
@@ -424,6 +425,7 @@ test('contact calendar scrolls, clocks use timezones, and stale Panchang stays h
   await expect(page.locator('.reminder-card:visible')).toHaveCount(5);
   await page.getByRole('button', { name: /View all \d+ items/ }).click();
   const list = page.locator('#reminders-list-container');
+  await list.scrollIntoViewIfNeeded();
   await list.focus();
   await page.keyboard.press('PageDown');
   await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0);

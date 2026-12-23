@@ -124,8 +124,11 @@
       return '';
     }
 
-    if (window.location.hostname.endsWith('github.io')) {
-      // Always use edge on Pages (ignore stale dead-host flag for workers.dev)
+    if (
+      window.location.hostname.endsWith('.github.io') ||
+      window.location.hostname === 'mangeshrautarchive.vercel.app'
+    ) {
+      // Always use edge on static sites (ignore stale dead-host flag for workers.dev)
       const edgeOrigin =
         configuredOrigin && !isBlockedVercelOrigin(configuredOrigin) ? configuredOrigin : EDGE_API;
       if (/workers\.dev/i.test(edgeOrigin)) {

@@ -21,7 +21,7 @@ OPENROUTER_SITE_TITLE = "AssistMe Cloudflare Edge"
 LASTFM_USERNAME = "mbr63"
 # Cloudflare Worker is the primary API for GitHub Pages (Vercel optional/offline).
 PRIMARY_HOST = "cloudflare"
-ALLOWED_ORIGINS = "https://mangeshraut712.github.io,https://mangeshraut.pro,https://mraut.vercel.app,http://127.0.0.1:4000,http://localhost:4000"
+ALLOWED_ORIGINS = "https://mangeshraut712.github.io,https://mangeshrautarchive.vercel.app,https://mraut.vercel.app,http://127.0.0.1:4000,http://localhost:4000"
 # Permanent WHOOP OAuth callback (must also be registered in the WHOOP developer portal).
 WHOOP_REDIRECT_URI = "https://assistme-chat.mangeshraut712.workers.dev/api/integrations/whoop/callback"
 WITHINGS_REDIRECT_URI = "https://assistme-chat.mangeshraut712.workers.dev/api/integrations/withings/callback"

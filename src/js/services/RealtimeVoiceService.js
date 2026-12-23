@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 /**
  * Realtime voice sessions through the server-proxied AI Gateway WebSocket.
  * Mirrors the Vercel AI Gateway realtime flow without exposing API keys in-browser.
@@ -8,7 +9,7 @@ const TARGET_SAMPLE_RATE = 24000;
 function resolveApiBase() {
   const host = typeof window !== 'undefined' ? window.location.hostname || '' : '';
   // Realtime voice needs FastAPI WebSocket — Worker reports available:false on Pages.
-  if (host === 'github.io' || host.endsWith('.github.io')) {
+  if (isStaticMirrorHost(host)) {
     return 'https://assistme-chat.mangeshraut712.workers.dev';
   }
   if (host === 'localhost' || host === '127.0.0.1') {

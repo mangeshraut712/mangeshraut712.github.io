@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 /**
  * Project Spatial Interactions
  * - Tries immersive WebXR AR on supported devices/browsers.
@@ -387,7 +388,7 @@ class ProjectXR {
 
         // On GitHub Pages skip blocked Vercel proxy — use public GitHub API below
         const isPages =
-          typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
+          typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname);
         if (!isPages) {
           const base =
             globalThis.APP_CONFIG?.apiBaseUrl ||

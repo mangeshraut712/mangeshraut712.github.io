@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 /**
  * GitHub Projects Dynamic Loader
  * Fetches and displays latest repositories from GitHub API.
@@ -39,11 +40,7 @@ class GitHubProjects {
       '';
     let apiBase = base ? String(base).replace(/\/$/, '') : '';
     // On GitHub Pages prefer configured edge worker; only use Vercel if still configured as base
-    if (
-      !apiBase &&
-      typeof window !== 'undefined' &&
-      window.location.hostname.endsWith('github.io')
-    ) {
+    if (!apiBase && typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname)) {
       apiBase = '';
     }
     const apiBaseNormalized = apiBase;
@@ -689,7 +686,7 @@ class GitHubProjects {
       }
 
       // GitHub Pages: skip Vercel proxy (CORS / 402). Use edge proxy or direct API.
-      if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) {
+      if (typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname)) {
         const base =
           globalThis.APP_CONFIG?.apiBaseUrl ||
           globalThis.buildConfig?.apiBaseUrl ||
@@ -724,11 +721,11 @@ class GitHubProjects {
         if (response.ok && !response.headers.get('x-github-proxy-degraded')) {
           return await response.json();
         }
-        if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) {
+        if (typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname)) {
           return null;
         }
       } catch {
-        if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) {
+        if (typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname)) {
           return null;
         }
         // Fall through to direct GitHub call on non-Pages hosts.
@@ -765,14 +762,14 @@ class GitHubProjects {
         const proxied = await attemptFetch(proxyUrl);
         // Never fall through to api.github.com from github.io — unauthenticated
         // direct calls 403 and poison PageSpeed Best Practices (console network errors).
-        if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) {
+        if (typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname)) {
           return proxied;
         }
         if (proxied.ok || proxied.status === 404) {
           return proxied;
         }
       } catch {
-        if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) {
+        if (typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname)) {
           return { ok: false, status: 0, link: '', data: null };
         }
         // Fall through to direct GitHub call on non-Pages hosts.

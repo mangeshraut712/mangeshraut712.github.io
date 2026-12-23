@@ -37,7 +37,7 @@
     "doctor:stack": "node scripts/utils/repo-doctor.mjs",
     "qa:browser:ci": "node scripts/qa/promotion-fps-audit.mjs",
     "qa:lighthouse:ci": "node scripts/deployment/lighthouse-gate.js --url=https://mangeshraut712.github.io/mangeshrautarchive/ --form-factor=desktop --min-performance=90 --min-accessibility=90 --min-best-practices=90 --min-seo=90 --max-attempts=1 && node scripts/deployment/lighthouse-gate.js --url=https://mangeshraut712.github.io/mangeshrautarchive/ --form-factor=mobile --min-performance=85 --min-accessibility=90 --min-best-practices=90 --min-seo=90 --max-attempts=1",
-    "qa:lighthouse:vercel": "node scripts/deployment/lighthouse-gate.js --url=https://mangeshraut.pro/ --form-factor=desktop --min-performance=55 --min-accessibility=90 --min-best-practices=90 --min-seo=90 --max-attempts=2 && node scripts/deployment/lighthouse-gate.js --url=https://mangeshraut.pro/ --form-factor=mobile --min-performance=55 --min-accessibility=90 --min-best-practices=90 --min-seo=90 --max-attempts=2",
+    "qa:lighthouse:vercel": "node scripts/deployment/lighthouse-gate.js --url=https://mangeshrautarchive.vercel.app/ --form-factor=desktop --min-performance=55 --min-accessibility=90 --min-best-practices=90 --min-seo=90 --max-attempts=2 && node scripts/deployment/lighthouse-gate.js --url=https://mangeshrautarchive.vercel.app/ --form-factor=mobile --min-performance=55 --min-accessibility=90 --min-best-practices=90 --min-seo=90 --max-attempts=2",
     "clean": "node scripts/build/clean.js",
     "open": "open src/index.html",
     "format": "prettier --write .",

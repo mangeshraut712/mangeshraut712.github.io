@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 import { renderUsageProfiles } from './usage-profiles.js';
 import {
   architectureDecisions,
@@ -789,9 +790,9 @@ function renderCaseStudyFlows() {
 const EDGE_API = 'https://assistme-chat.mangeshraut712.workers.dev';
 
 function getApiBase() {
-  const isGitHubPages = window.location.hostname.endsWith('github.io');
+  const isStaticSite = isStaticMirrorHost(window.location.hostname);
   const configured = window.APP_CONFIG?.apiBaseUrl || window.buildConfig?.apiBaseUrl || '';
-  if (isGitHubPages) {
+  if (isStaticSite) {
     if (configured && !/mangeshraut\.pro|vercel\.app/i.test(configured)) {
       return configured.replace(/\/$/, '');
     }

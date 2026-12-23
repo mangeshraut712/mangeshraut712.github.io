@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 import { sitePath } from '../utils/site-base.js';
 import {
   SETTINGS_KEY,
@@ -26,7 +27,7 @@ function getApiUrl(path) {
     (typeof globalThis.buildConfig !== 'undefined' && globalThis.buildConfig.apiBaseUrl) ||
     '';
   let apiBase = base;
-  if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) {
+  if (typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname)) {
     // Vercel blocked — use Cloudflare edge worker (same as CHAT_API_BASE)
     if (!apiBase || /mangeshraut\.pro|vercel\.app/i.test(apiBase)) {
       apiBase = 'https://assistme-chat.mangeshraut712.workers.dev';

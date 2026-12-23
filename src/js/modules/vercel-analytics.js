@@ -35,7 +35,8 @@ function shouldEnableVercelAnalytics(hostname = '') {
     return false;
   }
 
-  return !hostname.endsWith('.github.io');
+  // Both static sites use the shared analytics module and have no Insights endpoint.
+  return !hostname.endsWith('.github.io') && hostname !== 'mangeshrautarchive.vercel.app';
 }
 
 /**

@@ -24,7 +24,7 @@ env:
   NODE_VERSION: '22'
   PYTHON_VERSION: '3.12'
   GH_PAGES_BASE: https://mangeshraut712.github.io/mangeshrautarchive
-  VERCEL_PROD: https://mangeshraut.pro
+  VERCEL_PROD: https://mangeshrautarchive.vercel.app
   FORCE_COLOR: '1'
 
 jobs:
@@ -248,7 +248,7 @@ jobs:
           OPENROUTER_APP_TITLE: AssistMe Portfolio Assistant
           # Free-first when Grok/paid fails; server chain still tries free models
           OPENROUTER_MODEL: openrouter/free
-          # Cloudflare Worker is the primary API for GitHub Pages (Vercel optional).
+          # Cloudflare Worker is the primary API for GitHub Pages (also used by the Vercel mirror).
           CHAT_API_BASE: ${{ vars.CHAT_API_BASE || 'https://assistme-chat.mangeshraut712.workers.dev' }}
           NEXT_PUBLIC_API_BASE: ${{ vars.EDGE_API_BASE || vars.CHAT_API_BASE || 'https://assistme-chat.mangeshraut712.workers.dev' }}
           EDGE_API_BASE: ${{ vars.EDGE_API_BASE || 'https://assistme-chat.mangeshraut712.workers.dev' }}
@@ -443,9 +443,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          # Full history so Vercel “ahead of this push” ancestor checks work.
-          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -516,95 +513,16 @@ jobs:
           done
           exit 1
 
-      - name: Verify Vercel production commit + API health
+      - name: Verify matching production builds
         id: vercel_surface
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
-          set -euo pipefail
-          BASE="${{ env.VERCEL_PROD }}"
-          EXPECTED="${{ github.sha }}"
-          health=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 15 "${BASE}/api/health" || true)
-          body=$(head -c 240 /tmp/health.json 2>/dev/null || true)
-
-          # Fair-use / billing blocks return 402 DEPLOYMENT_DISABLED — do not burn retries.
-          if [ "$health" = "402" ] || echo "$body" | grep -qiE 'DEPLOYMENT_DISABLED|fair use|Payment required'; then
-            echo "vercel_status=disabled" >> "$GITHUB_OUTPUT"
-            echo "::notice::Vercel production is DEPLOYMENT_DISABLED (HTTP ${health}). GitHub Pages is the live surface until the team fair-use block is cleared."
-            exit 0
-          fi
-
-          # Vercel deploys independently (often faster than this job). Accept exact match
-          # OR a newer main commit that already includes this SHA (push-train race).
-          for attempt in $(seq 1 12); do
-            if [ "$attempt" -gt 1 ]; then
-              health=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 15 "${BASE}/api/health" || true)
-            fi
-            if [ "$health" = "402" ]; then
-              echo "vercel_status=disabled" >> "$GITHUB_OUTPUT"
-              echo "::notice::Vercel became DEPLOYMENT_DISABLED mid-check. Skipping Vercel gate."
-              exit 0
-            fi
-            if [ "$health" != "200" ]; then
-              echo "⏳ API health HTTP ${health} (${attempt}/12)"
-              sleep 10
-              continue
-            fi
-            REMOTE_COMMIT=$(curl --fail --silent --show-error --max-time 15 \
-              "${BASE}/build-config.json" \
-              | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).gitCommit" || true)
-            echo "Remote Vercel commit: ${REMOTE_COMMIT:-unknown}"
-            echo "Expected commit:      ${EXPECTED}"
-            MATCH=0
-            if [ "${REMOTE_COMMIT}" = "${EXPECTED}" ]; then
-              MATCH=1
-            elif [ -n "${REMOTE_COMMIT}" ] && git cat-file -e "${REMOTE_COMMIT}^{commit}" 2>/dev/null \
-              && git merge-base --is-ancestor "${EXPECTED}" "${REMOTE_COMMIT}" 2>/dev/null; then
-              echo "✅ Vercel is ahead of this push (includes expected commit)"
-              MATCH=1
-            fi
-            if [ "$MATCH" -eq 1 ]; then
-              echo "vercel_status=ok" >> "$GITHUB_OUTPUT"
-              echo "✅ Vercel production healthy for this train"
-              for path in "" "systems" "monitor" "travel" "uses" "changelog" "blog" "api/status"; do
-                code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "${BASE}/${path}")
-                echo "  ${BASE}/${path} → ${code}"
-                case "$code" in
-                  200|301|302|308) ;;
-                  *) echo "Unexpected status for ${path}"; exit 1 ;;
-                esac
-              done
-              exit 0
-            fi
-            echo "Waiting for Vercel deploy (${attempt}/12)..."
-            sleep 10
-          done
-          echo "vercel_status=lagging" >> "$GITHUB_OUTPUT"
-          echo "::warning::Vercel production has not reached ${EXPECTED} yet (GitHub Pages is live). Check Vercel dashboard."
-          # Soft-fail Vercel lag so Pages deploys are not blocked when Vercel is slow/queued.
-          exit 0
+          node scripts/deployment/verify-deployment-sync.js --remote --commit="${{ github.sha }}" --retries=12 --wait=15
+          echo "vercel_status=ok" >> "$GITHUB_OUTPUT"
 
       - name: Doctor — production env parity (non-blocking)
         continue-on-error: true
         run: npm run doctor:full
-
-      - name: Dual-surface commit parity (best effort)
-        run: |
-          set -euo pipefail
-          if [ "${{ steps.vercel_surface.outputs.vercel_status }}" = "disabled" ]; then
-            echo "::notice::Skipping Vercel↔Pages parity while Vercel is DEPLOYMENT_DISABLED."
-            exit 0
-          fi
-          node scripts/deployment/verify-deployment-sync.js \
-            --remote \
-            --commit="${{ github.sha }}" \
-            --retries=6 \
-            --wait=20 \
-            || node scripts/deployment/verify-deployment-sync.js \
-              --remote \
-              --parity \
-              --retries=3 \
-              --wait=15 \
-            || echo "::warning::Surfaces not fully in parity yet; nightly monitor will recheck."
 
       - name: Deploy verify summary
         if: always()

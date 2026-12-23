@@ -1,7 +1,7 @@
 import { answerLocalUtility } from '../chatbot/local-tools.js';
 import { api } from './config.js';
 import { agenticActions } from '../modules/agentic-actions.js';
-import { EDGE_API_BASE } from '../utils/api-host.js';
+import { EDGE_API_BASE, isStaticMirrorHost } from '../utils/api-host.js';
 import { MAX_CHAT_HISTORY, MAX_CHAT_INPUT_LENGTH } from '../chatbot/constants.js';
 import {
   getOrCreateSessionId,
@@ -49,11 +49,7 @@ const MAX_SERVER_HISTORY_MESSAGES = MAX_CHAT_HISTORY;
 /** Align with server OpenRouter stream budget (api chat uses ~60s); leave headroom. */
 const SERVER_STREAM_TIMEOUT_MS = 90_000;
 
-/** True only for static mirrors without a same-origin API (not custom domains / Vercel). */
-export function isStaticMirrorHost(hostname = '') {
-  const host = String(hostname || '').toLowerCase();
-  return host.includes('github.io');
-}
+export { isStaticMirrorHost };
 
 /** Whether AssistMe may call the FastAPI backend for this host + API base. */
 export function canEnableServerAI({ hostname = '', apiBase = '', online = true } = {}) {
@@ -62,16 +58,13 @@ export function canEnableServerAI({ hostname = '', apiBase = '', online = true }
   const base = String(apiBase || '').trim();
 
   if (isLoopbackHostname(host)) return true;
+  if (isStaticMirrorHost(host)) return /^https:\/\//i.test(base);
   if (
     host.endsWith('.vercel.app') ||
     host === PRIMARY_CUSTOM_DOMAIN ||
     host.endsWith('.mangeshraut.pro')
   ) {
     return true;
-  }
-  // Static mirror must have an absolute HTTPS API origin
-  if (isStaticMirrorHost(host)) {
-    return /^https:\/\//i.test(base);
   }
   // Explicit absolute API base on other hosts
   if (/^https:\/\//i.test(base)) return true;
@@ -130,7 +123,7 @@ if (typeof window !== 'undefined') {
     if (primary) candidates.unshift(primary);
   }
 
-  // GitHub Pages: Cloudflare edge ONLY — never fall back to disabled Vercel/pro.
+  // Both static deployments use the Worker.
   if (isStaticMirrorHost(hostname)) {
     const edgeOnly = [];
     for (const c of [EDGE_BACKEND, ...candidates]) {

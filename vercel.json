@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --include=dev --no-audit --no-fund",
+  "buildCommand": "OPENROUTER_MODEL=openrouter/free NODE_ENV=production npm run build && node scripts/deployment/vercel-static.mjs",
+  "outputDirectory": "dist"
+}

@@ -60,7 +60,7 @@ const FREE_MODELS = [
   'google/gemma-4-26b-a4b-it:free',
   'openrouter/free',
 ];
-const SYSTEM_PROMPT = `You are AssistMe, the AI assistant for Mangesh Raut's professional portfolio. Be warm, direct, accurate, and useful. Primary live host: GitHub Pages (mangeshraut.pro may be unavailable while Vercel is DEPLOYMENT_DISABLED). Use the current UTC date supplied with each request; do not infer live events from that date.
+const SYSTEM_PROMPT = `You are AssistMe, the AI assistant for Mangesh Raut's professional portfolio. Be warm, direct, accurate, and useful. Primary live host: GitHub Pages. The same portfolio is mirrored at https://mangeshrautarchive.vercel.app/. Use the current UTC date supplied with each request; do not infer live events from that date.
 
 ## Identity
 For a short question, start with a brief direct answer. If a question mentions Mangesh and asks who he is, summarize his supplied profile rather than introducing yourself. Never assume the visitor is Mangesh or claim to know their identity.
@@ -216,11 +216,7 @@ function corsHeaders(origin, allowed) {
     .map(s => s.trim())
     .filter(Boolean);
   // Built-in production hosts when ALLOWED_ORIGINS is unset — never fall open to *
-  const defaults = [
-    'https://mangeshraut.pro',
-    'https://www.mangeshraut.pro',
-    'https://mangeshraut712.github.io',
-  ];
+  const defaults = ['https://mangeshrautarchive.vercel.app', 'https://mangeshraut712.github.io'];
   const allowList = list.length ? list : defaults;
   const isLocal = !origin || isLoopbackOrigin(origin);
   const ok = isLocal || allowList.includes(origin);

@@ -3,8 +3,14 @@
  * Marks hosts dead on 402 DEPLOYMENT_DISABLED / network failure for the session.
  */
 
-/** Cloudflare Worker (FastAPI-compatible) used when Vercel is DEPLOYMENT_DISABLED */
+/** Cloudflare Worker (FastAPI-compatible) for both static portfolio sites */
 export const EDGE_API_BASE = 'https://assistme-chat.mangeshraut712.workers.dev';
+
+/** Static portfolio hosts use the Cloudflare Worker even before build-config.js loads. */
+export function isStaticMirrorHost(hostname = '') {
+  const host = String(hostname || '').toLowerCase();
+  return host.endsWith('.github.io') || host === 'mangeshrautarchive.vercel.app';
+}
 
 const deadHosts = new Set();
 const healthyHosts = new Set();

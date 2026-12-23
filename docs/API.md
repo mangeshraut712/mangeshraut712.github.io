@@ -102,7 +102,7 @@ npm run test:api   # pytest tests in tests/api/
 
 - **GitHub Pages** ships static `dist/`; browser API calls use the Cloudflare Worker. The Worker persists newsletter and contact submissions in RLS-protected Supabase tables with server-only service-role credentials.
 - **Cloudflare Worker** (`workers/assistme-chat/`) is the primary active edge API for GitHub Pages, proxying OpenRouter LLM requests, caching catalog probes, and serving `/api/github/profile`.
-- **Vercel** serverless functions use `api/index.py`; local development runs on port 8001. Live Vercel deployment is currently disabled. `vercel.json` is optional according to the repository doctor and is currently absent.
+- **Vercel** publishes the static site through `vercel.json` and the Build Output API. Both public sites call the Cloudflare Worker directly. FastAPI remains available locally on port 8001.
 
 ## Persistent status API
 
