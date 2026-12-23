@@ -13,7 +13,9 @@ await cp('dist', output + '/static', {
   filter: path => !path.endsWith('/.DS_Store') && !path.endsWith('/CNAME'),
 });
 
+const subpage = '/(systems|monitor|travel|uses|changelog|cities)';
 const routes = [
+  { src: subpage + '/$', status: 308, headers: { Location: '/$1' } },
   {
     src: '/(build-config[.]json|service-worker[.]js)',
     headers: { 'Cache-Control': 'no-cache' },
@@ -25,7 +27,7 @@ const routes = [
     dest: 'https://mangeshraut712.github.io/mangeshrautarchive/js/data/' + file,
   })),
   { handle: 'filesystem' },
-  { src: '/(systems|monitor|travel|uses|changelog|cities)/?', dest: '/$1.html' },
+  { src: subpage + '$', dest: '/$1.html' },
   { src: '/(.*)', status: 404, dest: '/404.html' },
 ];
 await writeFile(output + '/config.json', JSON.stringify({ version: 3, routes }));

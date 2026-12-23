@@ -1,7 +1,7 @@
 import { answerLocalUtility } from '../chatbot/local-tools.js';
 import { api } from './config.js';
 import { agenticActions } from '../modules/agentic-actions.js';
-import { EDGE_API_BASE } from '../utils/api-host.js';
+import { EDGE_API_BASE, isStaticMirrorHost } from '../utils/api-host.js';
 import { MAX_CHAT_HISTORY, MAX_CHAT_INPUT_LENGTH } from '../chatbot/constants.js';
 import {
   getOrCreateSessionId,
@@ -49,11 +49,7 @@ const MAX_SERVER_HISTORY_MESSAGES = MAX_CHAT_HISTORY;
 /** Align with server OpenRouter stream budget (api chat uses ~60s); leave headroom. */
 const SERVER_STREAM_TIMEOUT_MS = 90_000;
 
-/** Static portfolio hosts use the Cloudflare Worker even before build-config.js loads. */
-export function isStaticMirrorHost(hostname = '') {
-  const host = String(hostname || '').toLowerCase();
-  return host.endsWith('.github.io') || host === 'mangeshrautarchive.vercel.app';
-}
+export { isStaticMirrorHost };
 
 /** Whether AssistMe may call the FastAPI backend for this host + API base. */
 export function canEnableServerAI({ hostname = '', apiBase = '', online = true } = {}) {

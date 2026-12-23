@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 const EAGER_MODULES = [
   '../modules/section-preview.js',
   '../modules/blessing-media-modal.js',
@@ -352,7 +353,7 @@ function prefetchGithubProjectsCatalog() {
   }
 
   const url = getGithubProjectsPrefetchUrl();
-  if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) {
+  if (typeof window !== 'undefined' && isStaticMirrorHost(window.location.hostname)) {
     // Use edge proxy only — direct api.github.com 403s poison PageSpeed Best Practices.
     const edge =
       globalThis.APP_CONFIG?.apiBaseUrl ||

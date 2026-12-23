@@ -1,3 +1,4 @@
+import { isStaticMirrorHost } from '../utils/api-host.js';
 /**
  * Monitor Page Module
  * System monitoring telemetry, health cards, API diagnostics, and live dashboards
@@ -91,7 +92,7 @@ function getApiOriginCandidates(config) {
     return uniqueOrigins(['', remoteConfiguredOrigin, fallbackOrigin, secondaryOrigin]);
   }
 
-  if (hostname === 'github.io' || hostname.endsWith('.github.io')) {
+  if (isStaticMirrorHost(hostname)) {
     return uniqueOrigins([remoteConfiguredOrigin || fallbackOrigin || secondaryOrigin]);
   }
 
@@ -2325,7 +2326,7 @@ async function performRefreshData(options = {}) {
   const edgeBanner = document.getElementById('edge-api-banner');
   if (edgeBanner) {
     const currentHost = window.location.hostname || '';
-    const isGithubIo = currentHost === 'github.io' || currentHost.endsWith('.github.io');
+    const isStaticSite = isStaticMirrorHost(currentHost);
     let isWorkersDev = false;
     try {
       if (apiOrigin) {
@@ -2336,7 +2337,7 @@ async function performRefreshData(options = {}) {
     } catch {
       isWorkersDev = false;
     }
-    const onEdge = isWorkersDev || isGithubIo;
+    const onEdge = isWorkersDev || isStaticSite;
     edgeBanner.hidden = !onEdge;
   }
 
