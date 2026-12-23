@@ -7019,138 +7019,461 @@ html.dark #contact .year-progress-caption {
   -webkit-text-fill-color: currentcolor;
 }
 
+#contact .inbox-connect {
+  margin-top: 24px;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.5;
+}
+#contact .inbox-connect h4 {
+  font:
+    400 1rem/1.5 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  margin: 0;
+  color: inherit;
+}
+#contact .inbox-apps {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 4px -10px;
+}
+#contact .inbox-apps :is(a, button) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+#contact .inbox-apps img {
+  width: 24px;
+  height: 24px;
+  filter: brightness(0);
+  opacity: 0.69;
+}
+html.dark #contact .inbox-apps img {
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+}
+#contact .inbox-apps :is(a, button):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+#contact .inbox-apps :is(a, button):hover img {
+  opacity: 1;
+}
+#inbox-setup {
+  font-size: 0.875rem;
+}
+#inbox-setup summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+#inbox-setup p {
+  margin: 0.7em 0;
+  text-align: left;
+}
+#inbox-setup a {
+  color: inherit;
+  text-decoration: underline;
+}
+#contact .inbox-address {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+#contact .inbox-address code {
+  font:
+    0.8rem/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+  min-width: 0;
+  flex: 1;
+}
 #books-content .shelf-tools {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 8px;
   margin: 1rem 0;
 }
-#books-content .shelf-tools :is(input, select, button) {
+#books-content .shelf-tools :is(input, select, button),
+#contact .inbox-address button {
   background: color-mix(in srgb, currentColor 5%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
   border-radius: 12px;
-  padding: 0.65rem 0.85rem;
+  padding: 0 12px;
   color: inherit;
   font: inherit;
+  font-size: 0.875rem;
   min-width: 0;
   max-width: 100%;
+  height: 44px;
+  cursor: pointer;
 }
-#books-content input {
-  flex: 1 1 12rem;
+#books-content .shelf-tools input {
+  flex: 1 1 10rem;
+  cursor: text;
+}
+#books-content .shelf-tools :is(#book-next, #book-prev) {
+  width: 44px;
+  border-radius: 50%;
+  font-size: 24px;
+}
+#books-content button:disabled {
+  opacity: 0.42;
+  cursor: default;
 }
 #books-content output {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
-#books-content :is(summary, button, select) {
-  cursor: pointer;
+#contact #books-grid.reading-shelf {
+  gap: 16px !important;
+  align-items: flex-start !important;
+  padding: 2px 0 14px !important;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
 }
-#books-content details {
-  font-size: 0.86rem;
-  line-height: 1.5;
-  margin: 0.6rem 0;
-}
-#books-content summary {
-  color: var(--apple-blue, #0071e3);
-  font-weight: 600;
-}
-html body #contact #books-grid.media-grid.expanded {
+#contact #books-grid.reading-shelf.expanded {
   display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)) !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)) !important;
   overflow: visible !important;
 }
-html body #contact #books-grid.expanded .book-card {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 260px !important;
-  justify-self: center;
-}
-html body #contact #books-grid .book-card[hidden] {
+#contact #books-grid .book-card[hidden] {
   display: none !important;
 }
-html body #contact #books-grid .book-card,
-html body #contact #books-grid .book-card .media-info {
-  height: auto !important;
-  max-height: none !important;
-}
-html body #contact #books-grid .book-card .media-poster img {
-  object-fit: contain !important;
-  transform: none !important;
-}
-
-#contact .inbox-connect {
-  margin-top: 1rem;
-  padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--apple-blue, #0071e3) 22%, transparent);
-  background: transparent;
-  border-radius: 18px;
+#contact #books-grid .book-card {
+  --paper: #fdfbf7;
+  --ink: #261f19;
+  --tint: #eee3cd;
+  --accent: #794722;
+  --rule: #dcd7ce;
+  container-type: inline-size;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(100%, 460px) !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
   text-align: left;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  min-width: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #80674f20;
+  justify-self: center;
+}
+#books-grid [data-tone='slate'] .note-cover {
+  --tint: #dce3e9;
+}
+#books-grid [data-tone='brick'] .note-cover {
+  --tint: #813e2c;
+  --ink: #fff8eb;
+}
+#books-grid [data-tone='saffron'] .note-cover {
+  --tint: #f7deae;
+}
+#books-grid [data-tone='indigo'] .note-cover {
+  --tint: #303852;
+  --ink: #fffaf0;
+}
+#books-grid [data-tone='desert'] .note-cover {
+  --tint: #edb887;
+}
+#books-grid [data-tone='forest'] .note-cover {
+  --tint: #24493d;
+  --ink: #fff9e7;
+}
+#books-grid [data-tone='copper'] .note-cover {
+  --tint: #713921;
+  --ink: #fff9ee;
+}
+#books-grid [data-tone='rose'] .note-cover {
+  --tint: #f2d9d1;
+}
+#books-grid .book-card :is(.note-cover, .note-body) {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: currentcolor !important;
+  font:
+    400 clamp(14px, 3.1cqw, 16px)/1.38 -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    sans-serif;
+  letter-spacing: -0.012em;
+}
+#books-grid .note-cover {
+  display: grid;
+  grid-template-columns: 25% minmax(0, 1fr);
+  align-items: center;
+  gap: 5.5cqw;
+  padding: 5.3cqw 7cqw;
+  background: var(--tint);
+}
+#books-grid .note-cover img {
   width: 100%;
-  box-sizing: border-box;
+  aspect-ratio: 2/3;
+  display: block;
+  box-shadow:
+    0 7px 12px #27150835,
+    0 1px 3px #27150826;
 }
-#contact .inbox-connect h4 {
-  font-size: 1.05rem;
-  margin: 0;
-  letter-spacing: -0.015em;
-}
-#contact .inbox-connect p {
-  margin: 0.5rem 0;
-}
-#contact .inbox-connect ol {
-  padding-inline-start: 1.25rem;
-  margin: 0.65rem 0;
-}
-#contact .inbox-connect li {
-  margin-bottom: 0.4rem;
-}
-#contact .inbox-connect summary {
-  cursor: pointer;
-  font-weight: 600;
-  padding: 0.4rem 0;
-}
-#contact .inbox-connect :is(.inbox-apps, .inbox-address) {
+#books-grid .note-index,
+#books-grid .note-body h5 {
+  font:
+    650 clamp(10px, 2.15cqw, 12px)/1.3 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  margin: 0.75rem 0;
+  gap: 0.5em;
 }
-#contact .inbox-address code {
-  font:
-    0.79rem/1.55 ui-monospace,
-    monospace;
-  overflow-wrap: anywhere;
-  user-select: all;
-  flex: 1;
-  min-width: 0;
-}
-#contact .inbox-connect :is(a, button) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 0.7rem;
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  border-radius: 12px;
-  background: transparent;
-  text-decoration: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-#contact .inbox-apps {
+#books-grid .note-index {
+  font-weight: 400;
   flex-wrap: wrap;
 }
-#contact .inbox-apps a {
+#books-grid .note-index span {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  font-weight: 650;
+}
+#books-grid .note-index span::before {
+  content: '';
+  width: 4cqw;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+#contact #books-grid .note-cover h4 {
+  font:
+    400 clamp(23px, 8.25cqw, 40px)/1.03 Georgia,
+    'Times New Roman',
+    serif !important;
+  color: inherit !important;
+  letter-spacing: -0.045em;
+  margin: 2.8cqw 0 !important;
+  text-wrap: balance;
+}
+#books-grid .note-body {
+  padding: 0 6.3cqw 3.7cqw;
+}
+#books-grid .note-body dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 34% 37% 29%;
+  padding: 3.6cqw 0;
+  border-bottom: 1px solid var(--rule);
+}
+#books-grid .note-body dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.25em;
+}
+#books-grid .note-body dl div + div {
+  padding-left: 3.6cqw;
+  border-left: 1px solid var(--rule);
+}
+#books-grid .note-body dd {
+  margin: 0;
+  font:
+    400 clamp(15px, 4.65cqw, 22px)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+#books-grid .note-body small {
+  font-size: 0.65em;
+}
+#books-grid .note-body dt,
+#books-grid .note-links {
+  font-size: clamp(10px, 2.3cqw, 12px);
+  color: #5d554f;
+}
+#books-grid .note-body h5 {
+  margin: 5cqw 0 2cqw;
+  color: var(--accent);
+}
+#books-grid .note-body h5:not(:first-of-type)::after {
+  content: '';
+  height: 1px;
+  background: var(--rule);
   flex: 1;
 }
-#contact .inbox-apps i {
-  font-size: 0.72rem;
+#books-grid .note-idea,
+#books-grid .note-end {
+  font:
+    400 clamp(16px, 3.65cqw, 19px)/1.35 Georgia,
+    serif;
+  letter-spacing: -0.018em;
 }
-#contact .inbox-connect :is(a, button):hover {
-  background: color-mix(in srgb, currentColor 8%, transparent);
+#books-grid .note-body ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: lesson;
+}
+#books-grid .note-body li {
+  display: block;
+  position: relative;
+  padding-left: 7cqw;
+  margin: 3.5cqw 0;
+  counter-increment: lesson;
+}
+#books-grid .note-body li::before {
+  content: counter(lesson, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font:
+    italic 1.12em Georgia,
+    serif;
+}
+#books-grid .note-body strong {
+  display: block;
+  font-size: 1.06em;
+  margin-bottom: 0.21em;
+}
+#books-grid .note-body label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+#books-grid .note-body input {
+  margin: 0;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  accent-color: var(--accent);
+  align-self: flex-start;
+  margin-top: 0.23em;
+}
+#books-grid .note-end {
+  margin: 3.5cqw 0;
+  padding: 3.3cqw 0;
+  border-block: 1px solid var(--rule);
+  font-style: italic;
+}
+#books-grid .note-end b,
+#books-grid .note-links a:last-child {
+  color: var(--accent);
+  font-weight: 700;
+}
+#books-grid .note-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+#books-grid .note-links a {
+  color: inherit;
+  text-decoration: none;
+}
+#books-grid .note-links a:hover {
+  text-decoration: underline;
+}
+
+@layer portfolio-foundation {
+  /* Keep book typography independent of the portfolio's global heading and list styles. */
+  html body #contact #inbox-heading {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  html body #contact #books-grid .book-card {
+    background: var(--paper) !important;
+    color-scheme: light;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  html body #contact #books-grid .book-card :is(.note-body, .note-cover) * {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  html body #contact #books-grid .book-card .note-cover img {
+    border-radius: 1px !important;
+    box-shadow:
+      0 7px 12px #27150835,
+      0 1px 3px #27150826 !important;
+  }
+  html body #contact #books-grid .book-card :is(h5, .note-index, .note-index span) {
+    font-weight: 650 !important;
+    letter-spacing: 0.13em !important;
+    text-transform: uppercase !important;
+  }
+  html
+    body
+    #contact
+    #books-grid
+    .book-card
+    .note-body
+    :is(h5, .note-end b, .note-links a:last-child) {
+    color: var(--accent) !important;
+  }
+  html body #contact #books-grid .book-card .note-body :is(li, label) {
+    font: inherit !important;
+    text-align: left !important;
+  }
+  html body #contact #books-grid .book-card .note-body strong {
+    font-weight: 650 !important;
+  }
+  html body #contact #books-grid .book-card .note-body :is(dt, .note-links) {
+    color: #5d554f !important;
+  }
+
+  #contact #books-grid .book-card .note-body {
+    background: var(--paper) !important;
+  }
+  #contact #books-grid .book-card .note-cover h4 {
+    color: var(--ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+}
+#books-grid .note-open {
+  display: none;
+}
+#books-grid.expanded .note-body {
+  display: none;
+}
+#books-grid.expanded .note-cover {
+  position: relative;
+  min-height: 150px;
+  grid-template-columns: 32% minmax(0, 1fr);
+  padding: 12px;
+  gap: 12px;
+}
+#contact #books-grid.expanded .note-cover h4 {
+  font-size: 1.16rem !important;
+}
+#books-grid.expanded .note-index {
+  display: none;
+}
+#books-grid.expanded .note-open {
+  display: block;
+  border: none;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+#books-grid.expanded .note-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+#books-grid.expanded .note-cover:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+#books-grid {
+  scroll-margin-top: 85px;
 }

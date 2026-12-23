@@ -15,11 +15,25 @@ export function initContactInteractions() {
   initBlessingMediaModal();
   initContactForm();
   initGuidedMessageButton();
+  initInboxSetup();
   initCryptoCopyButtons();
   initEmailCopyButtons();
   initCalendlyButton();
   initLumaButtons();
   initSupportDonationInteractions();
+}
+
+function initInboxSetup() {
+  const codex = document.getElementById('inbox-codex');
+  const setup = document.getElementById('inbox-setup');
+  if (codex && setup && !codex.dataset.bound) {
+    codex.dataset.bound = 'true';
+    codex.addEventListener('click', () => {
+      setup.open = !setup.open;
+      if (setup.open) setup.querySelector('summary').focus();
+    });
+    setup.addEventListener('toggle', () => codex.setAttribute('aria-expanded', String(setup.open)));
+  }
 }
 
 function initGuidedMessageButton() {
