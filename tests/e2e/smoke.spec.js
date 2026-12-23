@@ -415,7 +415,10 @@ test.describe('Chrome smoke tests', () => {
 
     await page.evaluate(() => {
       const scrollHeight = document.documentElement.scrollHeight;
-      window.scrollTo(0, Math.max(0, scrollHeight - window.innerHeight - 1000));
+      window.scrollTo({
+        top: Math.max(0, scrollHeight - window.innerHeight - 1000),
+        behavior: 'instant',
+      });
     });
     await page.waitForFunction(() => window.scrollY > 500);
 
@@ -716,6 +719,35 @@ test.describe('Chrome smoke tests', () => {
     await page.locator('#book-search').fill('Dune');
     await expect(page.locator('#book-count')).toHaveText('No matching books');
     await expect(page.locator('.book-card:visible')).toHaveCount(0);
+  });
+
+  test('mobile overlay preserves the reading position during late section loading', async ({
+    page,
+    hasTouch,
+  }) => {
+    if (page.viewportSize().width > 768) return;
+    await gotoSite(page, '/#currently-tab-books');
+    const title = page.locator('.book-card h4').first();
+    await expect(title).toBeInViewport();
+    const activate = selector =>
+      hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
+    await expect(page.locator('html')).toHaveClass(/section-anchoring/);
+    await expect(page.locator('#currently-tab-books')).toHaveAttribute('aria-selected', 'true');
+    await activate('#menu-btn');
+    await expect(page.locator('body')).toHaveClass(/menu-open/);
+    const top = () => title.evaluate(node => node.getBoundingClientRect().top);
+    const before = await top();
+    const growth = await page.locator('#projects').evaluate(section => {
+      section.style.setProperty('transition', 'none', 'important');
+      const initial = section.offsetHeight;
+      section.style.setProperty('min-height', initial + 1600 + 'px', 'important');
+      return section.offsetHeight - initial;
+    });
+    expect(growth).toBeGreaterThanOrEqual(1600);
+    await activate('#close-menu-btn');
+    await expect(page.locator('body')).not.toHaveClass(/menu-open/);
+    await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThan(3);
+    await expect(title).toBeInViewport();
   });
 
   test('direct Books link opens readable Atomic Habits notes', async ({ page }) => {

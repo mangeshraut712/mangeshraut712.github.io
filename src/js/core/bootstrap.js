@@ -951,6 +951,82 @@ function initChatbotWarmPrefetch() {
   }, 8000);
 }
 
+// Mobile sections can grow by several screens after a fast swipe past their
+// placeholders. Apply only the layout delta above the reader, never a saved Y.
+function anchorMobileSections() {
+  if (!('ResizeObserver' in window)) return;
+  const sections = [
+    ...document.querySelectorAll(
+      'main > section, main > section article, .certification-card, #contact .contact-card'
+    ),
+  ];
+  if (!sections.length) return;
+
+  const root = document.documentElement;
+  const mobile = window.matchMedia('(max-width: 768px)');
+  let width = root.clientWidth;
+  // Layout offsets exclude the translate animations on cards and sections.
+  const measure = () =>
+    sections.map(section => {
+      let top = 0;
+      for (let node = section; node && node !== document.body; node = node.offsetParent)
+        top += node.offsetTop;
+      return top;
+    });
+  let tops = measure();
+  let lastY = window.scrollY;
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      // A shrinking document can force the viewport up to its new bottom
+      // before ResizeObserver runs. Keep that displacement out of the delta.
+      if (y < lastY && y + root.clientHeight >= root.scrollHeight - 1) return;
+      lastY = y;
+    },
+    { passive: true }
+  );
+  const observer = new ResizeObserver(() => {
+    const next = measure();
+    const { body } = document;
+    const locked = body.dataset.scrollLocked === 'true';
+    const y = locked ? Number(body.dataset.overlayScrollY) : window.scrollY;
+    if (mobile.matches && width === root.clientWidth && y > 0) {
+      const clamped =
+        !locked && y + root.clientHeight >= root.scrollHeight - 1 ? Math.max(0, lastY - y) : 0;
+      // Contact uses flex order on phones. Pick the closest preceding layout
+      // position, regardless of the card's position in the source.
+      let anchor = -1;
+      tops.forEach((top, index) => {
+        if (
+          top > 0 &&
+          next[index] > 0 &&
+          top <= y + clamped + 100 &&
+          (anchor === -1 || top > tops[anchor])
+        )
+          anchor = index;
+      });
+      if (anchor !== -1) {
+        const shift = next[anchor] - tops[anchor];
+        const delta = shift < 0 ? Math.min(0, shift + clamped) : shift;
+        if (delta && locked) {
+          const target = Math.max(0, y + delta);
+          body.dataset.overlayScrollY = String(target);
+          body.style.top = `-${target}px`;
+        } else if (delta) {
+          window.scrollBy({ top: delta, behavior: 'instant' });
+        }
+      }
+    }
+    width = root.clientWidth;
+    lastY = window.scrollY;
+    tops = next;
+  });
+  // Use one anchoring mechanism at a time in browsers with native support.
+  root.classList.add('section-anchoring');
+  sections.forEach(section => observer.observe(section, { box: 'border-box' }));
+}
+
 function initDeferredStyles() {
   if (window.__portfolioDeferredStylesBound) {
     return;
@@ -1615,6 +1691,7 @@ async function initBootstrap() {
   }
 
   try {
+    anchorMobileSections();
     initDeferredStyles();
     initOnDemandModules();
     initLazyModules();
