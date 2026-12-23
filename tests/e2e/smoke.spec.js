@@ -606,11 +606,11 @@ test.describe('Chrome smoke tests', () => {
     await booksTab.click();
     await expect(page.locator('#books-content')).toHaveClass(/active/);
 
-    const bookTitles = await page.locator('#books-grid .media-card h4').allTextContents();
+    const bookTitles = await page.locator('#books-grid .book-card h4').allTextContents();
     expect(new Set(bookTitles).size, 'book cards should be unique').toBe(bookTitles.length);
 
     const bookCoverSources = await page
-      .locator('#books-grid .media-card .media-poster img')
+      .locator('#books-grid .book-cover-img')
       .evaluateAll(nodes => nodes.map(node => node.getAttribute('src') || ''));
     expect(
       bookCoverSources.every(
@@ -619,6 +619,18 @@ test.describe('Chrome smoke tests', () => {
       'book cards should use local raster cover assets'
     ).toBe(true);
 
+    expect(bookTitles[0]).toBe('Atomic Habits');
+    expect(bookTitles).toHaveLength(9);
+    for (const card of await page.locator('.book-card').all()) {
+      await expect(card.locator('li')).toHaveCount(6);
+      await expect(card.locator('input[type=checkbox]')).toHaveCount(3);
+      await expect(card.locator('dd')).toHaveCount(3);
+    }
+    const shelf = page.locator('#books-grid');
+    await page.locator('#book-next').click();
+    await expect.poll(() => shelf.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await page.locator('#book-prev').click();
+    await expect.poll(() => shelf.evaluate(el => el.scrollLeft)).toBe(0);
     await page.locator('#book-expand').click();
     await expect(page.locator('#books-grid')).toHaveCSS('display', 'grid');
     if (page.viewportSize().width >= 1200) {
@@ -635,11 +647,23 @@ test.describe('Chrome smoke tests', () => {
     await expect(page.locator('.book-card:visible')).toHaveCount(2);
     await page.locator('#book-search').fill('guruji');
     await expect(page.locator('.book-card:visible')).toHaveCount(1);
-    await page.locator('.book-card:visible summary').click();
-    await expect(page.locator('.book-card:visible details')).toHaveAttribute('open', '');
+    await page.getByRole('button', { name: 'Open notes for Shyamchi Aai' }).click();
+    const task = page.locator('.book-card:visible input').first();
+    await task.check();
+    await expect(task).toBeChecked();
     await page.locator('#book-search').fill('Dune');
     await expect(page.locator('#book-count')).toHaveText('No matching books');
     await expect(page.locator('.book-card:visible')).toHaveCount(0);
+  });
+
+  test('direct Books link opens readable Atomic Habits notes', async ({ page }) => {
+    await gotoSite(page, '/#currently-tab-books');
+    const first = page.locator('.book-card').first();
+    await expect(first.locator('h4')).toHaveText('Atomic Habits');
+    await expect(first.locator('h4')).toBeInViewport();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(first.locator('.note-body')).toHaveCSS('background-color', 'rgb(253, 251, 247)');
+    await expect(first.locator('.note-cover h4')).toHaveCSS('color', 'rgb(38, 31, 25)');
   });
 
   test('contact offers the visitor MCP URL and both connector setup paths', async ({ page }) => {
@@ -647,21 +671,29 @@ test.describe('Chrome smoke tests', () => {
     const panel = page.locator('.inbox-connect');
     await expect(panel).toHaveCSS('display', 'block');
     const endpoint = 'https://portfolio-contact-mcp.mangeshraut712.workers.dev/mcp';
+    await expect(panel.locator('code')).toBeHidden();
+    for (const [name, target] of [
+      ['ChatGPT', 'https://chatgpt.com/'],
+      ['Claude', 'https://claude.ai/new'],
+    ]) {
+      const url = new URL(
+        await panel.getByRole('link', { name, exact: true }).getAttribute('href')
+      );
+      expect(url.origin + url.pathname).toBe(target);
+      expect(url.searchParams.get('q')).toContain(endpoint);
+      expect(url.searchParams.get('q')).toContain('confirm');
+    }
+    await panel.getByRole('button', { name: 'Codex' }).click();
+    await expect(panel.locator('code')).toBeVisible();
     await expect(panel.locator('code')).toHaveText(endpoint);
-    await expect(panel.getByRole('link', { name: 'ChatGPT' })).toHaveAttribute(
-      'href',
-      'https://chatgpt.com/plugins'
-    );
-    await expect(panel.getByRole('link', { name: 'Claude' })).toHaveAttribute(
-      'href',
-      'https://claude.ai/plugins/yours'
-    );
+    await expect(panel.locator('details a')).toHaveCount(2);
     const copy = panel.getByRole('button', { name: 'Copy MCP server URL' });
     await expect(copy).toHaveAttribute('data-copy-text', endpoint);
     await copy.click();
     await expect(page.locator('#shadcn-copy-toast')).toHaveText('MCP server URL copied');
-    await panel.locator('summary').click();
     await expect(panel.getByText(/Reconnecting starts a new mailbox/)).toBeVisible();
+    await panel.locator('summary').press('Enter');
+    await expect(panel.locator('code')).toBeHidden();
   });
 
   test('city explorer switches landmarks, time and camera', async ({ page }) => {

@@ -113,34 +113,38 @@ class RealMediaLoader {
     this.bindMediaTracking(container);
   }
 
-  async fetchBookCover(book) {
-    const query = encodeURIComponent(`intitle:${book.title} inauthor:${book.author}`);
-    try {
-      const response = await fetch(`https://openlibrary.org/search.json?q=${query}&limit=1`);
-      if (!response.ok) return null;
-      const data = await response.json();
-      const coverI = data.docs?.[0]?.cover_i;
-      if (coverI) {
-        return `https://covers.openlibrary.org/b/id/${coverI}-L.jpg`;
-      }
-    } catch (e) {
-      console.warn('Failed to fetch cover for', book.title, e);
-    }
-    return null;
-  }
-
   bindShelf(container, books) {
     const search = document.getElementById('book-search');
     const genre = document.getElementById('book-genre');
     const expand = document.getElementById('book-expand');
     const count = document.getElementById('book-count');
-    if (!search || !genre || !expand || !count) return;
 
+    const prev = document.getElementById('book-prev');
+    const next = document.getElementById('book-next');
+    if (!search || !genre || !expand || !count || !prev || !next) return;
     genre.options.length = 1;
     for (const type of [...new Set(books.map(book => book.type))].sort()) {
       genre.add(new Option(type, type));
     }
     const cards = container.querySelectorAll('.book-card');
+    const sync = () => {
+      const max = container.scrollWidth - container.clientWidth;
+      prev.disabled = container.scrollLeft <= 1;
+      next.disabled = container.scrollLeft >= max - 1;
+    };
+    const turn = direction => {
+      const visible = Array.from(cards).filter(card => !card.hidden);
+      if (visible.length < 2) return;
+      const step = visible[1].offsetLeft - visible[0].offsetLeft;
+      container.scrollBy({
+        left: direction * step,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    };
+    prev.onclick = () => turn(-1);
+    next.onclick = () => turn(1);
+    container.onscroll = sync;
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sync).observe(container);
     const update = () => {
       const query = search.value.trim().toLowerCase();
       let matches = 0;
@@ -153,78 +157,80 @@ class RealMediaLoader {
       });
       count.textContent = matches ? `${matches} of ${books.length}` : 'No matching books';
       container.scrollLeft = 0;
+      sync();
     };
     search.oninput = genre.onchange = update;
+    for (const card of cards) {
+      card.querySelector('.note-open').onclick = () => {
+        expand.click();
+        container.scrollLeft =
+          card.offsetLeft - container.querySelector('.book-card:not([hidden])').offsetLeft;
+        container.focus({ preventScroll: true });
+        container.scrollIntoView({ block: 'start', behavior: 'instant' });
+      };
+    }
     expand.onclick = () => {
       const expanded = container.classList.toggle('expanded');
       expand.setAttribute('aria-expanded', String(expanded));
-      expand.textContent = expanded ? 'Show row' : 'View all';
+      expand.textContent = expanded ? 'Back to notes' : 'View all';
+      prev.hidden = next.hidden = expanded;
+      sync();
     };
     update();
   }
 
   renderBooks(container) {
     const books = this.getUniqueItems(BOOKS, book => `${book.type}:${book.title}`);
-
+    const number = value => String(value).padStart(2, '0');
     container.innerHTML = books
-      .map(book => {
-        const fallbackSvg = this.getMediaPlaceholder(book.title, 'Book', book.author);
-        const coverSrc = book.cover || fallbackSvg;
-        const mediaTitle = this.escapeAttribute(book.title);
-        const mediaType = this.escapeAttribute(book.type);
-
-        const safeCover = this.escapeAttribute(coverSrc);
-        const safeFallback = this.escapeAttribute(fallbackSvg);
-        const safeLink = this.escapeAttribute(book.link || '#');
-        const safeType = this.escapeText(book.type || '');
-        const safeTitle = this.escapeText(this.getShortTitle(book.title));
-        const safeAuthor = this.escapeText(book.author || '');
-        return `
-        <div class="media-card book-card" data-title="${mediaTitle}" data-author="${this.escapeAttribute(book.author)}">
-          <div class="media-poster">
-              <img
-                src="${safeCover}"
-                alt="${mediaTitle}"
-                loading="lazy"
-                decoding="async"
-                fetchpriority="low"
-                class="book-cover-img"
-                onload="this.classList.add('loaded'); this.parentElement.classList.add('loaded');"
-                onerror="this.src='${safeFallback}'; this.classList.add('loaded'); this.parentElement.classList.add('loaded'); this.onerror=null;"
-              />
-            <span class="media-badge">${safeType}</span>
-          </div>
-          <div class="media-info">
-            <h4>${safeTitle}</h4>
-            <p class="book-author-text">${safeAuthor}</p>
-            <details><summary>About the book</summary>${this.escapeText(book.summary)}</details>
-            <a href="${safeLink}" target="_blank" rel="noopener" class="watch-btn book-btn" data-media-track data-media-title="${mediaTitle}" data-media-type="${mediaType}">
-              <i class="fas fa-book-open" aria-hidden="true"></i><span>Read</span>
-            </a>
+      .map((book, index) => {
+        const title = this.escapeText(book.title);
+        const attr = this.escapeAttribute(book.title);
+        const facts = book.facts
+          .map(
+            ([value, label]) =>
+              `<div><dt>${this.escapeText(label)}</dt><dd>${this.escapeText(value)}${label === 'Average rating' ? '<small> / 5</small>' : ''}</dd></div>`
+          )
+          .join('');
+        const lessons = book.lessons
+          .map(
+            ([heading, body]) =>
+              `<li><strong>${this.escapeText(heading)}</strong>${this.escapeText(body)}</li>`
+          )
+          .join('');
+        const tasks = book.tasks
+          .map(task => `<label><input type="checkbox" />${this.escapeText(task)}</label>`)
+          .join('');
+        return `<article class="book-card" data-tone="${this.escapeAttribute(book.tone)}" aria-label="${attr}">
+        <div class="note-cover">
+          <img src="${this.escapeAttribute(book.cover)}" alt="${attr}" loading="lazy" decoding="async" class="book-cover-img" />
+          <div>
+            <div class="note-index"><b>${number(index + 1)}</b> / ${number(books.length)} <span>${this.escapeText(book.theme)}</span></div>
+            <h4>${title}</h4>
+            <div>${this.escapeText(book.author)}${book.year ? ' · ' + this.escapeText(book.year) : ''}</div>
+            <button type="button" class="note-open" aria-label="Open notes for ${attr}">Open notes</button>
           </div>
         </div>
-      `;
+        <div class="note-body">
+          <dl>${facts}</dl>
+          <h5>The idea</h5>
+          <div class="note-idea">${this.escapeText(book.summary)}</div>
+          <h5>What it teaches</h5>
+          <ol>${lessons}</ol>
+          <h5>Start today</h5>
+          ${tasks}
+          <div class="note-end"><b>Read it if</b> ${this.escapeText(book.readIf)}</div>
+          <div class="note-links">
+            ${book.title === 'Atomic Habits' ? '<a href="https://x.com/sauryalogs/status/2135399904633831503/photo/1" target="_blank" rel="noopener noreferrer">Goodreads via @sauryalogs · Dec 2026</a>' : '<span>Reading notes · Mangesh Raut</span>'}
+            <a href="${this.escapeAttribute(book.link)}" target="_blank" rel="noopener noreferrer" aria-label="Read ${attr}" data-media-track data-media-title="${attr}" data-media-type="${this.escapeAttribute(book.type)}">Read ↗</a>
+          </div>
+        </div>
+      </article>`;
       })
       .join('');
-
     container.removeAttribute('aria-busy');
     this.bindMediaTracking(container);
-
     this.bindShelf(container, books);
-
-    // Hydrate covers
-    container.querySelectorAll('.book-card').forEach(card => {
-      const title = card.dataset.title;
-      const author = card.dataset.author;
-      const img = card.querySelector('.book-cover-img');
-
-      // If using original placeholder or fallback, try fetching
-      if (!img.src || img.src.includes('data:image/svg+xml')) {
-        this.fetchBookCover({ title, author }).then(url => {
-          if (url) img.src = url;
-        });
-      }
-    });
   }
   initMusicFallbacks() {
     // Placeholder for music fallback initialization if needed
@@ -232,7 +238,7 @@ class RealMediaLoader {
 
   init() {
     const showsContainer = document.getElementById('shows-content')?.querySelector('.media-grid');
-    const booksContainer = document.getElementById('books-content')?.querySelector('.media-grid');
+    const booksContainer = document.getElementById('books-grid');
 
     if (showsContainer) {
       this.renderShowsAndMovies(showsContainer);

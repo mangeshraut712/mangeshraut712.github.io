@@ -976,6 +976,20 @@ function initDeferredStyles() {
   const loadStylesForHash = () => {
     const raw = (window.location.hash || '').replace(/^#/, '');
     if (!raw) return;
+    if (raw === 'currently-tab-books') {
+      Promise.all([
+        loadDeferredStyles(['contact', 'currently']),
+        loadModule('../modules/currently.js'),
+        loadModule('../modules/real-media-loader.js'),
+      ])
+        .then(() => {
+          if (window.location.hash === '#currently-tab-books') {
+            document.getElementById(raw)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
+        })
+        .catch(() => {});
+      return;
+    }
     const match = SECTION_STYLE_GROUPS.find(
       g => g.sectionId === raw || g.sectionId === `${raw}-section`
     );
