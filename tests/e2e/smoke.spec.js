@@ -656,6 +656,16 @@ test.describe('Chrome smoke tests', () => {
     await expect(page.locator('.book-card:visible')).toHaveCount(0);
   });
 
+  test('direct Books link opens readable Atomic Habits notes', async ({ page }) => {
+    await gotoSite(page, '/#currently-tab-books');
+    const first = page.locator('.book-card').first();
+    await expect(first.locator('h4')).toHaveText('Atomic Habits');
+    await expect(first.locator('h4')).toBeInViewport();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(first.locator('.note-body')).toHaveCSS('background-color', 'rgb(253, 251, 247)');
+    await expect(first.locator('.note-cover h4')).toHaveCSS('color', 'rgb(38, 31, 25)');
+  });
+
   test('contact offers the visitor MCP URL and both connector setup paths', async ({ page }) => {
     await gotoSite(page, '/#contact');
     const panel = page.locator('.inbox-connect');

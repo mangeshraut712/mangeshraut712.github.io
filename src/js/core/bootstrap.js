@@ -977,10 +977,14 @@ function initDeferredStyles() {
     const raw = (window.location.hash || '').replace(/^#/, '');
     if (!raw) return;
     if (raw === 'currently-tab-books') {
-      loadDeferredStyles(['contact', 'currently'])
+      Promise.all([
+        loadDeferredStyles(['contact', 'currently']),
+        loadModule('../modules/currently.js'),
+        loadModule('../modules/real-media-loader.js'),
+      ])
         .then(() => {
           if (window.location.hash === '#currently-tab-books') {
-            document.getElementById(raw)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+            document.getElementById(raw)?.scrollIntoView({ block: 'start', behavior: 'instant' });
           }
         })
         .catch(() => {});
