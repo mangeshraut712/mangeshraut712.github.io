@@ -248,6 +248,7 @@ function scrollToSection(sectionId) {
     window.setTimeout(() => target.classList.remove('nav-target-focus'), 1100);
     // Snap once more after paint so lazy CSS/images don't leave a gap under the island
     window.requestAnimationFrame(() => {
+      if (!state.stabilizeTimers.length || window.location.hash !== '#' + sectionId) return;
       const delta = target.getBoundingClientRect().top - navOffset;
       if (Math.abs(delta) > 8) {
         withNativeScrollJump(() => {
@@ -257,12 +258,15 @@ function scrollToSection(sectionId) {
     });
   };
 
+  stabilizeScrollToSection(sectionId);
   if (useSmoothScroll) {
     window.scrollTo({
       top: targetTop,
       behavior: 'smooth',
     });
-    window.setTimeout(finishFocus, Math.min(520, 180 + distance * 0.12));
+    state.stabilizeTimers.push(
+      window.setTimeout(finishFocus, Math.min(520, 180 + distance * 0.12))
+    );
   } else {
     withNativeScrollJump(() => {
       window.scrollTo({
@@ -272,21 +276,11 @@ function scrollToSection(sectionId) {
     });
     finishFocus();
   }
-
-  stabilizeScrollToSection(sectionId);
 }
 
-import { releaseBodyScrollStyles, restoreBodyScrollPosition } from './scroll-lock.js';
-
-function closeOverlayMenu(shouldRestoreScroll = true) {
-  const released = releaseBodyScrollStyles(document.body);
+function closeOverlayMenu() {
+  if (!document.body.classList.contains('menu-open')) return;
   document.body.classList.remove('menu-open');
-  if (shouldRestoreScroll) {
-    restoreBodyScrollPosition(released.scrollY, {
-      anchorId: released.anchorId,
-      anchorTop: released.anchorTop,
-    });
-  }
   const overlayMenu = document.getElementById('overlay-menu');
   overlayMenu?.style.setProperty('display', 'none', 'important');
   overlayMenu?.setAttribute('aria-hidden', 'true');
@@ -330,7 +324,7 @@ function bindOverlayLinks() {
 
       event.preventDefault();
       // Never restore previous scroll position when navigating to a chosen section
-      closeOverlayMenu(false);
+      closeOverlayMenu();
       if (sectionId === 'projects') {
         window.__ensureProjectsShowcase?.();
       }
@@ -590,7 +584,11 @@ function initSmartNavbar() {
 
   const initialHash = window.location.hash.replace('#', '').trim();
   setActiveLinkBySectionId(initialHash || getVisibleSectionId() || 'home');
-  if (initialHash && document.getElementById(initialHash)) {
+  if (
+    initialHash &&
+    !initialHash.startsWith('currently-tab-') &&
+    document.getElementById(initialHash)
+  ) {
     scrollToSection(initialHash);
   }
   updateSmartNavbar();

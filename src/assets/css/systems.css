@@ -3022,6 +3022,23 @@ html.dark body.systems-page .project-evidence-link.is-unavailable {
     padding: 0.2rem;
   }
 
+  html:root body.systems-page .systems-arch-tabs:not(.systems-token-tabs) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 18px !important;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  html:root body.systems-page .systems-arch-tabs:not(.systems-token-tabs) .systems-arch-tab {
+    min-height: 44px;
+    height: auto;
+    padding-inline: 4px !important;
+    white-space: normal;
+    line-height: 1.25;
+    border-radius: 14px !important;
+  }
+
   body.systems-page .systems-arch-tabs::-webkit-scrollbar {
     display: none;
   }

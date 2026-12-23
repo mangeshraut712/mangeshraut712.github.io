@@ -1624,17 +1624,7 @@ html.dark #home .hero-name-text {
       function openMenu() {
         var parts = getParts();
         if (!parts.body || !parts.menuButton || !parts.overlay || parts.body.classList.contains('menu-open')) return;
-        var scrollY = window.scrollY || window.pageYOffset || 0;
-        parts.body.dataset.overlayScrollY = String(scrollY);
-        parts.body.dataset.scrollLocked = 'true';
         parts.body.classList.add('menu-open');
-        Object.assign(parts.body.style, {
-          position: 'fixed',
-          top: '-' + scrollY + 'px',
-          left: '0',
-          right: '0',
-          width: '100%'
-        });
         parts.overlay.style.setProperty('display', 'flex', 'important');
         parts.overlay.setAttribute('aria-hidden', 'false');
         parts.overlay.removeAttribute('inert');
@@ -1649,32 +1639,12 @@ html.dark #home .hero-name-text {
       function closeMenu() {
         var parts = getParts();
         if (!parts.body || !parts.menuButton || !parts.overlay || !parts.body.classList.contains('menu-open')) return;
-        var scrollY = Number.parseInt(parts.body.dataset.overlayScrollY || '0', 10) || 0;
-        parts.body.style.removeProperty('position');
-        parts.body.style.removeProperty('top');
-        parts.body.style.removeProperty('left');
-        parts.body.style.removeProperty('right');
-        parts.body.style.removeProperty('width');
-        delete parts.body.dataset.overlayScrollY;
-        delete parts.body.dataset.scrollLocked;
         parts.body.classList.remove('menu-open');
         parts.overlay.style.setProperty('display', 'none', 'important');
         parts.overlay.setAttribute('aria-hidden', 'true');
         parts.overlay.setAttribute('inert', '');
         parts.menuButton.setAttribute('aria-expanded', 'false');
         parts.menuButton.focus({ preventScroll: true });
-        var restore = function () {
-          window.scrollTo(0, scrollY);
-          if (Math.abs(window.scrollY - scrollY) > 2) {
-            document.documentElement.scrollTop = scrollY;
-          }
-        };
-        restore();
-        requestAnimationFrame(function () {
-          if (Math.abs(window.scrollY - scrollY) > 2) {
-            requestAnimationFrame(restore);
-          }
-        });
       }
 
       function jumpToSection(href) {
@@ -1697,12 +1667,13 @@ html.dark #home .hero-name-text {
         var cancelAlignment = function () {
           cancelled = true;
         };
+        window.addEventListener('pointerdown', cancelAlignment, { passive: true, once: true });
         window.addEventListener('wheel', cancelAlignment, { passive: true, once: true });
         window.addEventListener('touchstart', cancelAlignment, { passive: true, once: true });
         window.addEventListener('keydown', cancelAlignment, { passive: true, once: true });
 
         function alignTarget(isRetry) {
-          if (cancelled) return;
+          if (cancelled || (isRetry && window.location.hash !== href)) return;
           var offset = (nav ? nav.offsetHeight : 60) + 12;
           var headingTop = target.getBoundingClientRect().top;
           // Retries only: if the reader already scrolled into the section, leave them there.

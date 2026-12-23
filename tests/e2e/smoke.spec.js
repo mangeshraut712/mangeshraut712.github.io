@@ -439,35 +439,58 @@ test.describe('Chrome smoke tests', () => {
     expect(openState.overflow).toBe('hidden');
     expect(openState.touchAction).toBe('none');
     expect(openState.beforeY).toBeGreaterThan(500);
-    expect(Number.parseInt(openState.bodyTop, 10)).toBeLessThan(-500);
+    expect(openState.bodyTop).toBe('');
+    expect(openState.duringY).toBeGreaterThan(500);
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    await page.locator('#close-menu-btn').click();
+    await expect(page.locator('body')).not.toHaveClass(/menu-open/);
+    await expect(page.locator('#menu-btn')).toBeFocused();
+    const restoredY = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(restoredY - openState.duringY)).toBeLessThan(800);
 
-    // Prefer the locked offset (body top) — more reliable on WebKit than a pre-click sample
-    const lockedY = Math.abs(Number.parseInt(openState.bodyTop, 10) || 0);
-    expect(lockedY).toBeGreaterThan(500);
-
+    // A fresh scroll must win over any outstanding menu animation.
     await page.evaluate(() => {
-      document.getElementById('close-menu-btn')?.click();
+      window.scrollTo({ top: window.scrollY - 1100, behavior: 'instant' });
     });
-    await page.waitForFunction(() => !document.body.classList.contains('menu-open'));
-    // Wait for multi-frame scroll restore (WebKit re-applies over ~280ms)
-    await page.waitForTimeout(500);
-    await page.waitForFunction(
-      minY => (window.scrollY || window.pageYOffset || document.documentElement.scrollTop) >= minY,
-      Math.max(200, lockedY - 600),
-      { timeout: 8000 }
-    );
+    await page.waitForTimeout(450);
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(restoredY - 800);
+  });
 
-    const afterState = await page.evaluate(() => ({
-      y: window.scrollY,
-      top: document.body.style.top,
-      bodyClass: document.body.className,
-    }));
+  test('desktop resize preserves reading position with the menu closed', async ({ page }) => {
+    if (page.viewportSize().width < 1200) return;
+    await gotoSiteReady(page);
+    await page.evaluate(() => window.scrollTo({ top: 2400, behavior: 'instant' }));
+    await page.waitForTimeout(600);
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(800);
+    const { width, height } = page.viewportSize();
+    await page.setViewportSize({ width, height: height - 60 });
+    await page.waitForTimeout(450);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(80);
+  });
 
-    expect(afterState.bodyClass).not.toContain('menu-open');
-    expect(afterState.top).toBe('');
-    expect(afterState.y).toBeGreaterThan(400);
-    // Compare against the lock-time Y (bodyTop) — not a stale pre-click sample
-    expect(Math.abs(afterState.y - lockedY)).toBeLessThan(800);
+  test('support selections fit inside the rounded track', async ({ page }) => {
+    await gotoSite(page, '/#contact');
+    const track = page.locator('.support-mode-toggle');
+    await track.scrollIntoViewIfNeeded();
+    for (const button of await track.getByRole('tab').all()) {
+      await button.click();
+      await expect(button).toHaveAttribute('aria-selected', 'true');
+      const fits = await button.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        const parent = el.parentElement.getBoundingClientRect();
+        return (
+          parseFloat(getComputedStyle(el).borderRadius) >= r.height / 2 &&
+          r.left > parent.left &&
+          r.right < parent.right &&
+          r.top > parent.top &&
+          r.bottom < parent.bottom &&
+          el.scrollWidth <= el.clientWidth + 1 &&
+          parent.height < r.height * 2
+        );
+      });
+      expect(fits).toBe(true);
+    }
   });
 
   test('navbar fast clicks land on intended sections during lazy loading', async ({ page }) => {

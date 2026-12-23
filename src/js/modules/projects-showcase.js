@@ -832,7 +832,7 @@ export async function initProjectShowcase({ username = DEFAULT_USERNAME } = {}) 
       const nav = document.getElementById('global-nav') || document.querySelector('.global-nav');
       const expectedTop = (nav?.offsetHeight || 60) + 12;
       const delta = section.getBoundingClientRect().top - expectedTop;
-      if (Math.abs(delta) <= 18) return;
+      if (delta <= 18) return;
 
       const root = document.documentElement;
       const body = document.body;

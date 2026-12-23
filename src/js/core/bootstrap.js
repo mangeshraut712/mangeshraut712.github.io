@@ -979,17 +979,53 @@ function initDeferredStyles() {
     const raw = (window.location.hash || '').replace(/^#/, '');
     if (!raw) return;
     if (/^currently-tab-(books|shows|music)$/.test(raw)) {
+      const alignment = new AbortController();
+      for (const event of [
+        'pointerdown',
+        'wheel',
+        'touchstart',
+        'keydown',
+        'hashchange',
+        'pagehide',
+      ]) {
+        window.addEventListener(event, () => alignment.abort(), {
+          passive: true,
+          signal: alignment.signal,
+        });
+      }
       Promise.all([
-        loadDeferredStyles(['contact', 'currently']),
+        loadDeferredStyles(['contact', 'currently', ...FIRST_INTERACTION_STYLE_KEYS]),
         loadModule('../modules/currently.js'),
         loadModule('../modules/real-media-loader.js'),
       ])
         .then(() => {
-          if (window.location.hash === '#' + raw) {
-            document.getElementById(raw)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+          const tab = document.getElementById(raw);
+          if (!tab || alignment.signal.aborted || window.location.hash !== '#' + raw) {
+            alignment.abort();
+            return;
           }
+          // Late section styles can move a deep link offscreen before the first gesture.
+          const align = () => {
+            if (alignment.signal.aborted) return;
+            const top = tab.getBoundingClientRect().top;
+            if (top < 60 || top > 125) {
+              window.scrollTo({ top: window.scrollY + top - 84, behavior: 'instant' });
+            }
+          };
+          align();
+          const observer = new ResizeObserver(align);
+          observer.observe(document.body);
+          const timeout = window.setTimeout(() => alignment.abort(), 5000);
+          alignment.signal.addEventListener(
+            'abort',
+            () => {
+              observer.disconnect();
+              clearTimeout(timeout);
+            },
+            { once: true }
+          );
         })
-        .catch(() => {});
+        .catch(() => alignment.abort());
       return;
     }
     const match = SECTION_STYLE_GROUPS.find(
@@ -1018,7 +1054,9 @@ function initDeferredStyles() {
 
     const queue = [...EARLY_IDLE_STYLE_KEYS];
     const next = () => {
-      if (queue.length === 0) return;
+      // Far below the fold, let the section observers load these styles on the way back.
+      // Restyling earlier sections during a tap moves controls under the finger in WebKit.
+      if (queue.length === 0 || window.scrollY > window.innerHeight) return;
       const key = queue.shift();
       loadDeferredStyles([key])
         .catch(() => {})
