@@ -4016,6 +4016,31 @@ html.dark #home .hero-name-text {
               </form>
               </details>
 
+              <div role="group" class="inbox-connect" aria-labelledby="inbox-heading">
+                <h4 id="inbox-heading">Message me through ChatGPT or Claude</h4>
+                <p>Copy my MCP server URL, then add it to your app using OAuth.</p>
+                <div class="inbox-address">
+                  <code>https://portfolio-contact-mcp.mangeshraut712.workers.dev/mcp</code>
+                  <button type="button" data-copy-text="https://portfolio-contact-mcp.mangeshraut712.workers.dev/mcp" data-copy-label="MCP server URL copied" aria-label="Copy MCP server URL">
+                    <i class="far fa-copy" aria-hidden="true"></i> Copy
+                  </button>
+                </div>
+                <div class="inbox-apps">
+                  <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">ChatGPT <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                  <a href="https://claude.ai/plugins/yours" target="_blank" rel="noopener noreferrer">Claude <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                </div>
+                <details>
+                  <summary>How to connect and check replies</summary>
+                  <ol>
+                    <li>In ChatGPT, choose <strong>Add → Add custom MCP server</strong>. In Claude, choose <strong>Add → Add custom connector</strong>.</li>
+                    <li>Paste the URL, name it <strong>Mangesh Raut Inbox</strong>, and choose <strong>Allow messages</strong> when prompted.</li>
+                    <li>Ask your assistant to send me a message through Mangesh Raut Inbox. Review the text before sending.</li>
+                  </ol>
+                  <p>Ask “Check my replies in Mangesh Raut Inbox” using the same connection. Reconnecting starts a new mailbox. Messages expire after 30 days.</p>
+                  <p>If your account doesn’t support custom connectors, use the form above.</p>
+                </details>
+              </div>
+
               <!-- Alternative Action: Instant 30-Min Consultation -->
               <div class="contact-or-divider" aria-hidden="true">
                 <span>OR</span>
@@ -4817,6 +4842,12 @@ html.dark #home .hero-name-text {
 
               <!-- Books Section -->
               <div class="currently-content" id="books-content" role="tabpanel" aria-labelledby="currently-tab-books" hidden>
+                <div class="shelf-tools">
+                  <input type="search" aria-label="Search books by title or author" placeholder="Title or author" id="book-search" />
+                  <select id="book-genre" aria-label="Book category"><option value="">All categories</option></select>
+                  <button type="button" aria-controls="books-grid" aria-expanded="false" id="book-expand">View all</button>
+                  <output id="book-count" aria-live="polite"></output>
+                </div>
                 <div class="media-grid" id="books-grid" aria-busy="true">
                   <div class="currently-loading-container">
                     <div class="loading-spinner health-spinner"></div>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Pune &amp; Philadelphia in 3D · Mangesh Raut</title>
+    <link rel="stylesheet" href="assets/css/cities.css" />
+    <script type="module" src="js/vendor/cities.js"></script>
+  </head>
+  <body>
+    <main>
+      <canvas
+        tabindex="0"
+        aria-label="3D city. Drag to orbit, scroll to zoom, or use arrow keys to move."
+      ></canvas>
+      <header>
+        <a href="travel.html">← Travel atlas</a>
+        <nav aria-label="City">
+          <button aria-pressed="true" id="pune">Pune</button>
+          <button aria-pressed="false" id="philly">Philadelphia</button>
+        </nav>
+      </header>
+      <div id="steps" hidden>
+        <button id="forward" aria-label="Walk forward">↑</button>
+        <button id="back" aria-label="Walk back">↓</button>
+      </div>
+      <p id="status" role="status">Loading city…</p>
+      <footer>
+        <div class="title">
+          <div>
+            <small id="region"></small>
+            <h1></h1>
+          </div>
+          <div class="actions">
+            <button id="view">Street view</button><button id="reset">Reset</button>
+          </div>
+        </div>
+        <select id="roads" aria-label="Go to street"></select>
+        <div class="sliders">
+          <label
+            >Year <output for="year"></output
+            ><input type="range" min="1916" max="2026" value="2026" id="year"
+          /></label>
+          <label
+            >Local time <output for="hour"></output
+            ><input type="range" min="0" max="23.75" step=".25" value="16" id="hour"
+          /></label>
+        </div>
+        <p>Drag to look around · Pinch or scroll to zoom · Arrow keys to move</p>
+        <p>
+          <a class="credit" href="https://www.openstreetmap.org/copyright"
+            >© OpenStreetMap contributors</a
+          >
+          · Heights are approximate. Undated buildings appear on a simulated timeline.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

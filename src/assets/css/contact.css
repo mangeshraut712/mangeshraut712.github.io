@@ -7018,3 +7018,139 @@ html.dark #contact .year-progress-caption {
   color: var(--apple-blue);
   -webkit-text-fill-color: currentcolor;
 }
+
+#books-content .shelf-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+#books-content .shelf-tools :is(input, select, button) {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 12px;
+  padding: 0.65rem 0.85rem;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+#books-content input {
+  flex: 1 1 12rem;
+}
+#books-content output {
+  font-size: 0.85rem;
+}
+#books-content :is(summary, button, select) {
+  cursor: pointer;
+}
+#books-content details {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin: 0.6rem 0;
+}
+#books-content summary {
+  color: var(--apple-blue, #0071e3);
+  font-weight: 600;
+}
+html body #contact #books-grid.media-grid.expanded {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  overflow: visible !important;
+}
+html body #contact #books-grid.expanded .book-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 260px !important;
+  justify-self: center;
+}
+html body #contact #books-grid .book-card[hidden] {
+  display: none !important;
+}
+html body #contact #books-grid .book-card,
+html body #contact #books-grid .book-card .media-info {
+  height: auto !important;
+  max-height: none !important;
+}
+html body #contact #books-grid .book-card .media-poster img {
+  object-fit: contain !important;
+  transform: none !important;
+}
+
+#contact .inbox-connect {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--apple-blue, #0071e3) 22%, transparent);
+  background: color-mix(in srgb, var(--apple-blue, #0071e3) 5%, transparent);
+  border-radius: 18px;
+  text-align: left;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+#contact .inbox-connect h4 {
+  font-size: 1.05rem;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+#contact .inbox-connect p {
+  margin: 0.5rem 0;
+}
+#contact .inbox-connect ol {
+  padding-inline-start: 1.25rem;
+  margin: 0.65rem 0;
+}
+#contact .inbox-connect li {
+  margin-bottom: 0.4rem;
+}
+#contact .inbox-connect summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.4rem 0;
+}
+#contact .inbox-connect :is(.inbox-apps, .inbox-address) {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+}
+#contact .inbox-address code {
+  font:
+    0.79rem/1.55 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+  flex: 1;
+  min-width: 0;
+}
+#contact .inbox-connect :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 12px;
+  background: transparent;
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#contact .inbox-apps {
+  flex-wrap: wrap;
+}
+#contact .inbox-apps a {
+  flex: 1;
+}
+#contact .inbox-apps i {
+  font-size: 0.72rem;
+}
+#contact .inbox-connect :is(a, button):hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}

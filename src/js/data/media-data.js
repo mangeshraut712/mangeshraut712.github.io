@@ -199,6 +199,8 @@ export const SHOWS_AND_MOVIES = [
 export const BOOKS = [
   {
     title: 'Steve Jobs',
+    summary:
+      'Isaacson follows Jobs from a garage in California to the design debates behind the Macintosh and iPhone.',
     author: 'Walter Isaacson',
     type: 'Biography',
     cover: 'assets/images/currently/steve-jobs.jpg',
@@ -206,6 +208,8 @@ export const BOOKS = [
   },
   {
     title: 'Atomic Habits',
+    summary:
+      'James Clear shows how small changes to everyday surroundings can make a habit easier to repeat.',
     author: 'James Clear',
     type: 'Self-Help',
     cover: 'assets/images/currently/atomic-habits.jpg',
@@ -213,6 +217,8 @@ export const BOOKS = [
   },
   {
     title: 'The Ramayana',
+    summary:
+      'Rama goes into exile with Sita and Lakshmana. The search for Sita tests the loyalties of families and kingdoms.',
     author: 'Valmiki',
     type: 'Epic',
     cover: 'assets/images/currently/the-ramayana.jpg',
@@ -220,6 +226,8 @@ export const BOOKS = [
   },
   {
     title: 'Bhagavad Gita',
+    summary:
+      'On the battlefield of Kurukshetra, Arjuna asks Krishna how to act when duty and conscience pull in different directions.',
     author: 'Vyasa',
     type: 'Scripture',
     cover: 'assets/images/currently/bhagavad-gita.jpg',
@@ -227,6 +235,8 @@ export const BOOKS = [
   },
   {
     title: 'The Holy Bible',
+    summary:
+      'A collection of histories, poetry, prophecy, letters and accounts of the life of Jesus.',
     author: 'Various',
     type: 'Scripture',
     cover: 'assets/images/currently/the-holy-bible.jpg',
@@ -234,6 +244,8 @@ export const BOOKS = [
   },
   {
     title: 'Dune',
+    summary:
+      'On the desert planet Arrakis, control of a scarce resource ties the fate of Paul Atreides to the Fremen.',
     author: 'Frank Herbert',
     type: 'Sci-Fi',
     cover: 'assets/images/currently/dune.jpg',
@@ -241,6 +253,8 @@ export const BOOKS = [
   },
   {
     title: 'The Lord of the Rings',
+    summary:
+      'Frodo leaves the Shire with a ring that offers power at a terrible cost. His companions must decide how far to follow him.',
     author: 'J.R.R. Tolkien',
     type: 'Fantasy',
     cover: 'assets/images/currently/the-lord-of-the-rings.jpg',
@@ -248,6 +262,8 @@ export const BOOKS = [
   },
   {
     title: 'Mrityunjay',
+    summary:
+      'Several voices retell the Mahabharata through the life of Karna, caught between friendship and the family he never knew.',
     author: 'Shivaji Sawant',
     type: 'Marathi',
     cover: 'assets/images/currently/mrityunjay.jpg',
@@ -255,6 +271,8 @@ export const BOOKS = [
   },
   {
     title: 'Shyamchi Aai',
+    summary:
+      'In a series of evening stories, Shyam recalls the lessons his mother taught him growing up in the Konkan region.',
     author: 'Sane Guruji',
     type: 'Marathi',
     cover: 'assets/images/currently/shyamchi-aai.jpg',

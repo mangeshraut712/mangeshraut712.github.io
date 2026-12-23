@@ -618,6 +618,61 @@ test.describe('Chrome smoke tests', () => {
       ),
       'book cards should use local raster cover assets'
     ).toBe(true);
+
+    await page.locator('#book-expand').click();
+    await expect(page.locator('#books-grid')).toHaveCSS('display', 'grid');
+    await page.locator('#book-genre').selectOption('Marathi');
+    await expect(page.locator('.book-card:visible')).toHaveCount(2);
+    await page.locator('#book-search').fill('guruji');
+    await expect(page.locator('.book-card:visible')).toHaveCount(1);
+    await page.locator('.book-card:visible summary').click();
+    await expect(page.locator('.book-card:visible details')).toHaveAttribute('open', '');
+    await page.locator('#book-search').fill('Dune');
+    await expect(page.locator('#book-count')).toHaveText('No matching books');
+    await expect(page.locator('.book-card:visible')).toHaveCount(0);
+  });
+
+  test('contact offers the visitor MCP URL and both connector setup paths', async ({ page }) => {
+    await gotoSite(page, '/#contact');
+    const panel = page.locator('.inbox-connect');
+    await expect(panel).toHaveCSS('display', 'block');
+    const endpoint = 'https://portfolio-contact-mcp.mangeshraut712.workers.dev/mcp';
+    await expect(panel.locator('code')).toHaveText(endpoint);
+    await expect(panel.getByRole('link', { name: 'ChatGPT' })).toHaveAttribute(
+      'href',
+      'https://chatgpt.com/plugins'
+    );
+    await expect(panel.getByRole('link', { name: 'Claude' })).toHaveAttribute(
+      'href',
+      'https://claude.ai/plugins/yours'
+    );
+    const copy = panel.getByRole('button', { name: 'Copy MCP server URL' });
+    await expect(copy).toHaveAttribute('data-copy-text', endpoint);
+    await copy.click();
+    await expect(page.locator('#shadcn-copy-toast')).toHaveText('MCP server URL copied');
+    await panel.locator('summary').click();
+    await expect(panel.getByText(/Reconnecting starts a new mailbox/)).toBeVisible();
+  });
+
+  test('city explorer switches landmarks, time and camera', async ({ page }) => {
+    await page.goto('cities.html');
+    await expect(page.locator('#status')).toBeHidden();
+    await expect(page.locator('h1')).toHaveText('Shaniwar Wada');
+    await page.locator('#roads').selectOption('Bajirao Road');
+    await page.locator('#philly').click();
+    await page.locator('#roads').selectOption('Market Street');
+    await expect(page.locator('h1')).toHaveText('City Hall');
+    await page.locator('#year').press('Home');
+    await expect(page.locator('output[for=year]')).toHaveText('1916');
+    await page.locator('#hour').press('Home');
+    await expect(page.locator('output[for=hour]')).toHaveText('00:00');
+    await page.locator('#view').click();
+    await expect(page.locator('#view')).toHaveText('Aerial view');
+    await page.locator('#forward').click();
+    await expect(page.locator('#roads')).toHaveValue('Market Street');
+    await page.locator('#reset').click();
+    await expect(page.locator('#year')).toHaveValue('2026');
+    await expect(page.locator('#view')).toHaveText('Street view');
   });
 
   test('music tab renders featured listening state with high-quality artwork', async ({ page }) => {

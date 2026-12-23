@@ -129,6 +129,40 @@ class RealMediaLoader {
     return null;
   }
 
+  bindShelf(container, books) {
+    const search = document.getElementById('book-search');
+    const genre = document.getElementById('book-genre');
+    const expand = document.getElementById('book-expand');
+    const count = document.getElementById('book-count');
+    if (!search || !genre || !expand || !count) return;
+
+    genre.options.length = 1;
+    for (const type of [...new Set(books.map(book => book.type))].sort()) {
+      genre.add(new Option(type, type));
+    }
+    const cards = container.querySelectorAll('.book-card');
+    const update = () => {
+      const query = search.value.trim().toLowerCase();
+      let matches = 0;
+      books.forEach(({ title, author, type }, index) => {
+        const visible =
+          (!genre.value || genre.value === type) &&
+          `${title} ${author}`.toLowerCase().includes(query);
+        cards[index].hidden = !visible;
+        if (visible) matches++;
+      });
+      count.textContent = matches ? `${matches} of ${books.length}` : 'No matching books';
+      container.scrollLeft = 0;
+    };
+    search.oninput = genre.onchange = update;
+    expand.onclick = () => {
+      const expanded = container.classList.toggle('expanded');
+      expand.setAttribute('aria-expanded', String(expanded));
+      expand.textContent = expanded ? 'Show row' : 'View all';
+    };
+    update();
+  }
+
   renderBooks(container) {
     const books = this.getUniqueItems(BOOKS, book => `${book.type}:${book.title}`);
 
@@ -163,6 +197,7 @@ class RealMediaLoader {
           <div class="media-info">
             <h4>${safeTitle}</h4>
             <p class="book-author-text">${safeAuthor}</p>
+            <details><summary>About the book</summary>${this.escapeText(book.summary)}</details>
             <a href="${safeLink}" target="_blank" rel="noopener" class="watch-btn book-btn" data-media-track data-media-title="${mediaTitle}" data-media-type="${mediaType}">
               <i class="fas fa-book-open" aria-hidden="true"></i><span>Read</span>
             </a>
@@ -174,6 +209,8 @@ class RealMediaLoader {
 
     container.removeAttribute('aria-busy');
     this.bindMediaTracking(container);
+
+    this.bindShelf(container, books);
 
     // Hydrate covers
     container.querySelectorAll('.book-card').forEach(card => {

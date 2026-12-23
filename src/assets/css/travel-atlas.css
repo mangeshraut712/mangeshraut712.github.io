@@ -2905,3 +2905,12 @@ html.dark .travel-popup-location {
     transform: translateY(0) scale(1);
   }
 }
+
+.travel-sidebar__header .city-link {
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.45rem 0;
+  color: var(--apple-blue, #0071e3);
+  text-underline-offset: 0.2em;
+}

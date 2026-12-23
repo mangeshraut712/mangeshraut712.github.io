@@ -1,0 +1,17 @@
+{
+  "name": "portfolio-contact-mcp",
+  "main": "index.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "d1_databases": [
+    {
+      "binding": "INBOX",
+      "database_name": "portfolio-inbox",
+      "database_id": "c70167c1-818f-4306-ae47-3b9e9e0cf75d",
+    },
+  ],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "91a6d724884c4130b13a89b96d53c374" }],
+  "triggers": { "crons": ["17 2 * * *"] },
+}
