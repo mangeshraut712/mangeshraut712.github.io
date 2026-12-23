@@ -43,7 +43,12 @@ for (const width of [375, 768, 1440]) {
       );
       await expect(page.locator('#calendar-widget')).not.toContainText('Owner sign-in');
       await expect(page.locator('#contact-panchang')).toBeHidden();
-      await page.locator('#calendar-widget').scrollIntoViewIfNeeded();
+      // Earlier lazy sections can move the widget during the jump from Skills.
+      const calendar = page.locator('#calendar-widget');
+      await expect(async () => {
+        await calendar.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await expect(calendar).toBeInViewport({ timeout: 1000 });
+      }).toPass({ timeout: 10000 });
       const today = page.locator('#calendar-widget .day-cell.today');
       await expect(today).toBeVisible();
       await page.locator('#calendar-widget .day-cell:not(.empty):not(.today)').first().click();
