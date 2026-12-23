@@ -1470,8 +1470,10 @@ class LastFmService {
     const album =
       typeof track.album === 'string' ? track.album : track.album?.['#text'] || track.album?.name;
     const date = new Date(Number(track.date?.uts) * 1000);
+    // Allow a small clock difference between the feed and the visitor's device.
+    const latestValidPlay = Date.now() + 5 * 60 * 1000;
     const played =
-      status === 'Recent' && date.getTime() > 0 && date.getTime() <= Date.now()
+      status === 'Recent' && date.getTime() > 0 && date.getTime() <= latestValidPlay
         ? date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
         : '';
     return {
@@ -1584,8 +1586,13 @@ class LastFmService {
       );
       if (earlier) item.preceding = earlier.title + ' · ' + earlier.artist;
     }
+    const focusBeforeRefresh = document.activeElement;
     this.currently.recentContainer.replaceChildren(fragment);
-    bindMediaNotes(this.currently.recentContainer.closest('#music-grid'), notes);
+    bindMediaNotes(
+      this.currently.recentContainer.closest('#music-grid'),
+      notes,
+      focusBeforeRefresh
+    );
   }
 
   updateCurrently(tracks) {

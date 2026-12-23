@@ -51,11 +51,14 @@ function createShelf(grid, music) {
   let cards = [];
   let active;
   let next;
+  let artworkObserver;
 
   function close(restoreFocus) {
     if (!active) return;
     active.button.setAttribute('aria-expanded', 'false');
     const trigger = active.button;
+    artworkObserver?.disconnect();
+    artworkObserver = null;
     active = next = null;
     note.hidden = true;
     note.replaceChildren();
@@ -72,14 +75,25 @@ function createShelf(grid, music) {
     );
     next = others.find(c => card.item.genre && c.item.genre === card.item.genre) || others[0];
     note.innerHTML = renderNote(card.item, music, next?.item);
-    const artwork = card.node.querySelector('.media-poster img')?.cloneNode(false);
-    if (artwork) {
-      artwork.removeAttribute('onerror');
-      artwork.removeAttribute('onload');
+    artworkObserver?.disconnect();
+    const poster = card.node.querySelector('.media-poster img');
+    if (poster) {
+      const artwork = new Image();
       artwork.className = 'media-note-art';
       artwork.alt = '';
-      artwork.addEventListener('error', () => artwork.remove(), { once: true });
+      artwork.onload = () => {
+        artwork.hidden = false;
+      };
+      artwork.onerror = () => {
+        artwork.hidden = true;
+      };
+      const syncArtwork = () => {
+        artwork.src = poster.src;
+      };
+      syncArtwork();
       note.querySelector('.media-note-top').prepend(artwork);
+      artworkObserver = new MutationObserver(syncArtwork);
+      artworkObserver.observe(poster, { attributes: true, attributeFilter: ['src'] });
     }
     note.hidden = false;
     if (focus && !grid.classList.contains('media-index'))
@@ -135,7 +149,9 @@ function createShelf(grid, music) {
       close(true);
     }
   });
-  return items => {
+  return (items, focusBeforeRefresh) => {
+    const oldCard = cards.find(c => c.node.contains(focusBeforeRefresh));
+    const wasToggle = oldCard && oldCard.button === focusBeforeRefresh;
     const previous = active?.item.key;
     const focusInside = note.contains(document.activeElement);
     const focused = focusInside
@@ -157,7 +173,10 @@ function createShelf(grid, music) {
         button.type = 'button';
         button.className = 'media-note-toggle';
         button.textContent = music ? 'Track notes' : 'Screen notes';
-        button.setAttribute('aria-label', `Notes for ${item.title}`);
+        button.setAttribute(
+          'aria-label',
+          music ? `Notes for ${item.title} by ${item.artist}` : `Notes for ${item.title}`
+        );
         button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', note.id);
         const card = { node, item, button };
@@ -170,7 +189,11 @@ function createShelf(grid, music) {
     const replacement = cards.find(c => c.item.key === previous && !c.node.hidden);
     if (replacement) show(replacement, false);
     else close(false);
-    if (focusInside)
+    if (oldCard) {
+      const target = cards.find(c => c.item.key === oldCard.item.key && !c.node.hidden);
+      const control = wasToggle ? target?.button : target?.node.querySelector('.watch-btn');
+      (control || search).focus();
+    } else if (focusInside)
       (replacement
         ? note.querySelectorAll('h4,button,a')[focused] || note.querySelector('h4')
         : search
@@ -178,9 +201,9 @@ function createShelf(grid, music) {
   };
 }
 
-export function bindMediaNotes(grid, items) {
+export function bindMediaNotes(grid, items, focusBeforeRefresh = document.activeElement) {
   if (!grid?.parentElement?.querySelector('.media-note')) return;
   if (!shelves.has(grid)) shelves.set(grid, createShelf(grid, grid.id === 'music-grid'));
-  shelves.get(grid)(items);
+  shelves.get(grid)(items, focusBeforeRefresh);
   grid.removeAttribute('aria-busy');
 }
