@@ -307,6 +307,28 @@ async function bundleAboveFoldCss(distDir) {
     }
   );
 
+  // Combine adjacent blocking sheets in their original cascade order. The
+  // bundle lives beside its sources so relative font and image URLs still work.
+  const layout = html.match(/<!-- build:home-layout -->([\s\S]*?)<!-- end:home-layout -->/);
+  if (!layout) throw new Error('Missing homepage layout stylesheet group');
+  const sources = [];
+  const remaining = layout[1]
+    .replace(/<!--[^]*?-->/g, '')
+    .replace(/<noscript\s*>[\s\S]*?<\/noscript>/g, '')
+    .replace(
+      /<link\s+rel="stylesheet"\s+href="(assets\/css\/[\w.-]+\.css)(?:\?[^"]*)?"\s*\/>/g,
+      (_, path) => {
+        sources.push(path);
+        return '';
+      }
+    );
+  if (remaining.trim() || !sources.length) throw new Error('Unexpected homepage layout markup');
+  await bundleCssGroup(distDir, sources, 'home-layout.bundle.css');
+  html = html.replace(
+    layout[0],
+    `<link rel="stylesheet" href="assets/css/home-layout.bundle.css?v=${ASSET_VER}" />`
+  );
+
   // Document-relative ../ paths break when this CSS is inlined into index.html
   // (e.g. ../vendor/fontawesome → https://host/vendor/... on GitHub project Pages).
   const heroCriticalContent = (
