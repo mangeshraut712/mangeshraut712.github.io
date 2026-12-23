@@ -5259,6 +5259,25 @@ html.dark .award-issuer {
   color: #a1a1a6 !important;
 }
 
+/* Keep author details at full width before the deferred card theme arrives. */
+#recommendations .recommendation-author {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+#recommendations .author-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  html.section-anchoring {
+    overflow-anchor: none;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Recommendation elements */
 
 .recommendation-text {

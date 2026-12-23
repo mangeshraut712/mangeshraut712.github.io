@@ -951,6 +951,60 @@ function initChatbotWarmPrefetch() {
   }, 8000);
 }
 
+// Mobile sections can grow by several screens after a fast swipe past their
+// placeholders. Apply only the layout delta above the reader, never a saved Y.
+function anchorMobileSections() {
+  if (!('ResizeObserver' in window)) return;
+  const sections = [...document.querySelectorAll('main > section, #contact .contact-card')];
+  if (!sections.length) return;
+
+  const root = document.documentElement;
+  const mobile = window.matchMedia('(max-width: 768px)');
+  let width = root.clientWidth;
+  // Layout offsets exclude the translate animations on cards and sections.
+  const measure = () =>
+    sections.map(section => {
+      let top = 0;
+      for (let node = section; node; node = node.offsetParent) top += node.offsetTop;
+      return top;
+    });
+  let tops = measure();
+  let lastY = window.scrollY;
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      // A shrinking document can force the viewport up to its new bottom
+      // before ResizeObserver runs. Keep that displacement out of the delta.
+      if (y < lastY && y + root.clientHeight >= root.scrollHeight - 1) return;
+      lastY = y;
+    },
+    { passive: true }
+  );
+  const observer = new ResizeObserver(() => {
+    const next = measure();
+    const y = window.scrollY;
+    if (mobile.matches && width === root.clientWidth && y > 0) {
+      const clamped = y + root.clientHeight >= root.scrollHeight - 1 ? Math.max(0, lastY - y) : 0;
+      // Only compensate for changes above the visible card or section.
+      // Changes inside it (e.g. opening book notes) are intentional.
+      for (let index = tops.length - 1; index >= 0; index--) {
+        if (!tops[index] || !next[index] || tops[index] > y + clamped + 100) continue;
+        const shift = next[index] - tops[index];
+        const delta = shift < 0 ? Math.min(0, shift + clamped) : shift;
+        if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
+        break;
+      }
+    }
+    width = root.clientWidth;
+    lastY = window.scrollY;
+    tops = next;
+  });
+  // Use one anchoring mechanism at a time in browsers with native support.
+  root.classList.add('section-anchoring');
+  sections.forEach(section => observer.observe(section, { box: 'border-box' }));
+}
+
 function initDeferredStyles() {
   if (window.__portfolioDeferredStylesBound) {
     return;
@@ -1615,6 +1669,7 @@ async function initBootstrap() {
   }
 
   try {
+    anchorMobileSections();
     initDeferredStyles();
     initOnDemandModules();
     initLazyModules();
