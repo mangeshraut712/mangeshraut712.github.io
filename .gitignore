@@ -203,3 +203,4 @@ skills-lock.json
 
 # Short Linux browser socket path, confined to this repository.
 .tmp/
+/src/js/vendor/cities.js

@@ -1,0 +1,225 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    15px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  color: white;
+  background: #162535;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  touch-action: none;
+}
+header,
+footer,
+#status {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 670px);
+}
+header,
+.title,
+.actions,
+nav,
+.sliders {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+header {
+  top: max(14px, env(safe-area-inset-top));
+  width: 94%;
+}
+nav,
+a,
+footer,
+#status {
+  background: rgba(16, 27, 43, 0.82);
+  backdrop-filter: blur(22px);
+  border: 1px solid #ffffff33;
+  box-shadow: 0 6px 30px #11203325;
+  border-radius: 26px;
+}
+button,
+a {
+  font: inherit;
+  font-weight: 550;
+  color: inherit;
+  text-decoration: none;
+  border: none;
+  border-radius: 24px;
+  padding: 11px 16px;
+  cursor: pointer;
+}
+button {
+  background: #ffffff16;
+}
+nav {
+  padding: 4px;
+  gap: 0;
+}
+nav button {
+  background: none;
+}
+button[aria-pressed='true'],
+button:hover,
+a:hover {
+  background: #0071e3;
+}
+#status {
+  top: 30%;
+  text-align: center;
+  padding: 20px;
+}
+footer {
+  bottom: max(14px, env(safe-area-inset-bottom));
+  padding: 20px 24px;
+}
+small {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #b5dbff;
+  font-size: 11px;
+}
+h1 {
+  margin: 3px 0;
+  font-size: clamp(20px, 3vw, 29px);
+  letter-spacing: -0.04em;
+}
+.sliders {
+  gap: 28px;
+  margin: 16px 0 10px;
+}
+label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 550;
+}
+output {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  accent-color: #62b4ff;
+  cursor: pointer;
+}
+footer p {
+  font-size: 12px;
+  margin: 5px 0 0;
+  color: #d4e2f2;
+}
+
+@media (max-width: 560px), (max-height: 550px) {
+  body {
+    font-size: 13px;
+  }
+  button,
+  a {
+    padding: 10px;
+  }
+  footer {
+    padding: 14px;
+    border-radius: 19px;
+  }
+  .actions {
+    gap: 3px;
+  }
+  .sliders {
+    margin: 10px 0;
+    gap: 16px;
+  }
+  footer p {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 550px) {
+  footer {
+    width: 96%;
+    display: flex;
+    gap: 16px;
+    bottom: 5px;
+  }
+  footer p,
+  small {
+    display: none;
+  }
+  .sliders {
+    flex: 1;
+    margin: 0;
+  }
+}
+#roads {
+  background: #ffffff14;
+  color: inherit;
+  border: 1px solid #ffffff35;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font: inherit;
+  width: 100%;
+  margin-top: 8px;
+}
+#roads option {
+  color: #152030;
+}
+footer .credit {
+  background: none;
+  padding: 0;
+  border: none;
+  text-decoration: underline;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+@media (max-height: 550px) {
+  #roads {
+    width: 22%;
+    margin: 0;
+  }
+  footer p:last-child {
+    display: block;
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    background: #162535;
+    padding: 3px 7px;
+  }
+}
+#steps {
+  position: fixed;
+  top: 22%;
+  right: 3%;
+}
+#steps button {
+  display: block;
+  font-size: 22px;
+  background: #142235da;
+  margin: 6px 0;
+}
+footer[hidden] {
+  display: none;
+}
+
+@media (max-height: 550px) {
+  footer {
+    flex-wrap: wrap;
+  }
+  #roads {
+    min-width: 100px;
+  }
+  .sliders {
+    min-width: 180px;
+  }
+}

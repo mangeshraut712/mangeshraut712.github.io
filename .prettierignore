@@ -20,3 +20,7 @@ src/assets/css/tailwind-output.css
 tools/
 
 .tmp/
+
+# Compact, generated map extracts (tools/cities/extract.py)
+src/assets/data/pune.json
+src/assets/data/philly.json

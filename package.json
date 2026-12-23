@@ -81,7 +81,8 @@
     "safety:check": "node scripts/safety/check-policy.mjs",
     "vendor:local-tools": "node scripts/build/vendor-local-tools.mjs",
     "build:blog-content": "node scripts/build/generate-markdown-posts.mjs",
-    "check:blog-content": "node scripts/build/generate-markdown-posts.mjs --check"
+    "check:blog-content": "node scripts/build/generate-markdown-posts.mjs --check",
+    "predev": "npm run vendor:local-tools"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -118,6 +119,7 @@
     "katex": "^0.19.0",
     "marked": "^18.0.14",
     "marked-footnote": "^1.2.2",
+    "three": "0.188.0",
     "ws": "^8.22.0"
   },
   "overrides": {
