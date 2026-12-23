@@ -769,6 +769,16 @@ test.describe('Chrome smoke tests', () => {
         .poll(() => first.evaluate(el => el.offsetWidth / el.parentElement.clientWidth))
         .toBeGreaterThan(0.96);
     }
+    if (page.viewportSize().width <= 768) {
+      // Reproduce a low shelf with the arrows still tappable and notes below the fold.
+      await page.locator('#book-next').evaluate(button => {
+        window.scrollBy({
+          top: button.getBoundingClientRect().top - window.innerHeight + 160,
+          behavior: 'instant',
+        });
+      });
+      await expect(notes).not.toBeInViewport();
+    }
     await page.locator('#book-next').click();
     const second = page.locator('.book-card').nth(1);
     await expect(second.locator('.note-body')).toBeInViewport();

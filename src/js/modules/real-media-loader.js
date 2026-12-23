@@ -161,6 +161,15 @@ class RealMediaLoader {
           closeNotes();
           target.querySelector('details').open = true;
           alignCard(target);
+          // When the shelf is low on screen, reveal the first lines on this
+          // explicit page turn. Never replay a scroll or move the reader up.
+          const notes = target.querySelector('.note-body');
+          const viewport = window.visualViewport;
+          const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+          const top = notes?.getBoundingClientRect().top;
+          if (top >= bottom) {
+            window.scrollBy({ top: top - bottom + 144, behavior: 'instant' });
+          }
         }
         return;
       }
