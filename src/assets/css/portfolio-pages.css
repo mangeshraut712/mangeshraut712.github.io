@@ -623,3 +623,27 @@ html body.travel-body #main-content .travel-map-layer:has(#travel-map-prompt:not
 #changelog-timeline .changelog-entry__title-link:hover {
   text-decoration: underline;
 }
+
+/* Keep the atlas useful before visitors opt in to live tiles. */
+html body.travel-body #main-content .travel-map-layer:has(#travel-map-prompt:not([hidden]))::after {
+  inset: 76px 0 0 416px;
+  background: url('../images/atlas-preview.svg') center 35% / 112% auto no-repeat;
+}
+
+@media (width > 820px) {
+  #main-content #travel-map-prompt {
+    top: 62%;
+    left: calc(50% + 164px);
+    padding: clamp(0.75rem, 2vw, 1.4rem);
+  }
+}
+
+@media (width <= 820px) {
+  html
+    body.travel-body
+    #main-content
+    .travel-map-layer:has(#travel-map-prompt:not([hidden]))::after {
+    inset: 0 0 var(--travel-sheet-h, 65dvh);
+    background-size: cover;
+  }
+}

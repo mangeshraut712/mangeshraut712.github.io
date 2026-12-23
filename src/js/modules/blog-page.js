@@ -131,7 +131,9 @@ function initArticleTables() {
       event.preventDefault();
       wrapper.scrollLeft += event.key === 'ArrowRight' ? 64 : -64;
     });
-    const observer = new ResizeObserver(update);
+    // Revealing the scroll hint changes the observed wrapper's height.
+    // Defer that write until the current resize delivery has finished.
+    const observer = new ResizeObserver(() => requestAnimationFrame(update));
     observer.observe(wrapper);
     observer.observe(table);
     update();
