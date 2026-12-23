@@ -18,7 +18,7 @@ env:
   NODE_VERSION: '22'
   GH_PAGES_BASE: https://mangeshraut712.github.io/mangeshrautarchive
   EDGE_API: ${{ vars.CHAT_API_BASE || 'https://assistme-chat.mangeshraut712.workers.dev' }}
-  VERCEL_PROD: https://mangeshraut.pro
+  VERCEL_PROD: https://mangeshrautarchive.vercel.app
   FORCE_COLOR: '1'
 
 jobs:
@@ -81,31 +81,6 @@ jobs:
           done
           echo "ok_count=$ok" >> "$GITHUB_OUTPUT"
           exit "$failed"
-
-      - name: Soft-check Vercel / custom domain (optional while DEPLOYMENT_DISABLED)
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          urls=(
-            "${{ env.VERCEL_PROD }}/"
-            "${{ env.VERCEL_PROD }}/api/health"
-            "${{ env.VERCEL_PROD }}/api/chat/health"
-          )
-          {
-            echo ""
-            echo "### Vercel surface (soft — may be DEPLOYMENT_DISABLED)"
-            echo ""
-            echo "| URL | Status |"
-            echo "| --- | --- |"
-          } >> "$GITHUB_STEP_SUMMARY"
-          for url in "${urls[@]}"; do
-            code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$url" || echo "000")
-            if [ "$code" = "200" ] || [ "$code" = "301" ] || [ "$code" = "302" ] || [ "$code" = "308" ]; then
-              echo "| \`$url\` | ✅ $code |" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "| \`$url\` | ⚠️ $code (non-blocking) |" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
 
       - name: Doctor — production env parity
         id: doctor
@@ -197,7 +172,6 @@ jobs:
             --max-attempts=2
 
       - name: Compare GitHub Pages and Vercel deployment sync
-        continue-on-error: true
         run: node scripts/deployment/verify-deployment-sync.js --remote --parity --retries=3 --wait=10
 
       - name: Job summary
@@ -219,7 +193,7 @@ jobs:
             echo "| --- | --- |"
             echo "| GitHub Pages (primary) | ${{ env.GH_PAGES_BASE }} |"
             echo "| Cloudflare edge API | ${{ env.EDGE_API }} |"
-            echo "| Vercel (optional) | ${{ env.VERCEL_PROD }} |"
+            echo "| Vercel mirror | ${{ env.VERCEL_PROD }} |"
             echo ""
             echo "| Check | Status |"
             echo "| --- | --- |"

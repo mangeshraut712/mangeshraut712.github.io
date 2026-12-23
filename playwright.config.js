@@ -21,7 +21,7 @@ if (hasEdge) {
 const target = process.env.TEST_TARGET || 'local';
 const baseURLs = {
   local: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4000',
-  vercel: 'https://mangeshraut.pro',
+  vercel: 'https://mangeshrautarchive.vercel.app',
   github: 'https://mangeshraut712.github.io/mangeshrautarchive/',
   dev: 'http://127.0.0.1:4000', // npm run dev port (local-server default)
 };

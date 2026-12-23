@@ -74,7 +74,7 @@ flowchart LR
     Python --> Services
 ```
 
-GitHub Pages hosts the production frontend. The Cloudflare Worker handles the active edge API. FastAPI provides local development and an optional serverless backend; the Vercel deployment is currently disabled. Chat streams from the API to the browser as newline-delimited JSON. Model selection belongs to the service configuration, not the client.
+GitHub Pages hosts the production frontend. The Cloudflare Worker handles the active edge API. FastAPI provides local development and an optional serverless backend; the [Vercel mirror](https://mangeshrautarchive.vercel.app/) publishes only the static bundle from main. Both hosts use the same Worker. Run `node scripts/deployment/verify-deployment-sync.js --remote --parity` to compare their releases. Chat streams from the API to the browser as newline-delimited JSON. Model selection belongs to the service configuration, not the client.
 
 | Directory                                        | Responsibility                                                         |
 | ------------------------------------------------ | ---------------------------------------------------------------------- |
@@ -224,7 +224,7 @@ Field Notes catalogue (2026-11-25): Grok 4.7 in Cursor updates AssistMe so it na
 
 Patch dependencies (2026-11-25): Grok 4.7 in Cursor updates Tailwind CSS and its CLI from 4.3.3 to 4.3.5, dotenv from 18.0.5 to 18.0.10, and websockets from 17.1 to 17.4 after reading those release notes. Exact model variant, reasoning mode, and token usage: unavailable.
 
-Live chat links (2026-11-25): Grok 4.7 in Cursor points AssistMe changelog answers, site-knowledge citations, and the public website fact at GitHub Pages. https://mangeshraut.pro returns HTTP 402 while that Vercel deployment is disabled; https://mangeshraut712.github.io/mangeshrautarchive returns HTTP 200. Exact model variant, reasoning mode, and token usage: unavailable.
+Live chat links (2026-11-25): Grok 4.7 in Cursor points AssistMe changelog answers, site-knowledge citations, and the public website fact at GitHub Pages. https://mangeshraut712.github.io/mangeshrautarchive returns HTTP 200. Exact model variant, reasoning mode, and token usage: unavailable.
 
 I maintain this portfolio with assistance from several coding tools. Each shipped change records its contributor and purpose in the [changelog](src/js/data/changelog-entries.js); earlier records are preserved in [development history](docs/DEVELOPMENT_HISTORY.md).
 
