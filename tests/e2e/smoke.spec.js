@@ -621,6 +621,16 @@ test.describe('Chrome smoke tests', () => {
 
     await page.locator('#book-expand').click();
     await expect(page.locator('#books-grid')).toHaveCSS('display', 'grid');
+    if (page.viewportSize().width >= 1200) {
+      const cards = page.locator('#books-grid .book-card');
+      await expect
+        .poll(() =>
+          cards.evaluateAll(
+            ([a, b]) => a.offsetTop === b.offsetTop && a.offsetLeft !== b.offsetLeft
+          )
+        )
+        .toBe(true);
+    }
     await page.locator('#book-genre').selectOption('Marathi');
     await expect(page.locator('.book-card:visible')).toHaveCount(2);
     await page.locator('#book-search').fill('guruji');

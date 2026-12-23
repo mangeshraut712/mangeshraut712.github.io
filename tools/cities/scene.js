@@ -1,4 +1,5 @@
 /* global document, window, devicePixelRatio, fetch, Option, cancelAnimationFrame, requestAnimationFrame */
+import { streetStops, walkLimit } from './streets.js';
 import { district } from './district.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -82,6 +83,7 @@ function start(context, maps) {
   }
   let data, model;
   let pune = true;
+  let stops;
   let street = false;
   const year = $('#year');
   const hour = $('#hour');
@@ -298,23 +300,7 @@ function start(context, maps) {
       );
     const road = $('#roads').value;
     if (road) {
-      const segments = [];
-      for (const [points, , name] of data.roads) {
-        if (name !== road) continue;
-        points.slice(1).forEach(([x, z], i) => {
-          const [a, b] = points[i];
-          const length = Math.hypot(x - a, z - b);
-          if (length > 0)
-            segments.push({
-              x: (x + a) / 2,
-              z: (z + b) / 2,
-              dx: (x - a) / length,
-              dz: (z - b) / length,
-              length,
-            });
-        });
-      }
-      const segment = segments.sort((a, b) => b.length - a.length)[0];
+      const segment = stops.get(road);
       if (segment) {
         const { x, z, dx, dz } = segment;
         if (street) {
@@ -344,7 +330,8 @@ function start(context, maps) {
     scene.add(model.group);
     const roads = $('#roads');
     roads.replaceChildren(new Option('Go to street', ''));
-    for (const name of [...new Set(data.roads.map(r => r[2]).filter(Boolean))].sort()) {
+    stops = streetStops(data.roads);
+    for (const name of [...stops.keys()].sort()) {
       roads.add(new Option(name, name));
     }
     illuminate();
@@ -415,7 +402,7 @@ function start(context, maps) {
     if (['ArrowRight', 'ArrowDown'].includes(key)) movement.negate();
     movement.multiplyScalar(street ? 1.6 : 4);
     const next = (street ? camera.position : orbit.target).clone().add(movement);
-    if (Math.max(Math.abs(next.x), Math.abs(next.z)) > 505) return;
+    if (Math.max(Math.abs(next.x), Math.abs(next.z)) > walkLimit) return;
     camera.position.add(movement);
     orbit.target.add(movement);
     draw();
