@@ -7082,7 +7082,7 @@ html body #contact #books-grid .book-card .media-poster img {
   margin-top: 1rem;
   padding: 1rem;
   border: 1px solid color-mix(in srgb, var(--apple-blue, #0071e3) 22%, transparent);
-  background: color-mix(in srgb, var(--apple-blue, #0071e3) 5%, transparent);
+  background: transparent;
   border-radius: 18px;
   text-align: left;
   font-size: 0.92rem;
