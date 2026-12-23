@@ -125,7 +125,7 @@ const SECTION_MODULES = [
     rootMargin: '200px 0px',
   },
   {
-    sectionId: 'currently-section',
+    sectionId: 'health-section',
     modulePath: '../modules/health-widget.js',
     rootMargin: '200px 0px',
   },
@@ -159,6 +159,7 @@ const SECTION_STYLE_GROUPS = [
   { sectionId: 'certifications', styleKeys: ['certifications'], rootMargin: '400px 0px' },
   { sectionId: 'blog', styleKeys: ['blog'], rootMargin: '400px 0px' },
   { sectionId: 'contact', styleKeys: ['contact'], rootMargin: '400px 0px' },
+  { sectionId: 'health-section', styleKeys: ['currently'], rootMargin: '400px 0px' },
   { sectionId: 'currently-section', styleKeys: ['currently'], rootMargin: '400px 0px' },
   { sectionId: 'debug-runner-section', styleKeys: ['game'], rootMargin: '300px 0px' },
 ];

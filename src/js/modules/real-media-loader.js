@@ -132,34 +132,73 @@ class RealMediaLoader {
       genre.add(new Option(type, type));
     }
     const cards = container.querySelectorAll('.book-card');
+    let alignedBook;
+    let alignedWidth;
     const closeNotes = () => {
       const active = container.querySelector('.book-explanation[open]');
       if (active) active.open = false;
     };
     const sync = () => {
-      const active = container.querySelector('.book-explanation[open]');
-      if (active && !container.classList.contains('expanded')) {
-        const card = active.parentElement.getBoundingClientRect();
-        const shelf = container.getBoundingClientRect();
-        if (card.right <= shelf.left || card.left >= shelf.right) active.open = false;
-      }
       const max = container.scrollWidth - container.clientWidth;
       prev.disabled = container.scrollLeft <= 1;
       next.disabled = container.scrollLeft >= max - 1;
     };
+    const alignCard = card => {
+      const first = container.querySelector('.book-card:not([hidden])');
+      if (!first || card.hidden || !container.clientWidth) return;
+      alignedBook = card;
+      alignedWidth = container.clientWidth;
+      container.scrollTo({ left: card.offsetLeft - first.offsetLeft, behavior: 'instant' });
+      sync();
+    };
     const turn = direction => {
       const visible = Array.from(cards).filter(card => !card.hidden);
       if (visible.length < 2) return;
+      const reading = visible.findIndex(card => card.querySelector('details[open]'));
+      if (reading !== -1) {
+        const target = visible[reading + direction];
+        if (target) {
+          closeNotes();
+          target.querySelector('details').open = true;
+          alignCard(target);
+        }
+        return;
+      }
       const step = visible[1].offsetLeft - visible[0].offsetLeft;
       container.scrollBy({
         left: direction * step,
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        behavior:
+          document.documentElement.classList.contains('reduce-motion') ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'instant'
+            : 'smooth',
       });
     };
     prev.onclick = () => turn(-1);
     next.onclick = () => turn(1);
-    container.onscroll = sync;
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sync).observe(container);
+    container.onscroll = () => {
+      const active = container.querySelector('.book-explanation[open]');
+      // Ignore snap events from the previous layout until the new book is aligned.
+      if (
+        active &&
+        active.parentElement === alignedBook &&
+        container.clientWidth === alignedWidth &&
+        container.clientWidth > 0
+      ) {
+        const card = active.parentElement.getBoundingClientRect();
+        const shelf = container.getBoundingClientRect();
+        if (card.right <= shelf.left || card.left >= shelf.right) active.open = false;
+      }
+      sync();
+    };
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        const open = container.querySelector('.book-explanation[open]');
+        if (open && container.clientWidth && container.clientWidth !== alignedWidth)
+          alignCard(open.parentElement);
+        else sync();
+      }).observe(container);
+    }
     const update = () => {
       closeNotes();
       const query = search.value.trim().toLowerCase();
@@ -171,20 +210,31 @@ class RealMediaLoader {
         cards[index].hidden = !visible;
         if (visible) matches++;
       });
-      count.textContent = matches ? `${matches} of ${books.length}` : 'No matching books';
+      count.textContent =
+        matches === books.length
+          ? `${matches} books`
+          : matches
+            ? `${matches} of ${books.length}`
+            : 'No matching books';
       container.scrollLeft = 0;
       sync();
     };
     search.oninput = genre.onchange = update;
     for (const card of cards) {
+      const notes = card.querySelector('.book-explanation');
+      notes.addEventListener('toggle', () => {
+        if (notes.open) alignCard(card);
+        else {
+          if (alignedBook === card) alignedBook = null;
+          sync();
+        }
+      });
       card.querySelector('.note-open').onclick = () => {
-        const notes = card.querySelector('.book-explanation');
         const summary = notes?.querySelector('summary');
         if (!summary) return;
         expand.click();
-        container.scrollLeft =
-          card.offsetLeft - container.querySelector('.book-card:not([hidden])').offsetLeft;
         notes.open = true;
+        alignCard(card);
         summary.focus({ preventScroll: true });
         container.scrollIntoView({ block: 'start', behavior: 'instant' });
       };

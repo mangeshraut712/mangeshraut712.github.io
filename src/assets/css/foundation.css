@@ -728,3 +728,24 @@ html.high-contrast {
     }
   }
 }
+
+@layer portfolio-foundation {
+  #home #home-heading .hero-name-text {
+    color: var(--ui-text) !important;
+    letter-spacing: -0.045em !important;
+    font-weight: 500 !important;
+  }
+  #home .hero-title {
+    color: var(--ui-text-secondary) !important;
+  }
+  main > section > .container > h2:not(.sr-only),
+  #projects #projects-heading {
+    letter-spacing: -0.035em !important;
+    text-wrap: balance;
+  }
+  main > section > .container > .section-subtitle {
+    text-wrap: balance;
+    max-width: 62ch;
+    margin-inline: auto;
+  }
+}

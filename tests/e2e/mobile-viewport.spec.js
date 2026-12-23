@@ -445,7 +445,7 @@ test.describe('Mobile viewport fit', () => {
   test('WHOOP scores keep distinct readable tones in both themes', async ({ page }) => {
     await gotoSite(page);
     await page.waitForLoadState('load');
-    await page.locator('#currently-section').evaluate(element => {
+    await page.locator('#health-section').evaluate(element => {
       element.scrollIntoView({ block: 'center', behavior: 'instant' });
     });
     await page.waitForFunction(() =>
