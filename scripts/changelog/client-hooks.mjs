@@ -1,8 +1,8 @@
 // Bridge project hooks to Git without editing the shell command or retaining its contents.
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { realpathSync } from 'node:fs';
-import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { labels, readCredits } from './history.mjs';
@@ -83,7 +83,7 @@ function serverName(event, tool, input) {
   const name =
     event.mcp_server_name ??
     event.mcpServerName ??
-    event.mcp_server ??
+    (typeof event.mcp_server === 'string' ? event.mcp_server : event.mcp_server?.name) ??
     (tool === 'call_mcp_tool' ? input?.ServerName : /^mcp__([a-z0-9_.-]+?)__.+/i.exec(tool)?.[1]);
   return typeof name === 'string' && /^[a-z0-9][a-z0-9_.-]{0,48}$/i.test(name) ? name : undefined;
 }
@@ -131,22 +131,40 @@ export async function capture(client, event, cwd) {
   const reset = ['userpromptsubmit', 'beforesubmitprompt', 'stop', 'sessionend'].includes(kind);
   if (!server && !message && !reset) return;
   const dir = directory(cwd);
-  const path = join(dir, digest(JSON.stringify([client, id, event.agent_id || ''])) + '.json');
-  const previous = (await records(dir)).find(item => item.path === path)?.record;
-  if (reset || (message && kind !== 'pretooluse')) {
-    if (previous) await unlink(path).catch(() => {});
+  const session = digest(JSON.stringify([client, id, event.agent_id || '']));
+  const expires = Date.now() + lifetime;
+  // Publish one immutable file per server so simultaneous MCP completions
+  // never replace another server or an in-flight commit.
+  if (server) {
+    await publish(dir, { session, expires, server });
     return;
   }
-  const servers = new Set(previous?.servers || []);
-  if (server) servers.add(server);
-  const record = { expires: Date.now() + lifetime, servers: [...servers] };
-  if (message) {
-    record.subject = digest(message);
-    record.fields = metadata(client, event);
-    if (servers.size) record.fields.mcp = clean('mcp', [...servers].join(', '));
+  const active = (await records(dir)).filter(item => item.record.session === session);
+  const key = message && digest(message);
+  if (reset || kind !== 'pretooluse') {
+    for (const { path, record } of active) {
+      const ended = !record.background || kind === 'posttoolusefailure';
+      if (ended && (reset || record.subject === key)) await unlink(path).catch(() => {});
+    }
+    return;
   }
+  const fields = metadata(client, event);
+  const names = [...new Set(active.map(item => item.record.server).filter(Boolean))].sort();
+  if (names.length) fields.mcp = clean('mcp', names.join(', '));
+  const background = Boolean(
+    input.run_in_background ||
+    input.IsDaemon ||
+    input.is_background ||
+    /(?:^|[^&])&\s*(?:$|\n)/.test(input.command ?? input.CommandLine)
+  );
+  await publish(dir, { session, expires, subject: key, background, fields });
+}
+
+async function publish(dir, record) {
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  await writeFile(path, JSON.stringify(record), { mode: 0o600 });
+  const path = join(dir, digest(randomUUID()));
+  await writeFile(path + '.tmp', JSON.stringify(record), { mode: 0o600, flag: 'wx' });
+  await rename(path + '.tmp', path + '.json');
 }
 
 export async function consume(message, cwd) {

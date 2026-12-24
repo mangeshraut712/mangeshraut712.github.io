@@ -22,12 +22,8 @@
     ],
     "Stop": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node scripts/changelog/client-hooks.mjs antigravity"
-          }
-        ]
+        "type": "command",
+        "command": "node scripts/changelog/client-hooks.mjs antigravity"
       }
     ]
   }

@@ -143,3 +143,63 @@ test('incomplete and failed events, unknown routing and conflicting sessions nev
   await capture('grok', { ...event, hookEventName: 'Stop' }, cwd);
   assert.deepEqual(await consume('Same title', cwd), {});
 });
+
+test('concurrent structured Claude MCP events survive a background commit and expire with the turn', async t => {
+  const { cwd, git } = await repo(t);
+  const base = { session_id: 'example', model: 'claude-example', hook_event_name: 'PostToolUse' };
+  await Promise.all(
+    ['Calendar', 'Search'].map(name =>
+      capture(
+        'claude',
+        {
+          ...base,
+          tool_name: 'mcp__other__read',
+          mcp_server: { name, source: 'project' },
+          tool_response: { isError: false },
+        },
+        cwd
+      )
+    )
+  );
+  const shell = {
+    ...base,
+    tool_name: 'Bash',
+    tool_input: { command: "git commit -m 'Background update' &" },
+  };
+  await capture('claude', { ...shell, hook_event_name: 'PreToolUse' }, cwd);
+  await capture('claude', shell, cwd);
+  await capture('claude', { ...base, hook_event_name: 'Stop' }, cwd);
+  git('commit', '--allow-empty', '-m', 'Background update');
+  assert.match(git('log', '-1', '--format=%B'), /MCP: Calendar, Search/);
+  await capture('claude', { ...shell, hook_event_name: 'PreToolUse' }, cwd);
+  assert.equal((await consume('Background update', cwd)).mcp, undefined);
+});
+
+test('Antigravity stop is a direct command and clears previous MCP usage', async t => {
+  const { cwd, run } = await repo(t);
+  const config = JSON.parse(await readFile('.agents/hooks.json', 'utf8'));
+  const stop = config['portfolio-changelog'].Stop[0];
+  assert.equal(stop.type, 'command');
+  assert.equal(stop.command, 'node scripts/changelog/client-hooks.mjs antigravity');
+  const base = { conversationId: 'one', transcriptPath: '/test/antigravity-ide/brain/example' };
+  await capture(
+    'antigravity',
+    {
+      ...base,
+      hookEventName: 'PostToolUse',
+      toolCall: { name: 'call_mcp_tool', args: { ServerName: 'Calendar' } },
+    },
+    cwd
+  );
+  run('/bin/sh', ['-c', stop.command], JSON.stringify({ ...base, hookEventName: 'Stop' }));
+  await capture(
+    'antigravity',
+    {
+      ...base,
+      hookEventName: 'PreToolUse',
+      toolCall: { name: 'run_command', args: { CommandLine: "git commit -m 'Next turn'" } },
+    },
+    cwd
+  );
+  assert.deepEqual(await consume('Next turn', cwd), { ide: 'Antigravity IDE' });
+});
