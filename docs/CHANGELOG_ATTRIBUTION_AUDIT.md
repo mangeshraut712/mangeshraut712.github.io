@@ -38,3 +38,16 @@ Coding agent: **GPT-6 / Codex** in **Codex desktop**. Purpose: changelog provena
 ## Verification
 
 All retained model strings and non-empty reasoning records were checked against the per-entry commit evidence. Every published verified commit reference resolves. The expanded details were inspected at 1440px and 390px in light and dark themes: no horizontal overflow, no raw unavailable rows, and no links for the two unverified implementation records.
+
+## December 24, 2026 update
+
+The October manifest above remains a historical snapshot. The December review checked 474 published entries. Of those, 471 have implementation links. Git history supplied 466 references and GitHub resolved five additional commits outside the current branch history. The three unlinked entries remain searchable.
+
+For the December 23–24 portfolio changes in PRs #159 and #162 through #171, the coding session recorded GPT-6.3 Astra, Medium reasoning and Codex Desktop. GitHub CLI handled the merges. The MCP server delivered as part of the portfolio is a feature, so it does not receive a development credit.
+
+Use the following sources when updating the timeline.
+
+- Record the model and reasoning selection for the specific work. Keep family-only credits when the exact variant is unavailable. A client selection describes the session setting and makes no claim about provider routing.
+- Record the editor or app in `ide`, the command-line client in `cli` and any MCP service used for the work in `mcp`. Leave unknown fields empty.
+- Use `session`, `commit-message` or `project-record` for the source. Publish only the relevant credit fields. Keep local session logs and identifiers private.
+- Check the implementation commit and its scope before enabling a link. One commit may credit different contributors for separate changes, as in `f9a1dcf9`.

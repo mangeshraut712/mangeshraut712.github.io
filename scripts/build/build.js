@@ -7,7 +7,7 @@ import { transform } from 'esbuild';
 import { inlineHeadScripts, removePageComments } from './html-edits.mjs';
 import { blogCards, retiredBlogPosts } from '../../src/js/modules/blog-cards.js';
 import { blogPosts } from '../../src/js/modules/blog-data.js';
-import { changelogEntries, getChangelogUpdatedAt } from '../../src/js/data/changelog-entries.js';
+import { getChangelogUpdatedAt } from '../../src/js/data/changelog-entries.js';
 import { generateBlogPages } from './generate-blog-pages.mjs';
 import { allStudies, generateCaseStudyPages } from './generate-case-study-pages.mjs';
 import { ASSET_VER } from './asset-version.mjs';
@@ -261,19 +261,11 @@ async function populateChangelogMeta(distDir) {
     timeZone: 'UTC',
   });
   const timePlaceholder = '<time id="changelog-updated" datetime=""></time>';
-  const countPlaceholder = '<span id="changelog-count"></span>';
-  if (!html.includes(timePlaceholder) || !html.includes(countPlaceholder)) {
-    throw new Error('Changelog metadata placeholders are missing');
-  }
-  const updated = html
-    .replace(
-      timePlaceholder,
-      `<time id="changelog-updated" datetime="${iso}">Updated ${formatted}</time>`
-    )
-    .replace(
-      countPlaceholder,
-      `<span id="changelog-count">${changelogEntries.length} updates</span>`
-    );
+  if (!html.includes(timePlaceholder)) throw new Error('Changelog date placeholder is missing');
+  const updated = html.replace(
+    timePlaceholder,
+    `<time id="changelog-updated" datetime="${iso}">Updated ${formatted}</time>`
+  );
   await writeFile(changelogPath, updated, 'utf8');
 }
 

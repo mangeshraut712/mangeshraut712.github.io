@@ -329,13 +329,8 @@
           <h1>Changelog</h1>
           <div class="changelog-meta" aria-label="Changelog summary">
             <time id="changelog-updated" datetime=""></time>
-            <span aria-hidden="true">·</span>
-            <span id="changelog-count"></span>
           </div>
         </div>
-        <p class="changelog-hero-lead">
-          Search by feature, date, coding tool, model or commit. Credits appear where recorded.
-        </p>
       </header>
 
       <search class="changelog-search" aria-label="Changelog">
@@ -344,7 +339,7 @@
           id="changelog-search"
           aria-label="Search updates"
           aria-controls="changelog-timeline"
-          placeholder="Search updates, tools, models or commits"
+          placeholder="Search updates, models or tools"
           autocomplete="off"
         />
         <button type="button" id="changelog-reset" hidden>Clear all</button>
@@ -398,10 +393,7 @@
       </p>
 
       <div class="changelog-timeline" id="changelog-timeline">
-        <div class="loading-state">
-          <div class="loading-spinner" aria-hidden="true"></div>
-          <p class="loading-message">Loading changelog…</p>
-        </div>
+        <div class="changelog-placeholder" aria-hidden="true"></div>
       </div>
       <nav class="visitor-links" aria-label="Visitor settings">
         <a href="privacy.html">Privacy</a>

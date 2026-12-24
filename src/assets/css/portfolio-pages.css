@@ -23,7 +23,6 @@ html
   #main-content
   :is(
     .keynote-hero__lead,
-    .changelog-hero-lead,
     .portfolio-status-header p,
     .keynote-slide__desc,
     .systems-section-desc,
@@ -134,9 +133,7 @@ html
     .keynote-metric-card__label,
     .keynote-metric-card__sub,
     .systems-token-tile-sub,
-    .usage-caption,
-    .changelog-entry__area,
-    .change-credit
+    .usage-caption
   ) {
   font-size: 0.875rem !important;
   line-height: 1.4;
@@ -267,7 +264,7 @@ html body.systems-page #main-content .usage-profile:is(:hover, :focus-visible) {
 }
 html body.changelog-page #changelog-timeline .changelog-entry {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem 1rem !important;
   padding: 1.35rem 0 !important;
   align-items: center;
@@ -280,8 +277,29 @@ html body.changelog-page #changelog-timeline .changelog-entry {
   gap: 0.625rem;
 }
 #changelog-timeline .change-credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--cl-text);
   overflow-wrap: anywhere;
-  min-width: 0;
+}
+
+#changelog-timeline .change-credit div {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+
+#changelog-timeline .change-credit dt {
+  color: var(--cl-secondary);
+  flex: none;
+}
+
+#changelog-timeline .change-credit dd {
+  margin: 0;
 }
 #changelog-timeline .changelog-entry__main {
   display: block;
@@ -293,17 +311,11 @@ html body.changelog-page #changelog-timeline .changelog-entry__title {
   overflow-wrap: anywhere;
 }
 #changelog-timeline .changelog-entry__area {
-  margin: 0.25rem 0 0;
+  margin: 0;
 }
 #changelog-timeline .changelog-entry__details {
   margin: 0;
   min-width: 0;
-}
-#changelog-timeline .changelog-entry__details[open] {
-  grid-column: 1/-1;
-}
-#changelog-timeline .changelog-entry:has(details[open]) .changelog-entry__main {
-  grid-column: 1/-1;
 }
 #changelog-timeline .changelog-month__heading {
   margin: 0;
@@ -561,13 +573,7 @@ html body.travel-body #main-content .travel-map-layer:has(#travel-map-prompt:not
     row-gap: 0.45rem;
   }
   #changelog-timeline .change-credit {
-    flex: 1 0 100%;
-  }
-  html body.changelog-page #changelog-timeline .changelog-entry {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #changelog-timeline .changelog-entry__details {
-    grid-column: 1/-1;
+    flex-direction: column;
   }
 }
 
