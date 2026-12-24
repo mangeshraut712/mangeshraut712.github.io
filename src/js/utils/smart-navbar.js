@@ -109,7 +109,10 @@ function getNavSectionIds() {
   const links = state.navLinks.length
     ? state.navLinks
     : Array.from(document.querySelectorAll('#global-nav a.nav-link[href^="#"]'));
-  return links.map(link => (link.getAttribute('href') || '').replace(/^#/, '')).filter(Boolean);
+  return links
+    .map(link => link.getAttribute('href'))
+    .filter(href => href?.startsWith('#') && href.length > 1)
+    .map(href => href.slice(1));
 }
 
 function getVisibleSectionId() {
