@@ -51,3 +51,17 @@ Use the following sources when updating the timeline.
 - Record the editor or app in `ide`, the command-line client in `cli` and any MCP service used for the work in `mcp`. Leave unknown fields empty.
 - Use `session`, `commit-message` or `project-record` for the source. Publish only the relevant credit fields. Keep local session logs and identifiers private.
 - Check the implementation commit and its scope before enabling a link. One commit may credit different contributors for separate changes, as in `f9a1dcf9`.
+
+## Automatic updates
+
+The Pages build reads all commits reachable from the deployed revision after `85b74516`. Each entry uses the Git subject, committer date and full commit ID. A curated entry with the same commit takes precedence. The generated file is `dist/mangeshrautarchive/js/data/changelog-commits.json` on Pages and `dist/js/data/changelog-commits.json` locally. The empty file in `src` supports development without a build. Vercel mirrors the Pages file and the deployment check compares both copies. The browser retains the curated archive if the file cannot load.
+
+The build reads Git trailers named `Model`, `Reasoning`, `Tool` or `IDE`, `CLI`, and `MCP`. The Pages workflow also checks GitHub for squashed commits without credits. It requires a matching merge ID and a complete list of up to 100 source commits. Only fields that agree across every source commit are used. A failed lookup leaves the Git entry in place and the next deployment retries it.
+
+### Local capture
+
+Run `npm run changelog:install` once in a new checkout. The installer leaves the pre-commit checks intact and refuses to overwrite a different commit-msg hook. It requires Node 22 or later. No local installation is required for publication of new commit subjects.
+
+In a Codex-launched Git process, the hook matches the active thread and repository, then reads the latest model selection, reasoning effort, client and successful structured MCP server events for that turn. Other integrations can supply public labels through `CHANGELOG_MODEL`, `CHANGELOG_REASONING`, `CHANGELOG_IDE`, `CHANGELOG_CLI` and `CHANGELOG_MCP`. Pass the actual values for each invocation. Existing trailer values take precedence. The hook never writes session identifiers, chat transcripts, tool arguments or results to Git.
+
+Commits created without a hook, including web edits, still appear. Missing credits stay empty. The records reflect the committing session and cannot establish which model wrote every line. For squash merges with different contributors, preserve the relevant credits in the final commit message.

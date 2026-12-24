@@ -6936,8 +6936,8 @@ export const changelogEntries = [
   },
 ];
 
-export function getChangelogUpdatedAt() {
-  const dates = changelogEntries.map(e => e.date).sort();
+export function getChangelogUpdatedAt(commits = []) {
+  const dates = [...commits, ...changelogEntries].map(e => e.date).sort();
   return dates[dates.length - 1] || null;
 }
 

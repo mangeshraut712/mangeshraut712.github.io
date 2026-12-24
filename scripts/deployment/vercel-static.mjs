@@ -22,7 +22,7 @@ const routes = [
     continue: true,
   },
   // These snapshots are refreshed in the Pages workflow even when main hasn't changed.
-  ...['github-stats.json', 'work-evidence.js'].map(file => ({
+  ...['github-stats.json', 'work-evidence.js', 'changelog-commits.json'].map(file => ({
     src: '/js/data/' + file.replace('.', '[.]') + '$',
     dest: 'https://mangeshraut712.github.io/mangeshrautarchive/js/data/' + file,
   })),

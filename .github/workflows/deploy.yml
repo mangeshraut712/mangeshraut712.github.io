@@ -14,6 +14,7 @@ on:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
 
 concurrency:
   group: pages-${{ github.workflow }}-${{ github.ref }}
@@ -37,6 +38,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Lint GitHub Actions workflows
         id: actionlint
@@ -256,6 +259,12 @@ jobs:
           NODE_ENV: production
           GITHUB_PAGES: true
           GITHUB_SHA: ${{ github.sha }}
+
+      - name: Recover credits from squashed pull requests
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/changelog/squash.mjs dist/mangeshrautarchive/js/data/changelog-commits.json
 
       - name: Built-site journeys + Lighthouse gates — desktop + mobile
         id: lighthouse

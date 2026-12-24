@@ -104,3 +104,43 @@ test('Changelog credits distinguish session settings from a recorded family', as
   await expect(page.locator('.change-credit').last()).toContainText('Model family');
   await expect(page.locator('.change-credit').last()).not.toContainText('Astra');
 });
+
+test('Changelog loads published commits, searches MCP credits and keeps the archive offline', async ({
+  page,
+}) => {
+  const sha = 'cab12345'.repeat(5);
+  const feed = '**/js/data/changelog-commits.json';
+  await page.route(feed, route =>
+    route.fulfill({
+      json: [
+        {
+          id: sha,
+          sha,
+          date: '2026-12-25',
+          title: 'Update <example>',
+          type: 'fix',
+          tags: ['other'],
+          model: 'Example 3',
+          ide: 'Test editor',
+          cli: 'Test CLI',
+          reasoning: 'Medium',
+          mcp: 'Calendar',
+          commitVerified: true,
+          attributionSource: 'pull-request',
+        },
+      ],
+    })
+  );
+  await gotoSite(page, '/changelog.html?q=cab12345+Calendar');
+  const entry = page.locator('[data-id="' + sha + '"]');
+  await expect(entry.locator('h3')).toHaveText('Update <example>');
+  await entry.locator('summary').click();
+  await expect(entry.locator('.changelog-entry__attribution')).toContainText('Calendar');
+  await expect(entry.locator('.changelog-entry__attribution')).toContainText(
+    'Pull request commits'
+  );
+  await page.unroute(feed);
+  await page.route(feed, route => route.fulfill({ status: 503, body: 'offline' }));
+  await gotoSite(page, '/changelog.html?q=85b74516');
+  await expect(page.locator('[data-id="85b74516"]')).toBeVisible();
+});
