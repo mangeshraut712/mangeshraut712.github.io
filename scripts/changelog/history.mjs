@@ -31,8 +31,9 @@ export function readCredits(trailers) {
     const value = match[2].trim();
     if (
       !key ||
-      !/^[\p{L}\p{N}][\p{L}\p{N} ._+,()&-]{0,99}$/u.test(value) ||
-      /^(unknown|unavailable|not recorded|none|null)$/i.test(value)
+      !/^[\p{L}\p{N}][\p{L}\p{N} ._+,()&[\]-]{0,99}$/u.test(value) ||
+      /^(unknown|unavailable|not recorded|null)$/i.test(value) ||
+      (key !== 'reasoning' && /^none$/i.test(value))
     )
       continue;
     if (!credits[key]) credits[key] = value;
