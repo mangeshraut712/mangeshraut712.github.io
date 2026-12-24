@@ -164,7 +164,11 @@ async function fetchPageTitle(baseUrl, pagePath = '') {
 }
 
 async function verifyRemoteSync(options) {
-  const snapshots = ['js/data/github-stats.json', 'js/data/work-evidence.js'];
+  const snapshots = [
+    'js/data/github-stats.json',
+    'js/data/work-evidence.js',
+    'js/data/changelog-commits.json',
+  ];
   const surfaces = [
     { name: 'GitHub Pages', url: CONFIG.githubPagesUrl, required: true },
     { name: 'Vercel Production', url: CONFIG.vercelProductionUrl, required: true },

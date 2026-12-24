@@ -103,9 +103,9 @@ function syncFiltersPanel() {
   toggle.innerHTML = `<i class="fas fa-filter" aria-hidden="true"></i><span>${escapeHtml(label)}</span><i class="fas fa-chevron-down changelog-filter-chevron" aria-hidden="true"></i>`;
 }
 
-function renderMeta() {
+function renderMeta(commits) {
   const updated = document.getElementById('changelog-updated');
-  const iso = getChangelogUpdatedAt();
+  const iso = getChangelogUpdatedAt(commits);
   if (updated && iso) {
     updated.textContent = `Updated ${formatDay(iso)}`;
     updated.setAttribute('datetime', iso);
@@ -189,6 +189,7 @@ function renderEntry(entry, eyebrow) {
     {
       session: 'Coding session',
       'commit-message': 'Commit message',
+      'pull-request': 'Pull request commits',
     }[entry.attributionSource] || 'Project record';
   const attribution = [
     ['Reasoning', entry.reasoning],
@@ -214,7 +215,7 @@ function renderEntry(entry, eyebrow) {
         ${credits.length ? `<dl class="change-credit">${fields(credits)}</dl>` : ''}
       </div>
       ${
-        entry.summary
+        entry.summary || commitUrl
           ? `
         <details class="changelog-entry__details">
           <summary aria-label="Details: ${escapeHtml(displayTitle)}">
@@ -223,7 +224,7 @@ function renderEntry(entry, eyebrow) {
           </summary>
           <div class="changelog-entry__details-content">
             ${detailTitle ? `<h4 class="changelog-entry__detail-title">${escapeHtml(detailTitle)}</h4>` : ''}
-            <p class="changelog-entry__summary">${escapeHtml(entry.summary)}</p>
+            ${entry.summary ? `<p class="changelog-entry__summary">${escapeHtml(entry.summary)}</p>` : ''}
             ${attribution.length ? `<dl class="changelog-entry__attribution">${fields(attribution)}</dl>` : ''}
             ${entry.verificationNote ? `<p class="changelog-entry__provenance">${escapeHtml(entry.verificationNote)}</p>` : ''}
             ${commitUrl ? `<a class="changelog-entry__commit" href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer">View commit ${escapeHtml(entry.sha.slice(0, 8))} <span aria-hidden="true">↗</span></a>` : ''}
@@ -234,10 +235,10 @@ function renderEntry(entry, eyebrow) {
     </article>`;
 }
 
-function renderTimeline() {
+function renderTimeline(commits) {
   const root = document.getElementById('changelog-timeline');
   if (!root) return;
-  const entries = [...changelogEntries].sort((a, b) =>
+  const entries = [...commits, ...changelogEntries].sort((a, b) =>
     String(b.date).localeCompare(String(a.date))
   );
   root.innerHTML = renderEntriesByMonth(entries)
@@ -503,10 +504,46 @@ function restoreFilters() {
   filterTimeline();
 }
 
-export function initChangelogPage() {
-  renderMeta();
-  renderTimeline();
+async function fetchCommits() {
+  try {
+    const response = await fetch(new URL('../data/changelog-commits.json', import.meta.url), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return [];
+    const records = await response.json();
+    if (!Array.isArray(records)) return [];
+    return records.filter(
+      entry =>
+        entry &&
+        /^[0-9a-f]{40}$/.test(entry.sha) &&
+        entry.id === entry.sha &&
+        typeof entry.title === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(entry.date) &&
+        Array.isArray(entry.tags) &&
+        Object.hasOwn(TYPE_LABELS, entry.type)
+    );
+  } catch {
+    // Keep the curated archive usable when the deployment feed is unavailable.
+    return [];
+  }
+}
+
+export async function initChangelogPage() {
+  const input = document.getElementById('changelog-search');
+  const initialQuery = new URLSearchParams(location.search).get('q') || '';
+  input.value = initialQuery;
+  const commits = await fetchCommits();
+  const typed = input.value;
+
+  renderMeta(commits);
+  renderTimeline(commits);
   restoreFilters();
+  if (typed !== initialQuery) {
+    input.value = typed;
+    state.query = typed.trim();
+    filterTimeline();
+  }
   window.addEventListener('popstate', restoreFilters);
   bindEvents();
 }

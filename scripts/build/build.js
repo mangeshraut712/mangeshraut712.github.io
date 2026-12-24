@@ -7,6 +7,7 @@ import { transform } from 'esbuild';
 import { inlineHeadScripts, removePageComments } from './html-edits.mjs';
 import { blogCards, retiredBlogPosts } from '../../src/js/modules/blog-cards.js';
 import { blogPosts } from '../../src/js/modules/blog-data.js';
+import { writeHistory } from '../changelog/history.mjs';
 import { getChangelogUpdatedAt } from '../../src/js/data/changelog-entries.js';
 import { generateBlogPages } from './generate-blog-pages.mjs';
 import { allStudies, generateCaseStudyPages } from './generate-case-study-pages.mjs';
@@ -252,7 +253,8 @@ async function bundleCssGroup(distDir, relPaths, outputName) {
 async function populateChangelogMeta(distDir) {
   const changelogPath = resolve(distDir, 'changelog.html');
   const html = await readFile(changelogPath, 'utf8');
-  const iso = getChangelogUpdatedAt();
+  const commits = await writeHistory(projectRoot, distDir);
+  const iso = getChangelogUpdatedAt(commits);
   if (!iso) return;
   const [year, month, day] = iso.split('-').map(Number);
   const formatted = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {

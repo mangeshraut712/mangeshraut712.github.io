@@ -4,6 +4,7 @@
   "license": "MIT",
   "main": "src/js/entry.js",
   "scripts": {
+    "changelog:install": "node scripts/changelog/install-hook.mjs",
     "check-node": "node scripts/utils/check-node.mjs",
     "vendor:markdown": "node scripts/build/vendor-rich-markdown.mjs",
     "prebuild": "node scripts/utils/check-node.mjs && npm run build:blog-content && npm run audit:blog-content && npm run build:css && npm run assets:icons && npm run assets:blog-catalog && npm run vendor:markdown && npm run vendor:local-tools",
