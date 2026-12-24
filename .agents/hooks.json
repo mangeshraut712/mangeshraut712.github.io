@@ -1,0 +1,30 @@
+{
+  "portfolio-changelog": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/changelog/client-hooks.mjs antigravity"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/changelog/client-hooks.mjs antigravity"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node scripts/changelog/client-hooks.mjs antigravity"
+      }
+    ]
+  }
+}

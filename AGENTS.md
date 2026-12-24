@@ -17,3 +17,7 @@ See [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) for the documentation map and sha
 - For each finding, cite the affected file and line, describe the input or condition that triggers it, and explain the impact. Suggest a focused fix or regression test. Skip style preferences and unrelated pre-existing issues.
 - Check the changed behavior with a relevant test or example, including a failure case when applicable. State what you ran and what remains unverified.
 - Apply the security review guidelines in [SECURITY.md](SECURITY.md). Keep sensitive details out of public review comments.
+
+## Changelog credits
+
+New commits appear through the deployment build. When a coding client cannot run workspace hooks, provide the current client's verified public attribution using the [changelog credit fields](docs/CHANGELOG_ATTRIBUTION_AUDIT.md#local-capture) on the Git command. For Grok Bot, use its own client name only when running in Grok Bot. Omit unknown values, private server names, URLs, prompts and tool arguments. No hand-written timeline entry is needed.

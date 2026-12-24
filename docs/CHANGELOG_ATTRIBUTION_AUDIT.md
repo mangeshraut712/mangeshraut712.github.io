@@ -65,3 +65,14 @@ Run `npm run changelog:install` once in a new checkout. The installer leaves the
 In a Codex-launched Git process, the hook matches the active thread and repository, then reads the latest model selection, reasoning effort, client and successful structured MCP server events for that turn. Other integrations can supply public labels through `CHANGELOG_MODEL`, `CHANGELOG_REASONING`, `CHANGELOG_IDE`, `CHANGELOG_CLI` and `CHANGELOG_MCP`. Pass the actual values for each invocation. Existing trailer values take precedence. The hook never writes session identifiers, chat transcripts, tool arguments or results to Git.
 
 Commits created without a hook, including web edits, still appear. Missing credits stay empty. The records reflect the committing session and cannot establish which model wrote every line. For squash merges with different contributors, preserve the relevant credits in the final commit message.
+
+### Additional clients
+
+Workspace integrations live in [Claude Code settings](../.claude/settings.json), [Cursor hooks](../.cursor/hooks.json), [Grok hooks](../.grok/hooks/changelog.json) and [Antigravity hooks](../.agents/hooks.json). They run only where the client supports and enables project hooks. The Git commit hook still needs to be installed in that checkout. Reload open workspaces after adding project hooks. Review any native trust prompt in the client.
+
+- [Claude Code](https://code.claude.com/docs/en/hooks) supplies the model ID and effort level when available. The hook accepts literal Git messages and quoted here-documents.
+- [Cursor](https://cursor.com/docs/agent/hooks) supplies the selected model ID and effort parameter. Automatic routing doesn't identify a specific model.
+- [Grok Build](https://docs.grok.com/build/features/hooks) can load other clients' hook files too. The Grok hook handles its events once. Only an explicit Grok Bot client identifier or supplied tool credit identifies Grok Bot. A generic Grok Build event does not establish which Bot or model ran.
+- [Antigravity](https://antigravity.google/docs/hooks/) supplies the model name and a transcript path that identifies the app, IDE or CLI. The hook reads the path label without opening the transcript.
+
+The adapter collects server names from completed MCP events for a session. Failed calls and URLs are excluded. The adapter passes public labels and a digest of the literal commit subject through the worktree's private Git directory. Git consumes a single matching record. Ambiguous matches, computed message strings, and records older than 20 minutes cannot supply credits. Expired files are discarded on the next event or commit. The subject match is a convenience for attribution and does not authenticate a contributor.

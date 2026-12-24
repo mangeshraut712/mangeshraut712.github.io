@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "node scripts/changelog/client-hooks.mjs cursor"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node scripts/changelog/client-hooks.mjs cursor"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "node scripts/changelog/client-hooks.mjs cursor"
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "node scripts/changelog/client-hooks.mjs cursor"
+      }
+    ],
+    "afterMCPExecution": [
+      {
+        "command": "node scripts/changelog/client-hooks.mjs cursor"
+      }
+    ],
+    "stop": [
+      {
+        "command": "node scripts/changelog/client-hooks.mjs cursor"
+      }
+    ]
+  }
+}

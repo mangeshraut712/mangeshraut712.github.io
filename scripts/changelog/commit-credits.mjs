@@ -5,6 +5,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
+import { consume } from './client-hooks.mjs';
 import { labels, readCredits } from './history.mjs';
 
 export async function sessionCredits(env, cwd) {
@@ -71,7 +72,12 @@ export async function addCredits(path, env = process.env, cwd = process.cwd()) {
     cli: env.CHANGELOG_CLI,
     mcp: env.CHANGELOG_MCP,
   };
-  const session = existing.model || supplied.model ? {} : await sessionCredits(env, cwd);
+  const captured = await consume(text, cwd);
+  const session = Object.keys(captured).length
+    ? captured
+    : existing.model || supplied.model
+      ? {}
+      : await sessionCredits(env, cwd);
   const args = [];
   for (const [key, label] of Object.entries(labels)) {
     const value = supplied[key] || session[key];
