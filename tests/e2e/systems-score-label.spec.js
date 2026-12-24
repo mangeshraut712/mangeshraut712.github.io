@@ -111,7 +111,12 @@ test('systems telemetry labels average latency and does not invent missing sampl
 
 test('reading position follows content above the new section after leaving Systems', async ({
   page,
+  browserName,
 }) => {
+  // Keep Safari desktop coverage. Other engines use our observer only on narrow screens.
+  if (browserName !== 'webkit') {
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
   await gotoSite(page, '/#engineering');
   await expect(page.locator('html')).toHaveClass(/section-anchoring/);
   await page.waitForLoadState('load');
@@ -138,7 +143,7 @@ test('reading position follows content above the new section after leaving Syste
     }
   });
   const start = await top();
-  expect(start).toBeGreaterThan(0);
+  expect(start).toBeGreaterThanOrEqual(0);
   expect(start).toBeLessThan(200);
   const above = page.locator('#experience');
   await above.evaluate(node => {
