@@ -108,3 +108,45 @@ test('systems telemetry labels average latency and does not invent missing sampl
   expect(results.present.caption).toContain('Average');
   expect(results.present.agent).toBe('Local');
 });
+
+test('reading position follows content above the new section after leaving Systems', async ({
+  page,
+}) => {
+  await gotoSite(page, '/#engineering');
+  await expect(page.locator('html')).toHaveClass(/section-anchoring/);
+  await page.waitForLoadState('load');
+  await page.locator('#arch-tree-toggle-btn').click();
+  const section = page.locator('#recommendations');
+  const top = () =>
+    section.evaluate(async node => {
+      // Measure after the browser has delivered pending resize notifications.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return node.getBoundingClientRect().top;
+    });
+  await section.evaluate(node => node.scrollIntoView({ behavior: 'instant' }));
+  await expect(section).toBeInViewport();
+  // Let lazy content settle before isolating a second resize above the reader.
+  await section.evaluate(async node => {
+    let previous = node.offsetTop;
+    let since = performance.now();
+    while (performance.now() - since < 500) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      if (node.offsetTop !== previous) {
+        previous = node.offsetTop;
+        since = performance.now();
+      }
+    }
+  });
+  const start = await top();
+  expect(start).toBeGreaterThan(0);
+  expect(start).toBeLessThan(200);
+  const above = page.locator('#experience');
+  await above.evaluate(node => {
+    node.style.setProperty('transition', 'none', 'important');
+    node.style.setProperty('min-height', node.offsetHeight + 1600 + 'px', 'important');
+  });
+  await expect.poll(async () => Math.abs((await top()) - start)).toBeLessThan(4);
+  await above.evaluate(node => node.style.removeProperty('min-height'));
+  await expect.poll(async () => Math.abs((await top()) - start)).toBeLessThan(4);
+  await expect(section).toBeInViewport();
+});

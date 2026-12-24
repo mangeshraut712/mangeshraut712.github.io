@@ -5271,6 +5271,10 @@ html.dark .award-issuer {
   min-width: 0;
 }
 
+html.browser-safari.section-anchoring {
+  overflow-anchor: none;
+}
+
 @media (max-width: 768px) {
   html.section-anchoring {
     overflow-anchor: none;

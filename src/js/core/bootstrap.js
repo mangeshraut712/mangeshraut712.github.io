@@ -951,9 +951,9 @@ function initChatbotWarmPrefetch() {
   }, 8000);
 }
 
-// Mobile sections can grow by several screens after a fast swipe past their
+// Sections can grow by several screens after a fast swipe past their
 // placeholders. Apply only the layout delta above the reader, never a saved Y.
-function anchorMobileSections() {
+function anchorPortfolioSections() {
   if (!('ResizeObserver' in window)) return;
   const sections = [
     ...document.querySelectorAll(
@@ -964,7 +964,9 @@ function anchorMobileSections() {
 
   const root = document.documentElement;
   const mobile = window.matchMedia('(max-width: 768px)');
+  const safari = root.classList.contains('browser-safari');
   let width = root.clientWidth;
+  let height = root.clientHeight;
   // Layout offsets exclude the translate animations on cards and sections.
   const measure = () =>
     sections.map(section => {
@@ -991,17 +993,24 @@ function anchorMobileSections() {
     const { body } = document;
     const locked = body.dataset.scrollLocked === 'true';
     const y = locked ? Number(body.dataset.overlayScrollY) : window.scrollY;
-    if (mobile.matches && width === root.clientWidth && y > 0) {
+    if (
+      (mobile.matches || (safari && height === root.clientHeight)) &&
+      width === root.clientWidth &&
+      y > 0
+    ) {
       const clamped =
         !locked && y + root.clientHeight >= root.scrollHeight - 1 ? Math.max(0, lastY - y) : 0;
       // Contact uses flex order on phones. Pick the closest preceding layout
       // position, regardless of the card's position in the source.
+      // Native fragment navigation can leave both scroll padding and a
+      // heading margin above the section, especially under the desktop bar.
+      const readingLine = y + clamped + 160;
       let anchor = -1;
       tops.forEach((top, index) => {
         if (
           top > 0 &&
           next[index] > 0 &&
-          top <= y + clamped + 100 &&
+          top <= readingLine &&
           (anchor === -1 || top > tops[anchor])
         )
           anchor = index;
@@ -1019,6 +1028,7 @@ function anchorMobileSections() {
       }
     }
     width = root.clientWidth;
+    height = root.clientHeight;
     lastY = window.scrollY;
     tops = next;
   });
@@ -1660,7 +1670,7 @@ async function initBootstrap() {
   }
 
   try {
-    anchorMobileSections();
+    anchorPortfolioSections();
     initDeferredStyles();
     initOnDemandModules();
     initLazyModules();
