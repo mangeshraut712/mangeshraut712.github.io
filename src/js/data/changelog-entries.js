@@ -1,11 +1,11 @@
 /**
  * Portfolio changelog backed by repository history.
  * Commit links are shown only when the reference has been verified.
- * Coding attribution is contributor-reported in commit messages, not provider telemetry.
- * GitHub: https://github.com/mangeshraut712/mangeshrautarchive/commit/<sha>
+ * Credits reflect session settings, commit messages or contributor records.
+ * GitHub: https://github.com/mangeshraut712/mangeshraut712.github.io/commit/<sha>
  */
 
-export const CHANGELOG_REPO = 'https://github.com/mangeshraut712/mangeshrautarchive';
+export const CHANGELOG_REPO = 'https://github.com/mangeshraut712/mangeshraut712.github.io';
 
 export const CHANGELOG_TYPES = [
   { id: 'all', label: 'All' },
@@ -43,7 +43,9 @@ export const CHANGELOG_TAGS = [
  *   model?: string | null,
  *   ide?: string | null,
  *   purpose?: string,
- *   attributionSource?: 'commit-message' | 'not-recorded',
+ *   cli?: string,
+ *   mcp?: string,
+ *   attributionSource?: 'session' | 'project-record' | 'commit-message' | 'not-recorded',
  *   verificationNote?: string,
  *   reasoning?: string,
  *   usage?: string,
@@ -54,6 +56,174 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '85b74516',
+    date: '2026-12-24',
+    type: 'fix',
+    title: 'Keep your place in Safari',
+    summary: 'Earlier sections can finish loading without moving the section you are reading.',
+    tags: ['design', 'performance'],
+    sha: '85b74516',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: '28f75882',
+    date: '2026-12-24',
+    type: 'improvement',
+    title: 'Simpler Systems navigation',
+    summary:
+      'Open case studies, service status or the architecture diagram from the homepage. The menu highlights Systems while you read it.',
+    tags: ['systems', 'design'],
+    sha: '28f75882',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: '71a46eeb',
+    date: '2026-12-24',
+    type: 'fix',
+    title: 'Keep book notes in view',
+    summary: 'Turning the page on the bookshelf keeps expanded notes visible.',
+    tags: ['design'],
+    sha: '71a46eeb',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: '505a6ae8',
+    date: '2026-12-24',
+    type: 'fix',
+    title: 'Return to the same book after closing the menu',
+    summary: 'The mobile menu preserves your reading position while other sections load.',
+    tags: ['design'],
+    sha: '505a6ae8',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: 'aec00759',
+    date: '2026-12-23',
+    type: 'fix',
+    title: 'Support options fit their rounded control',
+    summary: 'One-time, Monthly and QR codes stay inside the selection track on narrow screens.',
+    tags: ['design'],
+    sha: 'aec00759',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: '71912273',
+    date: '2026-12-23',
+    type: 'release',
+    title: 'A second address for the portfolio',
+    summary: 'GitHub Pages and Vercel publish the same version of the site.',
+    tags: ['deploy'],
+    sha: '71912273',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: 'e86b3551',
+    date: '2026-12-23',
+    type: 'improvement',
+    title: 'Browse the library on smaller screens',
+    summary: 'Book covers, media controls and reading notes adapt to the available width.',
+    tags: ['design'],
+    sha: 'e86b3551',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: '0600a6e8',
+    date: '2026-12-23',
+    type: 'release',
+    title: 'Notes for shows, movies and music',
+    summary: 'Expand a title to read its background or browse recent listening history.',
+    tags: ['design', 'api'],
+    sha: '0600a6e8',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: '628a657a',
+    date: '2026-12-23',
+    type: 'improvement',
+    title: 'Open book notes on demand',
+    summary:
+      'Book notes stay closed until you choose to read them. Contact shortcuts include Grok Bot.',
+    tags: ['design'],
+    sha: '628a657a',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: 'e5f16fed',
+    date: '2026-12-23',
+    type: 'improvement',
+    title: 'Reading guides for nine books',
+    summary: 'Start with Atomic Habits and explore each book from its cover.',
+    tags: ['design'],
+    sha: 'e5f16fed',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
+    id: 'b6cb729b',
+    date: '2026-12-23',
+    type: 'release',
+    title: 'Portfolio messages, books and city walks',
+    summary:
+      'Send a message through the portfolio MCP server, search the bookshelf or explore Pune and Philadelphia.',
+    tags: ['design', 'api'],
+    sha: 'b6cb729b',
+    commitVerified: true,
+    attributionSource: 'session',
+    model: 'GPT-6.3 Astra',
+    ide: 'Codex Desktop',
+    cli: 'GitHub CLI',
+    reasoning: 'Medium',
+  },
+  {
     id: '2026-12-17-portfolio-pages',
     date: '2026-12-17',
     type: 'improvement',
@@ -63,8 +233,9 @@ export const changelogEntries = [
     tags: ['design', 'systems', 'monitor'],
     sha: 'e88d2742',
     commitVerified: true,
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     model: 'GPT-6',
+    attributionSource: 'commit-message',
     purpose:
       'Make the five standalone pages easier to navigate and keep measured activity separate from estimates.',
   },
@@ -78,7 +249,7 @@ export const changelogEntries = [
     tags: ['design', 'api'],
     sha: '6f23aea6',
     commitVerified: true,
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     model: 'GPT-6',
   },
   {
@@ -114,8 +285,6 @@ export const changelogEntries = [
     commitVerified: true,
     ide: 'Codex',
     purpose: 'Make microphone controls predictable on phones, tablets and desktops.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-chat-history',
@@ -129,8 +298,6 @@ export const changelogEntries = [
     commitVerified: true,
     ide: 'Codex',
     purpose: 'Keep the conversation usable when you close the chat or undo a new chat.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-composer',
@@ -144,8 +311,6 @@ export const changelogEntries = [
     commitVerified: true,
     ide: 'Codex',
     purpose: 'Keep drafts and later messages intact when you revisit an earlier question.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-assistme',
@@ -159,8 +324,6 @@ export const changelogEntries = [
     commitVerified: true,
     ide: 'Codex',
     purpose: 'Give visitors control over saved chats and make portfolio pages easier to find.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-visitor-settings',
@@ -174,8 +337,6 @@ export const changelogEntries = [
     commitVerified: true,
     ide: 'Codex',
     purpose: 'Make visitor preferences easy to find and change.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-study-directory',
@@ -189,8 +350,6 @@ export const changelogEntries = [
     commitVerified: true,
     ide: 'Codex',
     purpose: 'Make engineering work easier to find and read across screen sizes.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-work-evidence-crosscheck',
@@ -202,11 +361,9 @@ export const changelogEntries = [
     tags: ['design'],
     sha: '95706d82',
     commitVerified: true,
-    model: 'GPT-6.1 Sol / Codex',
+    model: 'GPT-6.1 Sol',
     ide: 'Codex',
     purpose: 'Cross-check project, open-source, hackathon and bounty claims against their sources.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-sitewide-formatting-review',
@@ -218,11 +375,9 @@ export const changelogEntries = [
     tags: ['design', 'blog', 'monitor'],
     sha: 'df67749c',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Audit every page, article and case study across responsive sizes and both themes.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-mobile-article-tables',
@@ -234,11 +389,9 @@ export const changelogEntries = [
     tags: ['blog', 'design'],
     sha: '6d7aed59',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Audit both live December articles and improve mobile table readability.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-16-december-agent-field-notes',
@@ -250,11 +403,9 @@ export const changelogEntries = [
     tags: ['blog', 'assistme'],
     sha: 'fa68bd1c',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Research and publish both December articles in the existing portfolio style.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-article-case-study-themes',
@@ -266,11 +417,9 @@ export const changelogEntries = [
     tags: ['design', 'blog'],
     sha: '3e9adc0d',
     commitVerified: true,
-    model: 'gpt-6.1-sol',
+    model: 'GPT-6.1 Sol',
     ide: 'Codex',
     purpose: 'Audit every article and case study and correct remaining color and border drift.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-sitewide-color-cascade',
@@ -282,11 +431,9 @@ export const changelogEntries = [
     tags: ['design'],
     sha: '19ffe33a',
     commitVerified: true,
-    model: 'gpt-6.1-sol',
+    model: 'GPT-6.1 Sol',
     ide: 'Codex',
     purpose: 'Audit and unify the color cascade and neutral borders across pages and screen sizes.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-home-and-runner',
@@ -302,8 +449,6 @@ export const changelogEntries = [
     ide: 'Codex',
     purpose:
       'Restore the profile layout, refresh public work and fix timing and controls in Debug Runner.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-public-data-sync',
@@ -318,8 +463,6 @@ export const changelogEntries = [
     model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Replace recurring draft pull requests with scoped updates to the default branch.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-portfolio-maintenance',
@@ -334,8 +477,6 @@ export const changelogEntries = [
     model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Integrate the outstanding fixes, refresh public work data and verify the release.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-selected-work',
@@ -347,11 +488,9 @@ export const changelogEntries = [
     tags: ['design', 'performance'],
     sha: 'cad2cb13',
     commitVerified: true,
-    model: 'GPT-6 (GPT-6.3 Astra selected in the app)',
+    model: 'GPT-6.3 Astra (app selection)',
     ide: 'Codex',
     purpose: 'Build accessible project previews, generate WebP covers and fix resume menu spacing.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-site-navigation-and-changelog-search',
@@ -361,15 +500,13 @@ export const changelogEntries = [
     summary:
       'Search updates by topic, tool, or date and combine results with the type and area filters. Monitor now shows the active tab and Refresh in both themes. Uses and Monitor reflect the latest test counts. Travel and article links have larger touch targets, and the homepage handles missing music artwork.',
     tags: ['design', 'monitor', 'systems', 'blog'],
-    sha: null,
-    commitVerified: false,
+    sha: 'f9a1dcf9',
+    commitVerified: true,
     attributionSource: 'commit-message',
     model: 'GPT-6.3 Astra',
     ide: 'Codex',
     purpose:
       'Improve navigation, search, readability, and music fallback behavior across the portfolio.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-command-palette-keyboard',
@@ -379,14 +516,12 @@ export const changelogEntries = [
     summary:
       'Enter and the arrow keys now use the text you just typed. Escape returns focus to the previous control, and the close button has a 44px touch target.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
+    sha: 'f9a1dcf9',
+    commitVerified: true,
     attributionSource: 'commit-message',
     model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Keep command palette navigation in sync with the current query.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-14-chat-math-code',
@@ -399,8 +534,6 @@ export const changelogEntries = [
     model: 'Claude Opus 5.5 / GPT-6',
     ide: 'Kiro / Codex',
     purpose: 'Preserve code examples when chat replies include equations.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
     sha: '02851cc4',
     commitVerified: true,
   },
@@ -412,13 +545,11 @@ export const changelogEntries = [
     summary:
       'Navigation controls and search fields have clearer outlines. Hover highlights interactive controls, and keyboard focus remains visible in both themes.',
     tags: ['design'],
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Verify control boundaries, hover feedback and keyboard focus across the portfolio.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
-    sha: null,
-    commitVerified: false,
+    sha: '402edff3',
+    commitVerified: true,
   },
   {
     id: '2026-12-04-changelog-filters-and-calendar',
@@ -428,14 +559,12 @@ export const changelogEntries = [
     summary:
       'The changelog reuses articles across filter changes. The site loads smaller icon fonts, and the calendar now keeps symbol-only events distinct and shows the selected year in daily briefs.',
     tags: ['performance', 'design'],
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose:
       'Reduce browser work and verify calendar identity, date boundaries and icon rendering.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
-    sha: null,
-    commitVerified: false,
+    sha: '2a81ece2',
+    commitVerified: true,
   },
   {
     id: '2026-12-04-defer-article-bodies',
@@ -445,12 +574,12 @@ export const changelogEntries = [
     summary:
       'Homepage cards load a compact article catalogue. Full-text search fetches article bodies on demand, and repeated music polls preserve the shelf while playback is unchanged.',
     tags: ['performance', 'blog'],
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose:
       'Reduce initial article downloads and build work, and verify playback, journal search and panel geometry.',
-    sha: null,
-    commitVerified: false,
+    sha: '2a5098e0',
+    commitVerified: true,
   },
   {
     id: '2026-12-04-live-music-feed',
@@ -460,13 +589,11 @@ export const changelogEntries = [
     summary:
       'A public latest-track feed supplies the current or last song when the primary Last.fm request fails. Featured tracks and cached plays have distinct playback labels.',
     tags: ['api'],
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Restore live playback updates on the portfolio.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
-    sha: null,
-    commitVerified: false,
+    sha: 'fdf87a30',
+    commitVerified: true,
   },
   {
     id: '2026-12-02-redis-session-ttl-refresh',
@@ -476,13 +603,10 @@ export const changelogEntries = [
     summary:
       'The Redis analytics store set the session key only for new sessions, so its 30-minute TTL never refreshed and a visitor still browsing was counted as a new unique visitor. Every hit now renews the TTL, and only a new session increments the unique-visitor counter.',
     tags: ['api'],
-    model: 'Grok Bot',
     ide: 'Grok Bot',
     purpose: 'Fix the Redis session window and record the release trail.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
-    sha: null,
-    commitVerified: false,
+    sha: 'a3a275ca',
+    commitVerified: true,
   },
   {
     id: '2026-12-02-non-ascii-token-compare',
@@ -492,13 +616,10 @@ export const changelogEntries = [
     summary:
       'Session, monitor, realtime and integration token checks compared strings with hmac.compare_digest, which raises TypeError on non-ASCII input. A shared secure_compare helper compares UTF-8 bytes so a malformed header is rejected cleanly.',
     tags: ['api'],
-    model: 'Grok Bot',
     ide: 'Grok Bot',
     purpose: 'Fix the authentication comparison crash and record the release trail.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
-    sha: null,
-    commitVerified: false,
+    sha: 'b0dc5490',
+    commitVerified: true,
   },
   {
     id: '2026-12-02-minimatch-security-override',
@@ -508,13 +629,10 @@ export const changelogEntries = [
     summary:
       'Lifts the minimatch override to ^11.0.7 and re-resolves the lockfile so the high-severity advisory on the earlier 11.x pin (<= 11.0.6) no longer applies to the lint and build tooling. npm audit reports zero vulnerabilities; lint, typecheck and the unit suite are unchanged.',
     tags: ['systems', 'other'],
-    sha: null,
-    commitVerified: false,
-    model: 'unavailable',
+    sha: 'f93890e7',
+    commitVerified: true,
     ide: 'Grok Bot',
     purpose: 'Ship the minimatch security update and record the release trail.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-12-02-work-evidence-retry',
@@ -524,14 +642,11 @@ export const changelogEntries = [
     summary:
       'The scheduled Pages deploy failed its Quality Gates when one GitHub API call returned a 500 during the work-evidence sync. The sync now retries 5xx and 429 responses up to three attempts with backoff, while 4xx responses such as a bad token still fail immediately.',
     tags: ['deploy', 'systems'],
-    sha: null,
-    commitVerified: false,
-    model: 'unavailable',
+    sha: '3bebb716',
+    commitVerified: true,
     ide: 'Grok Bot',
     purpose:
       'Keep the scheduled deploy from failing on a momentary GitHub error and record the release trail.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-28-visible-journal-search',
@@ -541,14 +656,12 @@ export const changelogEntries = [
     summary:
       'Indexes the excerpt and category shown on article cards so journal search matches words readers can see.',
     tags: ['blog'],
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose:
       'Fix journal search for visible excerpt and category text and record the release trail.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
-    sha: null,
-    commitVerified: false,
+    sha: '226fff88',
+    commitVerified: true,
   },
   {
     id: '2026-11-28-upstream-case-studies',
@@ -558,11 +671,11 @@ export const changelogEntries = [
     summary:
       'Case studies from Google, Microsoft, AWS Labs, IBM and Salesforce document the failure, focused validation and maintainer merge. The homepage links directly to the five selected engineering contributions.',
     tags: ['systems'],
-    model: 'GPT-6 / Codex',
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Verify upstream evidence and publish portfolio case studies.',
-    sha: null,
-    commitVerified: false,
+    sha: '700c40a5',
+    commitVerified: true,
   },
   {
     id: '2026-11-27-dompurify-3-5-0',
@@ -572,8 +685,8 @@ export const changelogEntries = [
     summary:
       'Moves the HTML sanitizer to DOMPurify 3.5.0, a security release that closes SAFE_FOR_TEMPLATES bypasses (nested tags reassembling expressions on reparse, DOM-built style text with entity encoding, NUL-split markers, early-ending comments), several IN_PLACE fail-closed gaps, and a hook-attribute crash. isomorphic-dompurify goes to 4.9.0 and the dompurify override to 3.5.0 so the override no longer pins the old 3.4.17; the vendored rich-markdown bundle is rebuilt. A lockfile test fails on the previous pin and passes now.',
     tags: ['systems', 'other'],
-    sha: null,
-    commitVerified: false,
+    sha: 'a6d91959',
+    commitVerified: true,
     model: 'GLM-5.4',
     ide: 'Cursor',
     purpose:
@@ -587,14 +700,12 @@ export const changelogEntries = [
     summary:
       'Landing on #projects kept retrying heading alignment for several seconds. Scrolling down to the contribution graph could be undone before IntersectionObserver built the shell, so Quality Gates sometimes missed #gh-total and the heatmap. Alignment now leaves an in-section scroll alone, and the graph also rechecks visibility on scroll.',
     tags: ['monitor', 'other'],
-    sha: null,
-    commitVerified: false,
+    sha: '4f48eddb',
+    commitVerified: true,
     model: 'Grok 4.7',
     ide: 'Cursor',
     purpose:
       'Stop a CI flake in the Project Showcase contribution graph without weakening assertions.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-25-published-test-counts',
@@ -604,13 +715,11 @@ export const changelogEntries = [
     summary:
       'Uses, Monitor, and AssistMe were still quoting 211, 212, 213, 15, 18, or 20 tests. The release gate is 235 pytest API tests and 40 critical browser journeys, which is what those surfaces and the smoke check now report.',
     tags: ['monitor', 'systems'],
-    sha: null,
-    commitVerified: false,
+    sha: 'a9fbaae5',
+    commitVerified: true,
     model: 'Grok 4.7',
     ide: 'Cursor',
     purpose: 'Replace stale published test counts with the suites collected on November 25, 2026.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-25-field-notes-catalogue',
@@ -620,13 +729,11 @@ export const changelogEntries = [
     summary:
       'The edge assistant still described 18 articles and omitted the October and November notes: Gemini 4 Argon and Carbon, the touchscreen MacBook Pro, GTA VI, and Nue Health. It also quoted older titles for the Razorpay and observer-selection notes. The catalogue now matches the published archive.',
     tags: ['assistme', 'blog'],
-    sha: null,
-    commitVerified: false,
+    sha: 'dc7bed33',
+    commitVerified: true,
     model: 'Grok 4.7',
     ide: 'Cursor',
     purpose: 'Stop AssistMe from undercounting and mis-titling the published Field Notes.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-25-patch-dependencies',
@@ -636,13 +743,11 @@ export const changelogEntries = [
     summary:
       'Tailwind CSS 4.3.5 fixes empty var() fallbacks and a color-mix crash. dotenv 18.0.10 fixes parser and CLI edge cases. websockets 17.4 rejects fragment floods that could exhaust memory. Generated utility CSS now matches 4.3.5.',
     tags: ['other'],
-    sha: null,
-    commitVerified: false,
+    sha: '6dfb6030',
+    commitVerified: true,
     model: 'Grok 4.7',
     ide: 'Cursor',
     purpose: 'Apply reviewed patch releases without moving to a new minor or major.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-25-live-chat-links',
@@ -652,13 +757,11 @@ export const changelogEntries = [
     summary:
       'Offline changelog answers and site-knowledge sources were still linking to mangeshraut.pro, which returns HTTP 402 while that Vercel deployment is disabled. Those citations now use the GitHub Pages host that returns HTTP 200.',
     tags: ['assistme', 'api'],
-    sha: null,
-    commitVerified: false,
+    sha: 'c4a2f7b4',
+    commitVerified: true,
     model: 'Grok 4.7',
     ide: 'Cursor',
     purpose: 'Stop AssistMe from sending visitors to the disabled Vercel hostname.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-25-journal-index-polish',
@@ -668,13 +771,10 @@ export const changelogEntries = [
     summary:
       'Stop repeating the featured article as the first archive card, drop the stray separator left by hidden kickers, and make each archive card read with one quiet link instead of a filled button. Keep source-card arrows inside their cards, give the contents box room at the top, fix the filter count contrast, and add article dates and tags to the page metadata.',
     tags: ['blog', 'design'],
-    sha: null,
-    commitVerified: false,
-    model: 'unavailable',
+    sha: '69a22490',
+    commitVerified: true,
     ide: 'Grok Bot',
     purpose: 'Fix journal layout bugs found in a live-site audit and tighten article metadata.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-24-motion-repair',
@@ -684,13 +784,11 @@ export const changelogEntries = [
     summary:
       'Restore continuous music artwork, equalizer bars, and readable loading indicators. Keep short interaction transitions and respect reduced motion as settings change.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'ae418f9f',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Repair functional animation cadence and runtime reduced-motion behavior.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-24-local-chat-tools',
@@ -700,13 +798,11 @@ export const changelogEntries = [
     summary:
       'Resolve clocks, decimal arithmetic, percentages, tips, unit conversions, and date differences locally. Handle ambiguity and invalid inputs explicitly, without spending AI quota.',
     tags: ['assistme'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '7f20512d',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Make everyday utility answers deterministic and available offline.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-24-theme-awards',
@@ -716,13 +812,11 @@ export const changelogEntries = [
     summary:
       'Fix Safari award-card height growth, use theme-aware Apple blue headings and solid white or black surfaces, and preserve social brand colors on hover and focus.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'b6c1db36',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Repair Safari layout and shared theme color ownership.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-24-portfolio-polish',
@@ -732,13 +826,11 @@ export const changelogEntries = [
     summary:
       'Restore pausable skills and aspiration marquees with system and in-site reduced-motion support, keep social icons visible on hover in both themes, update USA and India resumes, hide unavailable Panchang and internal calendar messages, simplify chat details, and align the IoasiZ end date with the supplied resume.',
     tags: ['design', 'assistme'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'f8822a6f',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Repair theme and motion regressions and simplify public interfaces.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-24-free-only-chat',
@@ -748,13 +840,11 @@ export const changelogEntries = [
     summary:
       'Use current free models with no paid recovery, align cited retrieval across both backends, and recover interrupted replies. Device read-aloud remains available.',
     tags: ['assistme', 'api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '5984561a',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Enforce free inference, consistent retrieval, and reliable streaming.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-24-chat-reliability-sources',
@@ -764,14 +854,12 @@ export const changelogEntries = [
     summary:
       'Open retrieved source links with cleaner search queries, retry interrupted replies without losing your draft, and keep failed model attempts separate. Provider health reflects authentication, with bounded fallback attempts.',
     tags: ['assistme', 'api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'adf50686',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose:
       'Improve chat reliability and source transparency across the frontend and both backends.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: '2026-11-24-sync-chat-diagnostics',
@@ -781,13 +869,11 @@ export const changelogEntries = [
     summary:
       'Recognize expired Google grants, explain missing Apple calendar selections, verify chatbot credentials, and disclose local response limitations. Private reminders and passes remain owner-only.',
     tags: ['assistme', 'api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'e9911ac2',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Diagnose synchronization failures and make fallback health accurate.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'linux-browser-isolation-20261124',
@@ -797,13 +883,11 @@ export const changelogEntries = [
     summary:
       'Keeps browser temporary files in the repository with a shorter path that fits the Linux socket limit.',
     tags: ['deploy'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '200f22e1',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Repair the CI browser startup failure while preserving local test isolation.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'development-safety-20261124',
@@ -813,14 +897,12 @@ export const changelogEntries = [
     summary:
       'Isolates local tests from production credentials, previews cleanup targets, separates database migrations from deployment, and requires explicit notification quotas.',
     tags: ['other'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'dc172e49',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose:
       'Enforce approved repository safety controls without using credentials or changing external settings.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'clean-portfolio-design-20261124',
@@ -830,14 +912,12 @@ export const changelogEntries = [
     summary:
       'Applies flat colors, regular and medium typography, sentence-case controls, simpler nested surfaces, and restrained motion across the portfolio and generated reading pages. Preserves discovery, forms, media, QR payments, and keyboard interactions.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'e64f18ee',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose:
       'Apply the user-approved clean design contract across every portfolio surface and verify responsive interactions.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'automatic-work-sync-20261123',
@@ -847,13 +927,11 @@ export const changelogEntries = [
     summary:
       'Refreshes public GitHub work every six hours through the gated Pages pipeline. New tagged hackathon builds enter the correct stream, while stable repository IDs and normalized PR identities prevent duplicate entries.',
     tags: ['deploy', 'other'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '30e90079',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Automate verified public work publication and prevent duplicate stream entries.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'work-showcase-lazy-qa-20261123',
@@ -863,13 +941,11 @@ export const changelogEntries = [
     summary:
       'Makes the showcase browser journey enter the activity graph before measuring its touch targets, preserving lazy loading while removing a CI timing failure.',
     tags: ['deploy'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '52649f2e',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Correct the browser verification sequence for the relocated activity graph.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'work-showcase-20261123',
@@ -879,13 +955,11 @@ export const changelogEntries = [
     summary:
       'Organizes original projects, hackathon builds, and public security work into three streams. Adds verified merged-PR stories and a searchable contribution ledger, refreshes the full GitHub catalog, and removes invented activity defaults.',
     tags: ['design', 'other'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '9dcd7feb',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Verify contribution evidence and create a clear, responsive work showcase.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'november-field-notes-20261123',
@@ -895,13 +969,11 @@ export const changelogEntries = [
     summary:
       'Publishes two source-grounded articles on GTA VI launch engineering and Nue Health data UX and trust, with credited publisher images, worked examples, and explicit evidence boundaries. Extends the balanced archive to 22 articles.',
     tags: ['blog'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '58cb80db',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Research, write, integrate, and verify the November editorial pair.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'compact-support-qr-20261114',
@@ -911,13 +983,11 @@ export const changelogEntries = [
     summary:
       'Adds Cash App alongside UPI and Zelle. A payment selector displays one compact QR code at a time, with responsive layouts and a clean enlarged QR viewer.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'aa1a239f',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Reduce Support card height and add Cash App without altering payment codes.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'calendar-deleted-recurrences-20261113',
@@ -927,13 +997,11 @@ export const changelogEntries = [
     summary:
       'Prevents deleted recurring instances from filling full Google calendar imports. Incremental sync still reconciles deletions, and existing cursors reset safely for the corrected query.',
     tags: ['api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '0e06388a',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Complete large Google imports without raising safety limits.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'calendar-worker-redirect-20261113',
@@ -943,13 +1011,11 @@ export const changelogEntries = [
     summary:
       'Fixes the unsupported redirect mode that prevented Cloudflare from sending provider requests, while continuing to reject redirects and protect credentials.',
     tags: ['api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '3572b62a',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Restore provider requests in the deployed Worker runtime.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'calendar-helper-authorization-20261113',
@@ -959,13 +1025,11 @@ export const changelogEntries = [
     summary:
       'Adds a persistent macOS authorization window with readable permission status and separates interactive setup from scheduled calendar uploads.',
     tags: ['systems'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'd928ea13',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Enable explicit macOS authorization for the private calendar helper.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'calendar-sync-diagnostics-20261113',
@@ -975,13 +1039,11 @@ export const changelogEntries = [
     summary:
       'Distinguishes credential, provider, and timeout failures without logging private content, while preserving the last successful calendar snapshot.',
     tags: ['api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '9d415e5f',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Diagnose live calendar activation safely.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'hybrid-calendar-sync-20261113',
@@ -991,13 +1053,11 @@ export const changelogEntries = [
     summary:
       'Adds separate Google account sync, a private Luma subscription, and an Apple Calendar and Reminders helper. Public events reconcile by occurrence; reminders and pass references require owner sign-in.',
     tags: ['systems'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: 'ca0a796a',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Synchronize calendars without duplicate public events or exposed private reminders.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'support-qr-options-20261113',
@@ -1007,13 +1067,11 @@ export const changelogEntries = [
     summary:
       'Adds a third QR Codes tab beside one-time and monthly support, using the supplied UPI and Zelle images with full-size links and keyboard tab navigation.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '99d55553',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose: 'Add accessible QR payment options to Support My Work.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'luma-contact-reconciliation-20261113',
@@ -1023,14 +1081,12 @@ export const changelogEntries = [
     summary:
       'Verifies 10 upcoming and 53 past Luma entries in signed-in Safari and reconciles full-year Apple and Google calendar copies into 156 entries. Both Google Tasks accounts and Apple Reminders are empty; Exchange entries remain cached. Updates RSVP states and rescheduled dates, reconciles stale calendar copies, adds a Past filter, and preserves Going, Pending, and Invited without claiming attendance. Imported events no longer inherit browser task completion flags. Pins the repository-preview release test to a deterministic catalog fixture.',
     tags: ['other'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '7ab5f917',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose:
       'Align the contact calendar with verified Luma upcoming and past listings without duplicate events.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'calendar-refresh-20261113',
@@ -1040,14 +1096,12 @@ export const changelogEntries = [
     summary:
       'Refreshes the Apple Calendar snapshot and reconciles full-year Google events, collapses equivalent timezone timestamps, excludes declined invitations, corrects the Touch Grass Builders date, and clears seeded tasks after checking Apple Reminders. Browser reminders remain local; account synchronization is not continuous.',
     tags: ['other'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
+    sha: '7ab5f917',
+    commitVerified: true,
+    model: 'GPT-6',
     ide: 'Codex',
     purpose:
       'Reconcile calendar and reminder website data against connected accounts without duplicating occurrences.',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'docs-synchronization-20261110',
@@ -1064,8 +1118,6 @@ export const changelogEntries = [
     purpose:
       'Synchronize cross-surface documentation, test counts, edge status API endpoints, and design system specifications.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'github-operating-view-dual-sync-20261110',
@@ -1075,15 +1127,13 @@ export const changelogEntries = [
     summary:
       'Harmonizes GitHub Operating View card metrics with verified live indicators (100 repos, 22 unique contributors, 14 stars, 4 forks, 87 30-day commits, 97 active repos, 9 languages), relocates partial activity indicators below dual 3D/2D contribution graphs, syncs live telemetry, and adds comprehensive ARCHITECTURE.md system map and risk matrix.',
     tags: ['design', 'systems'],
-    sha: null,
-    commitVerified: false,
+    sha: 'b5c8b56d',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Harmonize GitHub Operating View metrics, layout, and document comprehensive system architecture and risk matrix.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'projects-catalog-20261110',
@@ -1093,10 +1143,10 @@ export const changelogEntries = [
     summary:
       'Loads the full public repository catalog with freshness and fallback labels, limits activity requests to visible cards, preserves GitHub pagination, and improves search, keyboard previews, contribution recovery, and touch targets.',
     tags: ['design', 'performance', 'api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    sha: '4f46c9c3',
+    commitVerified: true,
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose:
       'Improve project catalog accuracy, request efficiency, accessibility, and release verification. Exact variant, reasoning mode, and token usage unavailable.',
   },
@@ -1108,15 +1158,13 @@ export const changelogEntries = [
     summary:
       'Harmonizes the Projects repository showcase with Apple-standard centered typography matching all site sections. Removes redundant eyebrow pills, adds authentic GitHub language color dots, makes project titles directly interactive to open preview modals, expands topic coverage, enhances toolbar glassmorphism, and synchronizes live public GitHub metadata.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
+    sha: 'eb4ff4f0',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Harmonize Projects header, add GitHub language dots, make titles interactive, and improve card glassmorphism.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'github-operating-view-20261109',
@@ -1126,15 +1174,13 @@ export const changelogEntries = [
     summary:
       'Harmonizes the GitHub Operating View header to Apple-standard center alignment matching all site sections. Removes redundant pill badge and banner text, pre-hydrates live stats, and defaults contribution graph to Both mode showing 3D isometric plate and 2D calendar heatmap simultaneously.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
+    sha: 'ca48c376',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Harmonize GitHub Operating View header, card metrics, and default to dual 3D/2D contribution view.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'durable-uptime-20261109',
@@ -1144,14 +1190,12 @@ export const changelogEntries = [
     summary:
       'Adds an independent five-minute collector and persistent database for six public service probes. Monitor now shows 90 daily availability bars, sampled uptime and check coverage, expandable UTC tables, and paginated incident timelines. Consecutive failures confirm incidents; consecutive healthy checks resolve them. Missing observations remain unknown.',
     tags: ['monitor', 'api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    sha: '46d7907b',
+    commitVerified: true,
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Implement and verify durable portfolio uptime and incident history.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'portfolio-status-20261109',
@@ -1161,14 +1205,12 @@ export const changelogEntries = [
     summary:
       'Redesigns Monitor with grouped live service checks, expandable probe details, current issues, and observations collected during this visit. Adds stale-data handling, bounded and deduplicated refreshes, and on-demand diagnostics in both themes.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    sha: '35828125',
+    commitVerified: true,
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Build a truthful, accessible status-first portfolio monitor.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'responsive-utility-row-20261109',
@@ -1178,14 +1220,12 @@ export const changelogEntries = [
     summary:
       'Moves shared mobile utility controls into a compact bottom row with 44px targets and scroll clearance. Clarifies offline recovery instructions and labels the Uses architecture presentation accurately. Renders numbered article workflows as ordered lists, keeps structured form errors readable, waits for game difficulty controls to initialize, and removes unintended service-worker registration that intercepted deferred requests.',
     tags: ['design'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    sha: 'b01a3883',
+    commitVerified: true,
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Resolve mobile reading overlap and audit responsive portfolio surfaces.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'security-and-repository-presentation-20261109',
@@ -1195,14 +1235,12 @@ export const changelogEntries = [
     summary:
       'Validates analytics destinations by HTTPS hostname, fixes development proxy origins and redirect handling, and adds regression coverage. Removes an obsolete failed Swift scan configuration, repairs draft statistics PR creation and generated-cache formatting, integrates the refreshed public cache and reviewed branch history, refreshes operating documentation, and presents real light and dark website screenshots in the README.',
     tags: ['api', 'deploy', 'other'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    sha: 'c6d4d3fd',
+    commitVerified: true,
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Resolve security findings and document the portfolio with reproducible evidence.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'all-article-evidence-and-worked-examples-20261109',
@@ -1212,14 +1250,12 @@ export const changelogEntries = [
     summary:
       'Revises every article with primary-source research, topic-specific examples, comparison tables, and November evidence notes. Corrects routing, privacy, code-hosting, and payment-model claims; preserves announcement dates and labels hypothetical calculations. Replaces the Phoenix illustration with the original repository diagram and records fresh publisher-media checks.',
     tags: ['blog'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    sha: 'f2710858',
+    commitVerified: true,
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Improve article accuracy, useful technical depth, and publisher-media provenance.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'restore-classic-hero-and-devotional-support-strip-20261109',
@@ -1229,15 +1265,13 @@ export const changelogEntries = [
     summary:
       'Cleaned up the hero section by removing recruiter quick-action strip and reverse technical interview chips, restoring the distraction-free personal introduction and portfolio callout. Restored the classic "Support My Work" devotional blessings card and PayPal donation strip in the Contact section.',
     tags: ['design', 'ui', 'refactor'],
-    sha: null,
-    commitVerified: false,
+    sha: '5bcd7409',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Restore clean distraction-free hero layout and restore classic devotional blessings and PayPal donation strip.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'journal-reader-experience-20261109',
@@ -1247,14 +1281,12 @@ export const changelogEntries = [
     summary:
       'Improves all 20 article pages with readable typography, article overviews, author context, canonical sharing, and body-only reading progress. The archive now searches and filters every article, sorts by publication date or title, and provides a clear empty state. Original credited images, tables, diagrams, and sources remain available.',
     tags: ['blog', 'design'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    sha: '0663de00',
+    commitVerified: true,
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Improve journal discovery and reading across mobile, tablet, and desktop.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'music-sync-apple-music-ios272-monochrome-and-a11y-contrast-20261109',
@@ -1265,16 +1297,13 @@ export const changelogEntries = [
     summary:
       'Resolved Last.fm latency bottleneck by prioritizing authentic Last.fm CDN images over synchronous external iTunes calls in api/routes/media.py, slashing response times from >5s to <200ms. Eagerly hydrated the Currently music shelf directly from Cloudflare Worker and local caches to eradicate solitary "No live playback" states. Enforced iOS 27.2 monochrome Apple Music button design (pure black in light mode, pure white in dark mode, zero red) on solid #ffffff and #000000 card backgrounds without dull grey. Locked commercial advisory badge color contrast to 7.2:1 with #0056b3/#ffffff, passing all Axe accessibility gates.',
     tags: ['design', 'performance', 'api', 'assistme'],
-    sha: '1b89ef12',
-    commitVerified: false,
-    verificationNote: 'The original commit is no longer available on GitHub.',
+    sha: '453cffc4',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Eliminate Last.fm music sync latency, guarantee iOS 27.2 monochrome Apple Music design on pure solid surfaces, prevent Currently empty states, and satisfy WCAG AA contrast requirements on commercial advisory badge.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'product-growth-recruiter-strip-reverse-interview-commercial-advisory-20261109',
@@ -1285,16 +1314,13 @@ export const changelogEntries = [
     summary:
       'Implemented product intelligence and revenue growth enhancements based on GA4 analytics: deployed the Hero Recruiter Quick-Action Strip with real-time availability vitals, 1-click USA resume download, and 15m screen booking; created the interactive "Reverse Technical Interview" evaluation sandbox with 3 live architecture prompt chips hooked into AssistMe; transformed the support section into a commercial "1:1 Architecture & AI Systems Advisory ($250 / 45-min session)" offering with direct Stripe checkout alongside open-source tips; and wired full GA4 conversion telemetry to all checkout channels (Stripe, PayPal, BMC, GitHub Sponsors), contact form submissions, newsletter subscriptions, and recruiter quick-actions.',
     tags: ['design', 'systems', 'api', 'assistme'],
-    sha: '7f922d83',
-    commitVerified: false,
-    verificationNote: 'The original commit is no longer available on GitHub.',
+    sha: '862e3e85',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Drive recruiter engagement and monetization conversion with the Recruiter Quick-Action Strip, Reverse Technical Interview evaluation chips, 1:1 Technical Advisory Stripe checkout ($250), and comprehensive GA4 telemetry tracking.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'apple-music-ios272-monochrome-1s-scrobble-currently-sync-20261107',
@@ -1305,16 +1331,13 @@ export const changelogEntries = [
     summary:
       'Modernize Apple Music button to iOS 27.2 monochrome design (pure black in light mode, pure white in dark mode, no red) on solid pure backgrounds with zero grey surfaces. Eliminate the solitary "No live playback" void on Currently music shelf via immediate hydration from cache or curated tracks and eager preloading. Implement 1-second ultra-low latency Last.fm scrobble syncing with direct Cloudflare Edge Worker failover, synchronize Currently shelf and Hero Music Card in real time, enforce strict vinyl rotation physics (spins strictly when playing or previewing, strictly stationary when idle), resolve offline dark button contrast to WCAG 2 AA (>4.6:1), and unify 44px Apple HIG touch targets across all surfaces.',
     tags: ['design', 'performance', 'api', 'other'],
-    sha: '16b78871',
-    commitVerified: false,
-    verificationNote: 'The original commit is no longer available on GitHub.',
+    sha: '20f3bf0b',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Modernize Apple Music iOS 27.2 monochrome icon and solid theme surfaces, eliminate Currently shelf loading void, synchronize Last.fm scrobbles at 1s intervals with Cloudflare Edge failover, enforce strict vinyl rotation physics, and guarantee 44px Apple HIG touch targets sitewide.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'debug-runner-endless-high-scoring-50k-leaderboard-20261107',
@@ -1325,16 +1348,13 @@ export const changelogEntries = [
     summary:
       'Enable seamless endless looping across cloud stages in Normal mode past 1,000m so score scales endlessly up to 5,000, 10,000, and 50,000+ points without premature Rooftop Reset pedestal triggering (which is scoped exclusively to Hard and Nightmare modes). Add loop milestone notifications ("Stage Cleared: Localhost Basement (Loop 2)"), display unclamped distance in deployment failed card, and surface automated runner handle window.debugRunnerGame. Verified with 5,010, 10,020, and 50,020 automated test runs populating the Top 3 leaderboard in light and dark themes.',
     tags: ['design', 'performance', 'other'],
-    sha: 'e2428fce',
-    commitVerified: false,
-    verificationNote: 'The original commit is no longer available on GitHub.',
+    sha: '8f0f3565',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Enable endless Normal mode loop scaling past 1,000m, support 5,000–50,000+ high scoring, eliminate distance clamping on game over card, surface debugRunnerGame handle, and verify Top 3 leaderboard ranking.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'debug-ascent-rooftop-reset-arcade-edition-20261107',
@@ -1352,8 +1372,6 @@ export const changelogEntries = [
     purpose:
       'Launch Debug Ascent Rooftop Reset Edition with 3 difficulty modes (Normal, Hard, Nightmare), invulnerable Air Dash, 6 architecture stages, new hazards, 1,000m victory pedestal with reset button, Apple HIG frosted glass overlays, native segmented switcher, and sandbox-safe storage.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'currently-music-shelf-instant-hydration-fast-sync-20261107',
@@ -1364,16 +1382,13 @@ export const changelogEntries = [
     summary:
       'Completely eliminate the solitary "No live playback" card and empty shelf whitespace on the Currently music tab by pre-rendering 6 rich curated tracks directly in HTML and preventing start() or showLoadingState() from ever wiping recentContainer. Implement 1.5s low-latency polling during live playback (3.5s idle) and fast 4s proxy timeouts with direct Edge Worker fallback. Enforce iOS 27.2 monochrome Apple Music logo (pure black in light mode, pure white in dark mode), solid white and solid black theme backgrounds without dull grey, and guaranteed continuous vinyl artwork rotation while playing or previewing.',
     tags: ['design', 'performance', 'api'],
-    sha: '4cac5e4f',
-    commitVerified: false,
-    verificationNote: 'The original commit is no longer available on GitHub.',
+    sha: 'ecefbfba',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Pre-render 6 curated music shelf cards in HTML, eliminate Currently loading wipe and lonely error card void, tune live Last.fm scrobble sync to 1.5s, enforce iOS 27.2 monochrome Apple logo and solid themes, and ensure vinyl artwork rotation strictly matches playing state.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'whoburnedmore-23b-music-card-compact-sync-20261107',
@@ -1391,8 +1406,6 @@ export const changelogEntries = [
     purpose:
       'Synchronize WhoBurnedMore 23.12B telemetry across portfolio surfaces, reduce hero music card width, fix artwork hover rotation physics, eliminate Currently shelf loading void via instant hydration, and lower Last.fm scrobble latency to 2s.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'sync-github-stats-and-repositories-20261104',
@@ -1410,8 +1423,6 @@ export const changelogEntries = [
     purpose:
       'Audit live GitHub profile via gh CLI and synchronize public repositories (108), star counts (13), followers (15), systems page hero stats, and featured projects catalog.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'apple-music-ios272-monochrome-and-low-latency-sync-20261102',
@@ -1421,16 +1432,13 @@ export const changelogEntries = [
     summary:
       'Adopt the new Apple Music iOS 27.2 design language: transition Apple Music icon from red to modern solid black (#000000) in light theme and crisp pure white (#ffffff) in dark theme, with inverted solid hover transitions. Replace washed-out grey control backgrounds with solid pure black (#000000) in dark theme and solid white (#ffffff) in light theme. Enforce strict artwork rotation state: spins when music is actively playing or previewing, and pauses when idle or not playing. Radically speed up Last.fm live syncing: reduce backend caching from 25s to 5s, frontend polling from 20s to 5-8s adaptive polling, and wire instant synchronization triggers on tab focus, visibility change, and Currently music tab clicks.',
     tags: ['design', 'api', 'performance'],
-    sha: 'de6e1f58',
-    commitVerified: false,
-    verificationNote: 'The original commit is no longer available on GitHub.',
+    sha: '31894d71',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Implement Apple Music iOS 27.2 monochrome design, eliminate grey background slop, guarantee strict artwork spin/pause state, and reduce Last.fm scrobble latency to 5s with instant tab syncing.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'resilient-music-edge-proxy-curated-fallback-20261102',
@@ -1440,16 +1448,13 @@ export const changelogEntries = [
     summary:
       'Prevent hero music card and Currently music shelf from ever displaying an empty placeholder or truncated subtitle. In lastfm.js, query Cloudflare Edge Worker whenever primary proxy returns no tracks, and automatically fall back to Mangesh\'s curated playlist (8 real tracks: "Hale Dil", "Main Yahaan Hoon", "Aadat", "Deewaana Deewaana", "Teri Deewani", "Aap Ki Kashish", "Kaho Na Kaho", "Zara Zara") with authentic artwork and 30s previews when offline or unconfigured. In local-server.js, proxy all /api/music/* endpoints to the live Cloudflare Worker with curated JSON fallback when dev backend is offline. In ux-polish-fixes.css, eliminate awkward single-line truncation on empty state subtitles.',
     tags: ['api', 'design', 'fix'],
-    sha: '9db64b33',
-    commitVerified: false,
-    verificationNote: 'The original commit is no longer available on GitHub.',
+    sha: 'fe48ea3f',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Eliminate empty music placeholder void and subtitle text truncation across hero music card and Currently music shelf via edge worker proxy and curated playlist fallback.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'music-card-brand-colors-preview-apis-20261102',
@@ -1466,8 +1471,6 @@ export const changelogEntries = [
     purpose:
       'Fix music card color cascade, brand logo colors across both light and dark themes, and enhance music backend and preview APIs.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'compact-music-card-and-spinning-artwork-20261102',
@@ -1484,8 +1487,6 @@ export const changelogEntries = [
     purpose:
       'Right-size hero music card width narrower than hero sections below, fix spinning vinyl artwork on playback, and refine hover interactions.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'whoburnedmore-live-telemetry-refresh-20261102',
@@ -1502,8 +1503,6 @@ export const changelogEntries = [
     purpose:
       'Refresh stale WhoBurnedMore telemetry across data, HTML surfaces, smoke tests, and sync tooling.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'favicon-solid-contrast-20261101',
@@ -1515,12 +1514,10 @@ export const changelogEntries = [
     tags: ['design'],
     sha: '07268411',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Harden favicon contrast after native Safari verification.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'system-theme-favicons-20261101',
@@ -1532,12 +1529,10 @@ export const changelogEntries = [
     tags: ['design'],
     sha: '94a2c75f',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Improve tab branding contrast and compact music control clarity.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'compact-music-card-20261101',
@@ -1549,12 +1544,10 @@ export const changelogEntries = [
     tags: ['design'],
     sha: 'b6aa3925',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Improve music-card density, responsive layout, and playback feedback.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'loading-bound-greeting-20261101',
@@ -1567,12 +1560,10 @@ export const changelogEntries = [
     sha: '49096338',
     commitVerified: true,
     model: 'GPT-6 Astra',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose:
       'Reduce first-visit visual delay and make normal-load performance tests representative.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'input-aware-contact-loading-20261101',
@@ -1585,12 +1576,10 @@ export const changelogEntries = [
     sha: '33aee84d',
     commitVerified: true,
     model: 'GPT-6 Astra',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose:
       'Reduce premature startup work while preserving analytics events, calendar use, and chatbot access.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'shared-styles-before-paint-20261101',
@@ -1603,12 +1592,10 @@ export const changelogEntries = [
     sha: 'a5a0ca9a',
     commitVerified: true,
     model: 'GPT-6 Astra',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose:
       'Reduce normal-load rendering work and validate measurements without audit-only suppression.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'contact-offscreen-style-warmup-20261101',
@@ -1621,11 +1608,9 @@ export const changelogEntries = [
     sha: '17961b15',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Reduce late Contact layout shifts while retaining section navigation and styling.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'mobile-contact-initial-disclosure-20261101',
@@ -1638,11 +1623,9 @@ export const changelogEntries = [
     sha: 'b6889d9c',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Reduce mobile Contact layout shifts without changing the visible design.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'early-layout-styles-20261101',
@@ -1655,11 +1638,9 @@ export const changelogEntries = [
     sha: '9569aed9',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Reduce startup style recalculation while retaining the existing visual design.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'compact-lastfm-hero-artwork-20261101',
@@ -1672,11 +1653,9 @@ export const changelogEntries = [
     sha: '9f4c9c23',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Reduce the music card image payload without changing its visible layout.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'defer-offscreen-home-music-20261101',
@@ -1689,11 +1668,9 @@ export const changelogEntries = [
     sha: '7718a95b',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Reduce unnecessary offscreen network work while keeping homepage music available.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'desktop-contact-initial-disclosure-20261101',
@@ -1706,12 +1683,10 @@ export const changelogEntries = [
     sha: '2204c1f6',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose:
       'Reduce startup layout movement on desktop Contact links without changing the mobile loading path.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'about-portrait-metadata-20261101',
@@ -1724,11 +1699,9 @@ export const changelogEntries = [
     sha: '1dc6de6c',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Improve early layout sizing while preserving the portrait crop and icon appearance.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'full-site-lighthouse-record-20261101',
@@ -1741,11 +1714,9 @@ export const changelogEntries = [
     sha: '3ba6b9e3',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Make score claims traceable to individual measured pages and their limitations.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'homepage-deep-link-alignment-20261101',
@@ -1758,11 +1729,9 @@ export const changelogEntries = [
     sha: 'bd31711b',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Ensure visitors land on the requested homepage section as content loads.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'worker-deploy-wrangler-20261101',
@@ -1775,11 +1744,9 @@ export const changelogEntries = [
     sha: '20c22d05',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Restore the Worker deployment workflow after an incompatible dependency override.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'systems-hero-score-fit-20261101',
@@ -1792,11 +1759,9 @@ export const changelogEntries = [
     sha: '20c22d05',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Preserve readable metric cards across phone widths.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'webmcp-document-api-and-research-tools-20261101',
@@ -1809,11 +1774,9 @@ export const changelogEntries = [
     sha: '20c22d05',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Restore native browser tool registration and complete the research-tool roadmap.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'portfolio-writing-facts-20261101',
@@ -1826,11 +1789,9 @@ export const changelogEntries = [
     sha: 'cc9c33cb',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Keep public case-study and score information accurate and readable.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'lighthouse-evidence-20261101',
@@ -1843,11 +1804,9 @@ export const changelogEntries = [
     sha: '3a002a30',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Make website performance evidence reproducible and transparent.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'frontend-characterization-20261101',
@@ -1860,11 +1819,9 @@ export const changelogEntries = [
     sha: '8d8443a5',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Protect existing frontend behavior while completing the characterization plan.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'dependency-and-audit-accuracy-20261101',
@@ -1877,11 +1834,9 @@ export const changelogEntries = [
     sha: '170bfdce',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Improve dependency consistency, security checks, and verification accuracy.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'style-loading-and-visible-labels-20261101',
@@ -1894,11 +1849,9 @@ export const changelogEntries = [
     sha: '170bfdce',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Reduce redundant stylesheet work and improve voice-control accessibility.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'animation-scan-performance-20261101',
@@ -1911,11 +1864,9 @@ export const changelogEntries = [
     sha: 'cd9c2e6d',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Reduce startup blocking while preserving and repairing offscreen animation handling.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'analytics-review-artifact-20261101',
@@ -1928,12 +1879,10 @@ export const changelogEntries = [
     sha: '3510540c',
     commitVerified: true,
     model: 'GPT-5',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose:
       'Keep GA4 snapshot exports reviewable without bypassing protected-branch policy or exposing values in public artifacts or workflow logs.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'project-record',
   },
   {
     id: 'analytics-review-token-scope-20261101',
@@ -1946,11 +1895,9 @@ export const changelogEntries = [
     sha: '3510540c',
     commitVerified: true,
     model: 'GPT-5',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Apply least privilege to the scheduled analytics review workflow.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'project-record',
   },
   {
     id: 'full-load-performance-20261101',
@@ -1963,12 +1910,10 @@ export const changelogEntries = [
     sha: '594df540',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose:
       'Improve full-load Lighthouse results while preserving responsive design and interactions.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'responsive-audit-fixes-20261101',
@@ -1981,11 +1926,9 @@ export const changelogEntries = [
     sha: 'ae4f063c',
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Resolve browser audit findings and verify responsive, accessible rendering.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'blog-evidence-tables-20261101',
@@ -1998,11 +1941,9 @@ export const changelogEntries = [
     sha: 'ae4f063c',
     commitVerified: true,
     model: 'GPT-6.1 Terra',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Improve article evidence, reader decision support, and accessible table rendering.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'project-record',
   },
   {
     id: 'postdeploy-origin-dependency-hardening-20261101',
@@ -2015,11 +1956,9 @@ export const changelogEntries = [
     sha: '23d3a799',
     commitVerified: true,
     model: 'GPT-6.1 Terra',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Resolve a CodeQL origin-matching alert and dependency advisories.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'chat-fallback-dependency-security-20261031',
@@ -2032,12 +1971,10 @@ export const changelogEntries = [
     sha: '23f26041',
     commitVerified: true,
     model: 'GPT-6.1 Terra',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose:
       'Address CodeQL regex alerts and dependency advisories while preserving chat fallback behavior.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'october-blog-provenance-20261031',
@@ -2050,11 +1987,9 @@ export const changelogEntries = [
     sha: '23f26041',
     commitVerified: true,
     model: 'GPT-6.1 Terra',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Correct October blog image provenance and source-grounded technical claims.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'published-surface-and-protected-sync-repair-20261030',
@@ -2064,16 +1999,12 @@ export const changelogEntries = [
     summary:
       'Corrected source and generated discovery metadata, fallback portfolio links, and the share widget to use the confirmed GitHub Pages site; self-hosted the KaTeX font files referenced by the installed stylesheet; and aligned the monitor All Views control with the panels it actually reveals. Scheduled GitHub-stat, analytics reach snapshot, and Panchang updaters now create or update fixed-branch draft pull requests instead of attempting protected-main updates; the GitHub-stat updater also retains its cache when public data is unchanged. Pinned the draft-PR action to its verified v8 commit and replaced dynamic test regexes with literal validation. Added deterministic regression coverage for the published surface and sync workflow behavior.',
     tags: ['design', 'deploy', 'monitor', 'other'],
-    sha: null,
-    commitVerified: false,
-    link: null,
-    model: 'Codex',
+    sha: '2101459b',
+    commitVerified: true,
     ide: 'Codex workspace',
     purpose:
       'Repair confirmed published-site links and self-hosted math assets, preserve accessible monitor behavior, route scheduled data updates through reviewable protected-branch workflows, and harden associated action pinning and literal test validation.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'commit-message',
   },
   {
     id: 'asset-version-bump-20261029',
@@ -2086,14 +2017,12 @@ export const changelogEntries = [
     tags: ['deploy', 'design', 'performance'],
     sha: '5d47f80b',
     commitVerified: true,
-    link: 'https://github.com/mangeshraut712/mangeshrautarchive/commit/5d47f80b',
+    link: 'https://github.com/mangeshraut712/mangeshraut712.github.io/commit/5d47f80b',
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Synchronize static asset cache-bust version 20261029release across build and HTML shells to bust stale Safari browser caches',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'october-2026-field-notes-gemini4-and-macbook-touchscreen',
@@ -2105,14 +2034,12 @@ export const changelogEntries = [
     tags: ['blog', 'systems', 'design'],
     sha: 'e73416ec',
     commitVerified: true,
-    link: 'https://github.com/mangeshraut712/mangeshrautarchive/commit/e73416ec',
+    link: 'https://github.com/mangeshraut712/mangeshraut712.github.io/commit/e73416ec',
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Publish October 2026 field notes on Gemini 4 Argon & Carbon and Touchscreen MacBook Pro with PROLED XDR Display',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'debug-runner-subtitle-concision-20261029',
@@ -2124,13 +2051,11 @@ export const changelogEntries = [
     tags: ['design', 'other'],
     sha: '5935a9b9',
     commitVerified: true,
-    link: 'https://github.com/mangeshraut712/mangeshrautarchive/commit/5935a9b9',
+    link: 'https://github.com/mangeshraut712/mangeshraut712.github.io/commit/5935a9b9',
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose: 'Shorten Debug Runner section subtitle for concise, clean Apple typography.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'debug-runner-streamlined-ui-and-pacing-20261029',
@@ -2143,14 +2068,12 @@ export const changelogEntries = [
     tags: ['design', 'performance', 'other'],
     sha: '741d093e',
     commitVerified: true,
-    link: 'https://github.com/mangeshraut712/mangeshrautarchive/commit/741d093e',
+    link: 'https://github.com/mangeshraut712/mangeshraut712.github.io/commit/741d093e',
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Decongest Debug Runner UI, align 4 live stats + Leaderboard into a balanced Apple Glass layout, and tune game speed and hazard pacing for extended, enjoyable play.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'debug-runner-visual-and-ui-overhaul-20261028',
@@ -2163,14 +2086,12 @@ export const changelogEntries = [
     tags: ['design', 'performance', 'other'],
     sha: 'b0acaea4',
     commitVerified: true,
-    link: 'https://github.com/mangeshraut712/mangeshrautarchive/commit/b0acaea4',
+    link: 'https://github.com/mangeshraut712/mangeshraut712.github.io/commit/b0acaea4',
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Deliver immediate, tangible visual proof of October 2026 game modernizations with a revamped start screen, feature ribbon, live combo/boost HUD, and Level 1 hazard spawning.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'debug-runner-oct-2026-modernization-20261028',
@@ -2183,14 +2104,12 @@ export const changelogEntries = [
     tags: ['performance', 'design', 'other'],
     sha: 'f7f4fd4f',
     commitVerified: true,
-    link: 'https://github.com/mangeshraut712/mangeshrautarchive/commit/f7f4fd4f',
+    link: 'https://github.com/mangeshraut712/mangeshraut712.github.io/commit/f7f4fd4f',
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Upgrade Debug Runner mini-game into October 2026 standards with Gamepad API, prefers-reduced-motion a11y, combo multiplier, new hazards, power-ups, native roundRect, and Web Audio synthesizers.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'homepage-faq-and-site-knowledge-modernization-20261028',
@@ -2200,16 +2119,13 @@ export const changelogEntries = [
     summary:
       'Revamped the homepage FAQ accordion (#faq) and synchronized the Schema.org FAQPage JSON-LD rich snippet with 2026-accurate systems and professional context: full-time engineering availability & sponsorship readiness, zero-framework architecture rationale (100/100/100/100 Lighthouse on vanilla ESM), agentic AI stack depth (WebMCP, Nemotron MoE, Claude Code, OpenAI Codex), academic transcripts from Drexel University, 51+ public repositories, and verified community calendar booking (Apple/Google/Outlook/Luma). Expanded site_knowledge.py MAX_SOURCE_CHARS from 120,000 to 350,000 to ensure full homepage content and FAQ answers are dynamically vectorized for the AssistMe AI assistant.',
     tags: ['design', 'api', 'other'],
-    sha: null,
-    commitVerified: false,
-    link: null,
+    sha: '7a8e50d9',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Modernize homepage FAQ and Schema.org FAQPage JSON-LD with 2026 engineering and career context, and expand chatbot site knowledge character limits to ingest the entire homepage.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'luma-codex-metro-and-past-events-sync-20261028',
@@ -2220,16 +2136,13 @@ export const changelogEntries = [
     summary:
       'Audited live signed-in Luma account (mbr63@drexel.edu) across upcoming and past schedules. Replaced unconfirmed Drupal placeholder on Oct 24 with the verified DevDay Exchange Community Metro Hackathon: Pune (Codex Dayline, https://luma.com/cnmh7l8u). Synchronized 24 verified past community gatherings including Cursor Meetup Philadelphia (Oct 28), Prompt to Hackathon (Oct 27), Claude for Founders Bhopal (Oct 25), Ruby Meetup X AI Collective (Oct 24), Studio Session 01 (Oct 21), Dhandev Pune #03 (Oct 17), React India x React Pune (Oct 10), Genspark Meetup (Oct 4), and Build AI Agents With Codex (Oct 3). Integrated upcoming verified schedules: Monad Workshop + Ideathon (Oct 31), JS Pune Women in Tech × AI (Oct 31), Touch Grass Builders (Nov 7), Build Faster with AI and APIs (Nov 21), and AAIF Agentic AI Day (Nov 28).',
     tags: ['design', 'api', 'other'],
-    sha: null,
-    commitVerified: false,
-    link: null,
+    sha: '3ec1eb75',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Synchronize live Luma account upcoming and past events across 30 total community gatherings, replace unconfirmed Oct 24 Drupal entry with Codex Metro Hackathon, and hydrate complete attendance metadata.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'kalnirnay-panchang-and-multi-calendar-sync-20261028',
@@ -2247,8 +2160,6 @@ export const changelogEntries = [
     purpose:
       'Sync official Kalnirnay Panchang for October 28, 2026, synchronize multi-calendar ecosystem (Google, Apple, Outlook, Luma), restore interactive Luma filter tab with 4-state RSVP tracking, and reconnect developer sprint reminders.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'portfolio-reach-precision-and-dual-telemetry-20261028',
@@ -2266,8 +2177,6 @@ export const changelogEntries = [
     purpose:
       'Diagnose and resolve Portfolio Reach 11K visual freeze, add 1-decimal precision formatting, add exact unrounded telemetry tooltips, and add dual-telemetry crosscheck verification with direct GA4 console linking.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'sitewide-data-and-catalogue-synchronization-20261028',
@@ -2286,8 +2195,6 @@ export const changelogEntries = [
     purpose:
       'Conduct comprehensive sitewide audit across all pages and sections, align canonical test counts in public data modules, update llms.txt/llms-full.txt discovery catalogues, and ensure 100% data consistency.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'hero-touch-target-accessibility-20261027',
@@ -2299,15 +2206,11 @@ export const changelogEntries = [
     tags: ['design', 'performance'],
     sha: 'd4272dc9',
     commitVerified: true,
-    verificationNote:
-      'Local working-tree change; no commit, push, or remote verification was performed.',
     model: 'GPT-5.6 Terra',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose:
       'Audit and correct responsive homepage touch targets, preserve reduced-motion behavior, and extend the browser regression contract.',
-    attributionSource: 'not-recorded',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
+    attributionSource: 'project-record',
   },
   {
     id: 'api-contracts-and-responsive-player-20261026',
@@ -2326,8 +2229,6 @@ export const changelogEntries = [
     purpose:
       'Improve frontend startup and mobile interaction reliability, align FastAPI and Worker request contracts, enlarge mobile touch targets to >=44px, and synchronize 211 Pytest and 18 critical user journeys.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'telemetry-metrics-sync-and-smoke-hardening-20261024',
@@ -2345,8 +2246,6 @@ export const changelogEntries = [
     purpose:
       'Synchronize live telemetry metrics and Pytest test counts across monitor.html, uses.html, and smoke test assertions.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'deep-repo-hardening-rate-limit-cache-bust-20261024',
@@ -2364,8 +2263,6 @@ export const changelogEntries = [
     purpose:
       'Deep audit, dynamic rate limit scaling, asset version bump, code formatting, and full multi-suite test validation.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-math-code-enrichment-and-edge-sync-20261024',
@@ -2383,8 +2280,6 @@ export const changelogEntries = [
     purpose:
       'Fix AssistMe local mode code and math evaluation fallback gaps, update OpenRouter secret credentials, and redeploy edge worker.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-stream-sanitize-auth-fallback-20261024',
@@ -2402,8 +2297,6 @@ export const changelogEntries = [
     purpose:
       'Diagnose and fix AssistMe chatbot stream chunk parsing errors, OpenRouter 401 retry loop latency freezes, and scroll test regressions.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'deep-quality-pass-security-tests-20261024',
@@ -2421,8 +2314,6 @@ export const changelogEntries = [
     purpose:
       'Deep quality pass: find and fix bugs, security issues, SSRF vectors, accessibility defects, weak test coverage, and synchronize live telemetry and Panchang for October 24, 2026.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'dist-preview-security-headers-20261023',
@@ -2430,7 +2321,7 @@ export const changelogEntries = [
     type: 'fix',
     title: 'Send baseline security headers from the production preview server',
     summary:
-      'The built-site Playwright gate serves dist/ without the dev-server middleware, so nosniff, frame, referrer, and permissions headers were missing there. The preview server now sends the same page headers as local development, including microphone and geolocation for the page itself. Coding agent: Grok 4.7 in Cursor. Purpose: make the production preview match the security-header contract. Exact variant, reasoning mode, and token usage: unavailable.',
+      'The built-site Playwright gate serves dist/ without the dev-server middleware, so nosniff, frame, referrer, and permissions headers were missing there. The preview server now sends the same page headers as local development, including microphone and geolocation for the page itself.',
     tags: ['deploy'],
     sha: '5a61cbb8',
     commitVerified: true,
@@ -2439,8 +2330,6 @@ export const changelogEntries = [
     purpose:
       'Send baseline security headers from the dist preview server used by built-site browser gates.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'ingest-dns-rebinding-20261023',
@@ -2448,7 +2337,7 @@ export const changelogEntries = [
     type: 'fix',
     title: 'Refuse ingest URLs whose DNS answers are not public',
     summary:
-      'Resolved every address for /api/ingest-url hostnames before calling Firecrawl. Names that resolve to loopback, private, link-local, multicast, carrier-grade NAT, or other non-global addresses are refused, including IPv4-mapped forms and mixed public answers. Resolution failures and timeouts are refused as well. Public hostnames are still forwarded with their original URL so Host and TLS stay intact. Coding agent: Grok 4.7 in Cursor. Purpose: close the DNS-rebinding gap on URL ingestion. Exact variant, reasoning mode, and token usage: unavailable.',
+      'Resolved every address for /api/ingest-url hostnames before calling Firecrawl. Names that resolve to loopback, private, link-local, multicast, carrier-grade NAT, or other non-global addresses are refused, including IPv4-mapped forms and mixed public answers. Resolution failures and timeouts are refused as well. Public hostnames are still forwarded with their original URL so Host and TLS stay intact.',
     tags: ['api'],
     sha: '7bd86a88',
     commitVerified: true,
@@ -2457,8 +2346,6 @@ export const changelogEntries = [
     purpose:
       'Resolve ingest hostnames and refuse any DNS answer that is not a public address before Firecrawl is called.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'quality-pass-security-a11y-20261023',
@@ -2466,7 +2353,7 @@ export const changelogEntries = [
     type: 'fix',
     title: 'Close CORS, HTML injection, ingestion, and accessibility gaps',
     summary:
-      'Rejected Cloudflare Worker CORS origins that only contained localhost or 127.0.0.1 as a substring. Escaped blog markdown before it reaches innerHTML and limited article video iframes to known video hosts. Refused private, link-local, metadata, and credentialed URLs on /api/ingest-url before any fetch. Percent-encoded durable rate-limit keys so IPv6 addresses stay in one path segment, and recorded failed-request IPs with the same rightmost-forwarded-for trust model as rate limiting. Added nosniff, frame, referrer, and permissions headers on API and local page responses, and kept microphone and geolocation available to the page itself. Named the monitor event search field, gave action buttons an explicit type, and reserved album-art dimensions. Stashed AssistMe fallback charts so they survive sanitizing and are not drawn twice. Added Node unit tests and one critical Playwright journey. Coding agent: Grok 4.7 in Cursor. Purpose: security, accessibility, and rendering fixes. Exact variant, reasoning mode, and token usage: unavailable.',
+      'Rejected Cloudflare Worker CORS origins that only contained localhost or 127.0.0.1 as a substring. Escaped blog markdown before it reaches innerHTML and limited article video iframes to known video hosts. Refused private, link-local, metadata, and credentialed URLs on /api/ingest-url before any fetch. Percent-encoded durable rate-limit keys so IPv6 addresses stay in one path segment, and recorded failed-request IPs with the same rightmost-forwarded-for trust model as rate limiting. Added nosniff, frame, referrer, and permissions headers on API and local page responses, and kept microphone and geolocation available to the page itself. Named the monitor event search field, gave action buttons an explicit type, and reserved album-art dimensions. Stashed AssistMe fallback charts so they survive sanitizing and are not drawn twice. Added Node unit tests and one critical Playwright journey.',
     tags: ['api', 'assistme', 'blog', 'monitor'],
     sha: '485d8b01',
     commitVerified: true,
@@ -2475,8 +2362,6 @@ export const changelogEntries = [
     purpose:
       'Fix CORS origin matching, blog HTML injection, open video embeds, private URL ingestion, rate-limit key encoding, missing security headers, the unlabeled monitor search field, and duplicate chart rendering.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'live-platform-telemetry-crosscheck-20261023',
@@ -2494,8 +2379,6 @@ export const changelogEntries = [
     purpose:
       'Crosscheck every portfolio surface and synchronize with live authoritative platform endpoints: WhoBurnedMore (20.25B tokens, $18,090 spend, rank #67), Kalnirnay Panchang (2026-10-23 live data), and WebMCP tools (20 tools).',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'github-operating-view-live-sync-20261023',
@@ -2512,8 +2395,6 @@ export const changelogEntries = [
     purpose:
       'Synchronize GitHub Operating View, repository catalog, and cross-surface metrics with live authenticated GitHub platform telemetry (58 repos, 12 stars, 4 forks, 10 followers).',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'agentic-blueprint-system-scaffolding-20261023',
@@ -2530,8 +2411,6 @@ export const changelogEntries = [
     purpose:
       'Author the 6 core project blueprint documents (PRD, ARCHITECTURE, DESIGN, RULES, TASKS, PROGRESS) and register them in repo doctor layout checks.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'nodejs-security-updates-and-system-toolchain-20261022',
@@ -2549,8 +2428,6 @@ export const changelogEntries = [
     purpose:
       'Upgrade Node.js to v22.23.4 / v24.22.1 security releases, optimize platform health concurrency & caching, and mirror GitHub profile edge route.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'codeql-security-and-quality-remediation-20261011',
@@ -2567,8 +2444,6 @@ export const changelogEntries = [
     purpose:
       'Remediate all 6 GitHub CodeQL security and quality alerts across backend, worker, scripts, and frontend services.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-in-widget-privacy-apple-redesign-20261011',
@@ -2585,8 +2460,6 @@ export const changelogEntries = [
     purpose:
       'Redesign Privacy & Settings view inside AssistMe chatbot widget with Apple HIG grouped inset cards, in-widget navigation, and responsive touch controls.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'contact-desktop-grid-alignment-balance-20261005',
@@ -2603,8 +2476,6 @@ export const changelogEntries = [
     purpose:
       'Fix contact page desktop section and card alignment, balance left and right column heights, and achieve seamless horizontal pairing for bottom marquee showcases.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'agentic-actions-september-2026-upgrade-20261003',
@@ -2621,8 +2492,6 @@ export const changelogEntries = [
     purpose:
       'Upgrade agentic actions and WebMCP tool suite for September 2026 platform features (Debug Runner game launcher, Privacy Dashboard modal, technical blog articles, and subpage routing).',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'music-card-assistme-integration-20261003',
@@ -2640,8 +2509,6 @@ export const changelogEntries = [
     purpose:
       'AssistMe Hero Music Card integration, live track DOM context payload extraction, now_playing agentic action expansion, and site knowledge enrichment.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'privacy-dashboard-assistme-portfolio-awareness-20261003',
@@ -2659,8 +2526,6 @@ export const changelogEntries = [
     purpose:
       'Privacy modal Apple HIG overhaul, active GitHub and Calendar integration controls, and complete chatbot portfolio-wide and blog awareness.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'contact-section-apple-design-elevation-20261003',
@@ -2677,8 +2542,6 @@ export const changelogEntries = [
     purpose:
       'Contact page and section architectural redesign, Apple HIG compliance elevation, and responsive visual polish.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'repo-cleanup-organization-docs-sync-20261003',
@@ -2696,8 +2559,6 @@ export const changelogEntries = [
     purpose:
       'Comprehensive repository cleanup, folder organization, documentation synchronization, and clean.js enhancement.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'tester-army-portfolio-journeys-20261003',
@@ -2709,13 +2570,11 @@ export const changelogEntries = [
     tags: ['other'],
     sha: '0afd9bab',
     commitVerified: true,
-    model: 'GPT-6.1 Sol / Codex & Gemini 3.8 Flash',
-    ide: 'Codex desktop & Google Antigravity IDE',
+    model: 'GPT-6.1 Sol & Gemini 3.8 Flash',
+    ide: 'Codex Desktop & Google Antigravity IDE',
     purpose:
       'Implement deterministic portfolio end-to-end journeys across desktop and mobile WebKit with focus and search stability fixes.',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'full-stack-dependency-upgrade-october-3-2026',
@@ -2732,8 +2591,6 @@ export const changelogEntries = [
     purpose:
       'Comprehensive dependency lifecycle management — upgrade all npm and Python packages to latest stable versions with zero regressions',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-live-multimodal-billing-october-3-2026',
@@ -2743,14 +2600,12 @@ export const changelogEntries = [
     summary:
       'Verify deployed text, code, image, video, PDF, and audio replies with their actual answering models. Audio recovers through compatible Gemini 3.8 Flash via Google AI Studio BYOK before Auto, preserving longer conversations when Auto chooses a credit-required route. Distinguish OpenRouter charges from provider-reported inference costs, omit unknown pricing and derived throughput, preserve returned Gemini versions and Gemma parameter counts, and preserve explicit attachment errors when AI processing fails. Cloud TTS remains unavailable; Fusion has no successful inference evidence.',
     tags: ['assistme', 'voice', 'api'],
-    sha: null,
-    commitVerified: false,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    sha: '97f9d94c',
+    commitVerified: true,
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Live multimodal verification, billing provenance, and responsive chatbot reliability',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-telemetry-refinement-october-2026',
@@ -2760,16 +2615,13 @@ export const changelogEntries = [
     summary:
       'Refine AssistMe chatbot metadata display to showcase high-value telemetry and eliminate noise. Surface vibrant Apple-styled primary badges including model badges, latency pills, green Live Grounded badges for real-time news retrieval, and blue Verified Portfolio badges for site knowledge queries. In the details inspector, retain strictly verified metrics (model architecture, routing task, compute tokens and speed, and free pricing tier), while completely eliminating noisy internal generation UUIDs, duplicate provider chips, timestamps, and estimated tokens-per-second artifacts. Crosschecked with 5 representative interactive examples and verified across a comprehensive 30-question subject, internet, and portfolio suite.',
     tags: ['assistme', 'design', 'performance'],
-    sha: '9e70465c',
-    commitVerified: false,
-    verificationNote: 'The original commit is no longer available on GitHub.',
+    sha: 'bb362c45',
+    commitVerified: true,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity IDE',
     purpose:
       'Curate AssistMe chatbot telemetry, eliminate internal UUID and fake speed noise, add Live Grounded and Verified Portfolio Apple HIG badges, and verify across 30 comprehensive QA domains',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'navigation-viewport-discipline-october-2026',
@@ -2786,8 +2638,6 @@ export const changelogEntries = [
     purpose:
       'Enforce responsive navigation discipline across viewports, hiding mobile hamburger on desktop while maintaining full tablet/mobile drawer accessibility',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-realtime-news-web-grounding-october-2026',
@@ -2804,8 +2654,6 @@ export const changelogEntries = [
     purpose:
       'Real-time live news and web grounding engine for contemporary events, executive updates, and fresh facts',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-apple-intelligence-ux-model-badges-october-2026',
@@ -2822,8 +2670,6 @@ export const changelogEntries = [
     purpose:
       'Apple Intelligence inspired telemetry inspector, dynamic model badges, and smooth scroll alignment',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-2026-executive-ground-truth-october-2026',
@@ -2839,8 +2685,6 @@ export const changelogEntries = [
     ide: 'Google Antigravity IDE',
     purpose: '2026 ground-truth knowledge injection for real-time executive and industry accuracy',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-quick-routing-gemma-latency-october-2026',
@@ -2857,8 +2701,6 @@ export const changelogEntries = [
     purpose:
       'Latency optimization, token reduction, and elimination of verbose reasoning dumps on factual queries',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-capability-routing-multimodal-october-2026',
@@ -2870,13 +2712,11 @@ export const changelogEntries = [
     tags: ['assistme', 'voice', 'api'],
     sha: 'b12429a5',
     commitVerified: true,
-    model: 'GPT-6 / Codex (impl), Gemini 2.5 Pro (validation)',
-    ide: 'Codex desktop + Antigravity IDE',
+    model: 'GPT-6 (impl), Gemini 2.5 Pro (validation)',
+    ide: 'Codex Desktop + Antigravity IDE',
     purpose:
       'Capability routing, multimodal attachments, streaming provenance, and conversational reliability',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-nemotron-ultra-free-october-2026',
@@ -2888,12 +2728,10 @@ export const changelogEntries = [
     tags: ['assistme', 'api'],
     sha: 'c86e65c1c12ed2834fecf41c6081f81d6193516a',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Primary-source model verification and live AssistMe text model configuration',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-edge-routing-streaming-october-2026',
@@ -2905,13 +2743,11 @@ export const changelogEntries = [
     tags: ['assistme', 'api', 'design'],
     sha: 'f8a065fb42b06a09d6765fd0ba77d8d2dd3f5856',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose:
       'Live backend diagnosis, streaming recovery, accurate runtime metadata, and responsive chat layout',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'chatbot-assistme-window-positioning-october-2026',
@@ -2928,8 +2764,6 @@ export const changelogEntries = [
     purpose:
       'AssistMe chatbot toggle visibility and dynamic window positioning above FAB stack with navbar clearance',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'apple-segmented-controls-and-runtime-hardening-october-2026',
@@ -2946,8 +2780,6 @@ export const changelogEntries = [
     purpose:
       'Apple HIG segmented controls, CORS resolution, Playwright hardening, design audit skills, DESIGN.md motion/spacing/QA system, and AGENTS.md instruction strengthening',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'readme-release-cleanup-october-2026',
@@ -2959,12 +2791,10 @@ export const changelogEntries = [
     tags: ['other'],
     sha: '4e229ccb6ec580b64dd93f5f443d59b8dfd3778b',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Repository cleanup and accurate release documentation',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'solid-nested-surfaces-october-2026',
@@ -2976,12 +2806,10 @@ export const changelogEntries = [
     tags: ['design'],
     sha: '802a25a32f0ea3775f035001101cf43131cdbfa0',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Solid surfaces, category icons, and official daily-source refresh',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'responsive-page-audit-october-2026',
@@ -2993,12 +2821,10 @@ export const changelogEntries = [
     tags: ['design', 'monitor', 'systems', 'api'],
     sha: '8ec55b4c17d8b85363ddfb2066d5f1a5466fce27',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Responsive page review and source-grounded operational metrics',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'share-card-simplification-october-2026',
@@ -3010,12 +2836,10 @@ export const changelogEntries = [
     tags: ['design'],
     sha: '1d97c5e362a1b5e8c1d3d0f937ee1784bae8e8bb',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Share card simplification and QR readability',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'missing-interface-icons-october-2026',
@@ -3027,12 +2851,10 @@ export const changelogEntries = [
     tags: ['design', 'monitor', 'assistme'],
     sha: 'cfacec678f44608bf6f5476f0838d9e85806e1cf',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'Website icon integrity and theme visibility',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'github-contribution-integrity-october-2026',
@@ -3044,12 +2866,10 @@ export const changelogEntries = [
     tags: ['other'],
     sha: '02d7b574642d8d8ec17e21a6a251d3af31f2df11',
     commitVerified: true,
-    model: 'GPT-6 / Codex',
-    ide: 'Codex desktop',
+    model: 'GPT-6',
+    ide: 'Codex Desktop',
     purpose: 'GitHub contribution integrity and explicit repository activity coverage',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'dependency-pr-ci-recovery-october-2026',
@@ -3063,11 +2883,9 @@ export const changelogEntries = [
     link: `${CHANGELOG_REPO}/commit/3eaf6476b3c9aff76f4866f4fa54954e7d9bef50`,
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Dependency PR integration and verified workflow tooling',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-reliability-october-2026',
@@ -3081,11 +2899,9 @@ export const changelogEntries = [
     link: `${CHANGELOG_REPO}/commit/15c85aad8c78d8df9527e1f697d78c698c1048c4`,
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'AssistMe input reliability, honest response details, and grounded portfolio answers',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'mobile-vertical-utility-stack-october-2026',
@@ -3099,11 +2915,9 @@ export const changelogEntries = [
     link: `${CHANGELOG_REPO}/commit/8630cb3bf0e856685e7b4718dc70a31cf18e858c`,
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Vertical mobile controls, safe viewport bounds, and accessible touch targets',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'safari-reminder-focus-october-2026',
@@ -3117,11 +2931,9 @@ export const changelogEntries = [
     link: `${CHANGELOG_REPO}/commit/4789247be7f71a92f3ef05c09949b7932975391e`,
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Cross-browser reminder focus and contact journey verification',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'compact-contact-disclosure-october-2026',
@@ -3135,11 +2947,9 @@ export const changelogEntries = [
     link: `${CHANGELOG_REPO}/commit/469153af244c85929f8e89167429e594a1f70929`,
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     purpose: 'Compact contact layout, progressive disclosure, and reliable theme contrast',
     attributionSource: 'commit-message',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'compact-contact-calendar-clocks-panchang-october-2026',
@@ -3153,12 +2963,10 @@ export const changelogEntries = [
     link: `${CHANGELOG_REPO}/commit/fb1fb821292e9f879dec0eb62674e9d4ba8df858`,
     commitVerified: true,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     attributionSource: 'commit-message',
     purpose:
       'Clean contact presentation, world clocks, official Panchang, and accessible reminders',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'changelog-attribution-evidence-october-2026',
@@ -3172,12 +2980,10 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/5b129f80a5f555a4e122ea4d605b112faa910ce6`,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     attributionSource: 'commit-message',
     purpose:
       'align historical engineering scopes with commit purpose or subject and clarify missing attribution evidence',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'professional-readme-october-2026',
@@ -3191,12 +2997,10 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/7dc71a5f9f6fea7e00e81eb646295b0f6e15c64f`,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     attributionSource: 'commit-message',
     purpose:
       'professional GitHub documentation, accurate onboarding, architecture clarity, and preserved contributor provenance',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'sitewide-navigation-accessibility-october-2026',
@@ -3214,8 +3018,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'sitewide browser audit, responsive interactions, accessible reading, publication routes, and accurate public metrics',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'original-publisher-blog-media-september-2026',
@@ -3232,8 +3034,6 @@ export const changelogEntries = [
     ide: 'Codex',
     attributionSource: 'commit-message',
     purpose: 'primary-source image verification, media provenance, and responsive visual review',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'monthly-blog-calendar-september-events-2026',
@@ -3247,12 +3047,10 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/740e91da`,
     model: 'GPT-6',
-    ide: 'Codex desktop',
+    ide: 'Codex Desktop',
     attributionSource: 'commit-message',
     purpose:
       'monthly archive correction, primary-source event research, matching editorial imagery, and responsive visual verification',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'section-observer-and-e2e-resilience-sept-2026',
@@ -3269,8 +3067,6 @@ export const changelogEntries = [
     ide: 'Google Antigravity',
     attributionSource: 'commit-message',
     purpose: 'register section observers eagerly and stabilize Playwright CI journeys',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'repository-gallery-curation-and-mobile-dock-sept-2026',
@@ -3287,8 +3083,6 @@ export const changelogEntries = [
     ide: 'Codex',
     attributionSource: 'commit-message',
     purpose: 'curate gallery and clear mobile card edges',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'apple-grade-scrolling-architecture-sept-2026',
@@ -3302,11 +3096,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/7ae2665d`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'overhaul root scroller hierarchy and Apple HIG scrolling behavior',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'zero-warning-anti-slop-and-linter-audit-sept-2026',
@@ -3323,8 +3114,6 @@ export const changelogEntries = [
     ide: 'Google Antigravity',
     attributionSource: 'commit-message',
     purpose: 'Enforce zero warnings across Oxlint, anti-slop, and ESLint for robust code quality',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'fork-readme-visuals-sept-2026',
@@ -3342,8 +3131,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'show source-credited README images for openGym and Decimen while identifying their fork status',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'additional-readme-project-visuals-sept-2026',
@@ -3361,8 +3148,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'map existing source-grounded images for the remaining suitable owned repositories and document coverage',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'readme-screenshots-repo-cards-sept-2026',
@@ -3379,8 +3164,6 @@ export const changelogEntries = [
     ide: 'Codex',
     attributionSource: 'commit-message',
     purpose: 'integrate 27 verified repository screenshots and reduce duplicate card information',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'apple-scroll-physics-and-performance-sept-2026',
@@ -3398,8 +3181,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'Engineer authentic Apple direct-manipulation scroll physics, eliminate WebKit repaint thrash, debounce section spy, and contain trackpad overscroll',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'public-apple-calendar-snapshot-2026',
@@ -3413,11 +3194,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/a97d4a2f`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'publish deduplicated Apple Calendar 2026 snapshot',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'changelog-provenance-and-fullstack-polish-sept-2026',
@@ -3431,11 +3209,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/966e3a8e`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'link verified commit provenance for September 2026 releases',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'guided-contact-and-compact-repositories-sept-2026',
@@ -3449,11 +3224,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/2cf306b7`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'guide messages and compact project cards',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'contact-calendar-truthful-availability-sept-2026',
@@ -3471,8 +3243,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'correct calendar provider claims, keep private event details out of public availability, improve upcoming contact cards, and export one-time task calendar copies',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'media-contrast-and-module-hygiene-sept-2026',
@@ -3487,12 +3257,9 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/9bfd35be`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'eliminate scroll mask and fadeIn contrast drops, elevate media CTA contrast, and clean catch bindings',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'sitewide-palette-and-test-stability-sept-2026',
@@ -3506,12 +3273,9 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/8dd314a1`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'restore canonical Apple system colors, eliminate process leaks, and stabilize Playwright suite',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'github-project-media-operating-view-sept-2026',
@@ -3525,11 +3289,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/04750052`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'restore operating view and add repo topic maps',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'editorial-project-blog-cards-sept-2026',
@@ -3543,11 +3304,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/ca78d223`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'refine project cards and editorial blog previews',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'blog-evidence-refresh-sept-2026',
@@ -3561,11 +3319,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/538e3c79`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'review 2026 evidence across all articles',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'blog-preview-and-repo-cards-elevation-sept-2026',
@@ -3584,8 +3339,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'elevate repo cards with architecture schematics and telemetry, resolve CodeQL alerts, and harden E2E tests',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'security-codeql-alerts-resolution-sept-2026',
@@ -3603,8 +3356,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'elevate repo cards with architecture schematics and telemetry, resolve CodeQL alerts, and harden E2E tests',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'blog-reading-layout-sept-2026',
@@ -3618,11 +3369,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/80473781`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'open full articles directly from homepage',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'blog-audit-catalog-sept-2026',
@@ -3639,8 +3387,6 @@ export const changelogEntries = [
     ide: 'Codex',
     attributionSource: 'commit-message',
     purpose: 'improve professional blog navigation, content depth, and visual explanation',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'blog-openai-artwork-sept-2026',
@@ -3657,8 +3403,6 @@ export const changelogEntries = [
     ide: 'Codex',
     attributionSource: 'commit-message',
     purpose: 'publish the complete blog refresh and verified repository work',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'critical-browser-gate-sept-2026',
@@ -3677,8 +3421,6 @@ export const changelogEntries = [
     ide: 'Codex',
     attributionSource: 'commit-message',
     purpose: 'publish the complete blog refresh and verified repository work',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'travel-action-palette-architecture-tree-audit-resilience-sept-2026',
@@ -3691,16 +3433,14 @@ export const changelogEntries = [
     summary:
       'Enhanced Travel Atlas visual polish and system coherence across the portfolio. In travel-atlas.css, added dedicated active states for Route, Spotlight, and Featured action buttons with Apple Blue (#0071e3 / #2997ff) and Apple Amber (#ff9f0a / #ffd60a) highlights, eliminating dark mode text color clash where Route was inadvertently inheriting red text. In ArchitectureTree (architecture-tree.js & architecture-tree.test.js), synchronized verified FastAPI backend metrics to 319 Unit and 182 API tests (501 total). Modernized Playwright test harnesses: rewrote prod_audit.spec.js to resolve against dynamic target base URLs across all 6 core subpages (home, travel, monitor, systems, uses, changelog) saving artifacts to artifacts/audit-screenshots, and eliminated hardcoded legacy brain session paths in music-card.spec.js.',
     tags: ['design', 'systems', 'performance'],
-    sha: 'a2e84d30',
+    sha: '39e89a34',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/a2e84d30`,
+    link: `${CHANGELOG_REPO}/commit/39e89a34`,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity',
     attributionSource: 'commit-message',
     purpose:
       'sync 501 test gates in architecture diagram, refine travel action theme palette, and modernize e2e audit harness',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'uses-stack-individual-ai-tools-brand-svgs-sept-2026',
@@ -3717,12 +3457,9 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/e70c5e5793cc74bd5a1a0228e7f6f5172d0e9d5a`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'separate all 10 AI tools with brand SVGs, polish dark mode styling, and sync 501 test gates',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'e2e-hardening-monitor-eager-chatbot-aria-sept-2026',
@@ -3739,11 +3476,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/da6062ad4a87b079b6b11cb7815516f41dd8d5db`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'harden test suites, eagerly render monitor status, and reset chatbot aria-busy',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'portfolio-elevation-telemetry-sync-monitor-sept-2026',
@@ -3764,8 +3498,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'Elevate portfolio telemetry sync, repair monitor 402 probes, polish navbar layout, and add atmospheric glow to travel globe',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'live-telemetry-sync-tool-separation-sept-2026',
@@ -3778,15 +3510,13 @@ export const changelogEntries = [
     summary:
       'Fetched live telemetry from whoburnedmore.com/u/mrcommando712 and synced all profile data across the Tokenization & AI Burn dashboard. Updated lifetime burn to 15.75B tokens ($15,429 spend), leaderboard standing to #56 All-Time (Top 16% of 355 devs), velocity to 73.6M/day with a 26-day streak, and cache hit rate to 94.15% ($33,260 saved, 2.16× leverage). Separated all AI tools into 10 individual cards with dedicated brand SVG squircle icons: OpenAI Codex (9.51B), Cursor (5.50B), GitHub Copilot (388.8M), Google Antigravity AGY (291.1M), KiloChat (611.0M), Claude Code (388.8M), Cline (61.4M), Droid (38.2M), OpenClaw (26.4M), and OpenCode (882.9K). Created new SVG icons for Copilot, Droid, OpenClaw, and OpenCode. Updated E2E tests for 10-tool count. All quality gates green: Vitest 319 tests, Playwright 134 E2E, ESLint, Stylelint, Prettier, and esbuild build.',
     tags: ['systems', 'design'],
-    sha: '54f9e74e',
+    sha: '7bfa35f0',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/54f9e74e`,
+    link: `${CHANGELOG_REPO}/commit/7bfa35f0`,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity',
     attributionSource: 'commit-message',
     purpose: 'Sync live WhoBurnedMore telemetry and separate grouped tools into individual cards',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'anti-slop-oxlint-integration-sept-2026',
@@ -3806,8 +3536,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'Install dmmulroy/anti-slop Oxlint ruleset, vendor plugin, clean up codebase slop patterns, and enforce in CI/CD',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'tokenization-ai-burn-apple-dashboard-sept-2026',
@@ -3823,12 +3551,9 @@ export const changelogEntries = [
     commitVerified: false,
     verificationNote: 'Historical record; implementation commit could not be verified.',
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'Redesign Tokenization & AI Burn into an Apple HIG / Shadcn telemetry dashboard with multi-platform AI profiles, Bento KPIs, and 3-tab navigation',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'blog-visual-edition-sept-2026',
@@ -3844,12 +3569,9 @@ export const changelogEntries = [
     commitVerified: false,
     verificationNote: 'Historical record; implementation commit could not be verified.',
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'Refresh all blog artwork presentation and modernize the September 2026 archive experience',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'portfolio-reach-ga4-edge-sync-sept-2026',
@@ -3865,11 +3587,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/ef05487c`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'auto-sync Portfolio Reach from GA4 to Cloudflare edge snapshot (#111)',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'pages-contact-and-discovery-hosts-sept-2026',
@@ -3889,8 +3608,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'fix the GitHub Pages /contact 404 and discovery URLs that still fetched the paused custom domain',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'chronicle-contributor-guidance-sept-2026',
@@ -3910,8 +3627,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'carry forward PR #107 contributor setup and page inventory fixes while replacing stale fixed test counts with runner-based guidance',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'readme-and-actions-verification-sept-2026',
@@ -3931,8 +3646,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'README accuracy audit, architecture consolidation, contributor onboarding, and GitHub Actions diagnosis',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'sept-2026-blog-gemini-3d-images-and-modal-deep-link',
@@ -3953,7 +3666,6 @@ export const changelogEntries = [
     purpose:
       'replace broken diagram SVGs with high-fidelity Gemini 3D images and fix modal hash deep-linking',
     reasoning: 'High / Extended Thinking',
-    usage: 'unavailable',
   },
   {
     id: 'sept-2026-blog-viewport-alignment-and-top-nav',
@@ -3970,11 +3682,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/9b4bcc56`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'align top navigation bar, expand desktop measure to 1180px, and fix mobile padding',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'sept-2026-blogs-market-depth-and-theme-contrast',
@@ -3990,11 +3699,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/0f1055a1`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'expand September 2026 UPI and Jev articles and polish theme contrast',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'sept-2026-blogs-upi-tap-to-pay-and-typesafe-ai-jev',
@@ -4010,11 +3716,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/30acca08`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'publish September 2026 blogs on UPI Tap to Pay and Type-Safe AI Jev',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'playwright-mcp-and-cli-tooling-integration-sept-2026',
@@ -4030,11 +3733,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/4197d82c`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose: 'configure Playwright MCP server and CLI scripts for browser automation',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'calendar-source-dedupe-sept-2026',
@@ -4050,11 +3750,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/fd9c615a`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'space AssistMe threads and dedupe calendar copies',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'assistme-imessage-thread-spacing-sept-2026',
@@ -4069,11 +3766,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/fd9c615a`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'space AssistMe threads and dedupe calendar copies',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'calendar-luma-rsvp-sync-sept-2026',
@@ -4088,11 +3782,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/fd9c615a`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'space AssistMe threads and dedupe calendar copies',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'codeql-stack-trace-exposure-worker-sept-2026',
@@ -4108,11 +3799,8 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/16a71146`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'stop AssistMe Worker stack traces in public JSON',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'codeql-security-hardening-zero-open-alerts',
@@ -4132,8 +3820,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'CodeQL triage, supported-boundary remediation, regression testing, and release verification',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'repository-root-cleanup-and-pr-resolution',
@@ -4152,8 +3838,6 @@ export const changelogEntries = [
     ide: 'Codex',
     attributionSource: 'commit-message',
     purpose: 'repository hygiene, pull-request resolution, and release verification',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'daybreak-changelog-accessibility-data-integrity',
@@ -4173,8 +3857,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'implementation, provenance audit, accessibility review, documentation alignment, and verification',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   // ── September 2026 ──────────────────────────────────────────
   {
@@ -4194,8 +3876,6 @@ export const changelogEntries = [
     ide: 'Cursor',
     attributionSource: 'commit-message',
     purpose: 'gate WebMCP intents and restore rich chat rendering',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'github-dependabot-security-batch-sept-2026',
@@ -4211,7 +3891,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/90352040`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'apply GitHub Dependabot security patches',
   },
@@ -4229,7 +3908,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/f8c26d2c`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'ChatGPT/Siri streaming UX after September 2026 audit',
   },
@@ -4247,7 +3925,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/6b55dc2173d6`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'apple hig command center redesign, travel polish & repo health audit',
   },
@@ -4265,7 +3942,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/6b55dc2173d6`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'apple hig command center redesign, travel polish & repo health audit',
   },
@@ -4301,7 +3977,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/7e8e3d18`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'eliminate sitewide text-fill cascade and restore authentic Apple status icon colors',
   },
@@ -4319,7 +3994,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/8e7d5955`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'Anti-washout color cascade fix, theme-aware brand icon contrast, and solid surfaces verification - Quality Gate: 273 Vitest unit tests (52 suites), 175 pytest tests (27 suites), ESLint + Stylelint + Prettier green',
@@ -4342,8 +4016,6 @@ export const changelogEntries = [
     attributionSource: 'commit-message',
     purpose:
       'compact changelog UX, Apple HIG details disclosure, in-situ visual verification rule, and portable multi-AI guidance',
-    reasoning: 'unavailable',
-    usage: 'unavailable',
   },
   {
     id: 'apple-september-2026-safari-27-ecosystem-alignment',
@@ -4359,7 +4031,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/bf94df3c`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'expand masonry to blog & systems grids, add changelog disclosure tests (272 Vitest), sync sitewide telemetry',
@@ -4373,11 +4044,10 @@ export const changelogEntries = [
     summary:
       'Remediated remaining audit findings across all production surfaces. Restored proper heading semantics by removing role="button" from h1#home-heading and establishing clean h2→h3→h4 outline hierarchy in experience timeline. Converted travel sidebar from aside to section landmark with aria-label. Canonicalized blog navigation to href="blog/". Replaced all 18 inline onclick/oninput handlers in monitor.html with data-monitor-action event delegation via initMonitorActionDelegation() in monitor-page.js for CSP script-src compliance. Standardized 100 sub-12px font-size declarations (7px–11px) to 12px across 14 CSS files and updated all 0.6875rem caption token fallbacks to 0.75rem for Apple HIG legibility. Replaced max-width: 100vw with 100% in mobile-viewport.css to eliminate scrollbar overflow. Purged inline styles from showMeetingScheduler in agentic-actions.js, replacing with CSS classes in ai-assistant.css. Hardened serverless HMAC session secret fallback chain with VERCEL_DEPLOYMENT_ID and VERCEL_GIT_COMMIT_SHA in api/config.py. Added vitest coverage configuration (v8 provider). Created authentic unit tests for storage-cleanup.js and blog-reactions.js, expanding the test suite to 268 tests across 51 files. Synchronized all telemetry counts across monitor.html, uses.html, README.md, AGENTS.md, GEMINI.md, docs/STRUCTURE.md, docs/INSIGHTS.md, tests/README.md, and portfolio-public-data.js. Added missing CI workflows (github-stats-sync.yml, link-checker.yml, release.yml) to docs/STRUCTURE.md.',
     tags: ['design', 'performance', 'monitor', 'api'],
-    sha: '83c60680',
+    sha: 'c9f51801',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/83c60680`,
+    link: `${CHANGELOG_REPO}/commit/c9f51801`,
     model: 'Claude Opus 4.6 + Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'remediate remaining audit findings — HIG typography floor, CSP event delegation, semantic HTML, serverless secret stability, and test expansion to 268',
@@ -4395,7 +4065,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/a2d36b60f1fe`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'Sitewide audit phase 2 remediation',
   },
@@ -4408,11 +4077,10 @@ export const changelogEntries = [
     summary:
       'Executed a comprehensive multi-dimensional codebase audit spanning 67 CSS files, 138 JS modules, 43 Python backend files, and 7 HTML surfaces. Remediated critical P0 security findings: eliminated reflected DOM XSS in search results (search.js) by sanitizing empty query interpolation with escapeHtml; purged hardcoded external third-party API keys from the client bundle (external-config.js); fixed security-check.js root directory resolution bug to enforce scanning of the entire repository; hardened FastAPI personalization endpoints with token authorization and IP rate limiting; converted Upstash Redis rate limiter to use persistent pooled HTTP connection with fast 1.5s timeouts; upgraded ESLint no-undef from warning to strict error for all browser JS; integrated Tailwind CSS build:css directly into package.json prebuild; replaced stub tests in realtime-voice-service.test.js with real unit test coverage importing RealtimeVoiceService.js (growing Vitest suite to 255 tests); eliminated sub-12px typography tokens in typography-system.css; synchronized GitHub stats badge in systems-viz.js with verified public repository telemetry (51 repos); resolved static ESM cache-busting import query in projects-showcase.js; and populated aria-hidden="true" across all decorative FontAwesome icons in monitor.html, uses.html, and index.html.',
     tags: ['security', 'audit', 'quality', 'telemetry', 'testing'],
-    sha: '6250a3ee',
+    sha: '437b5382',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/6250a3ee`,
+    link: `${CHANGELOG_REPO}/commit/437b5382`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'Sitewide audit & P0 remediation',
   },
@@ -4425,11 +4093,10 @@ export const changelogEntries = [
     summary:
       'Executed a comprehensive sitewide improvement across all production surfaces following the approved 4-pillar engineering plan. Synchronized automated test telemetry across the System Monitor (monitor.html), engineering showcase data, and documentation to reflect the current passing suite of 253 Vitest unit tests, 175 pytest API tests, 16 Playwright browser projects, and 17 WebMCP agentic tools. Standardized all typography to enforce strict Apple HIG minimum text standards (>=0.75rem / 12px) across uses-stack.css and changelog.css, eliminating sub-12px micro-text. Implemented CSS content-visibility: auto with intrinsic size containment on historical changelog timeline items to accelerate rendering and improve Interaction to Next Paint (INP). Verified solid pure canvases (#ffffff in light mode, #000000 in dark mode), 6-tier button hierarchy, 44px touch targets, and resilient relative navigation paths across all 7 pages. Passed 100% across all 253 Vitest unit tests, 175 pytest API tests, 60/60 repo doctor checks, ESLint, Stylelint, and Prettier gates.',
     tags: ['design', 'performance', 'architecture', 'telemetry'],
-    sha: 'd797560b',
+    sha: '89ae7328',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/d797560b`,
+    link: `${CHANGELOG_REPO}/commit/89ae7328`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'elevate design tokens, synchronize telemetry, and optimize rendering containment',
   },
@@ -4442,11 +4109,10 @@ export const changelogEntries = [
     summary:
       'Resolved mobile viewport card squishing and alignment issues in the Contact section calendar & reminders widget and home hero. Eliminated flex-shrink collapse on reminder cards in .reminders-list so cards naturally expand to multi-line content without vertical clipping or horizontal overflow. Enforced aspect-ratio: 1 / 1, explicit circular geometry (32px/26px/24px), and touch protection to prevent global button rules from stretching action buttons into ovals. Converted category filter tabs into a sleek 1-row touch-scrollable rail on mobile screens. Removed asymmetric right padding on #contact containers that ate gutter space. Refined mobile hero spacing on <=480px viewports (avatar, name typography, music player dimensions, and CTA gaps) to ensure #resume-dropdown-toggle retains comfortable clearance above the viewport bottom, allowing compact resume download options to open smoothly below without triggering auto-scroll or dock collisions. Hardened resume-dropdown.js with an isPositioning execution guard and openScrollY initialization to prevent race conditions during programmatic positioning. Validated 100% across all 17 mobile viewport Playwright tests, 16 smoke Playwright tests, 253 Vitest unit tests, 175 pytest API tests, and 60/60 repo doctor checks.',
     tags: ['mobile', 'design', 'contact', 'performance'],
-    sha: 'd245ce0e',
+    sha: 'fd8e8f6b',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/d245ce0e`,
+    link: `${CHANGELOG_REPO}/commit/fd8e8f6b`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'polish calendar reminder cards and responsive alignment across mobile viewports',
   },
@@ -4463,7 +4129,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/eb432dae1428`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'Resolved WebKit -webkit-text-fill-color inheritance cascade bug across contact and calendar cards, purged obsolete Explore Events on Luma button and Luma header button, and restored dedicated + New reminder button with solid theme compliance',
@@ -4477,11 +4142,10 @@ export const changelogEntries = [
     summary:
       'Harmonized Contact surfaces with docs/DESIGN.md standardizing pure solid canvas values (#ffffff in light mode, #000000 in dark mode) and eliminating liquid-glass background bleeding across Calendar Search, Day Inspector, AI Daily Brief HUD, and Smart Reminder modals. Replaced gray modal close button with the unified Apple Red circular close button (#ff3b30). Streamlined the Send a Message card by removing the redundant Explore Events on Luma Calendar CTA button, and uncluttered the Calendar & Reminders header by removing redundant Luma and New/Add Reminder header buttons. Eliminated duplicate Luma pill badges and duplicate host tags on conference cards, and prevented edit/checkbox controls from rendering on non-task event entries. Fixed card layout and typography in contact-solid.css ensuring date/time timestamps never awkwardly wrap, event titles comfortably clamp to 2 legible lines, and action buttons stay neatly aligned to the right without clipping across all viewport sizes. Validated across 253 Vitest unit tests, 175 pytest API tests, and 60/60 repo doctor checks.',
     tags: ['design', 'performance'],
-    sha: 'ddae9e19',
+    sha: 'df2b0c20',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/ddae9e19`,
+    link: `${CHANGELOG_REPO}/commit/df2b0c20`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'Solid Apple HIG surface compliance (#ffffff light, #000000 dark), removal of redundant Luma buttons from Send a Message and widget headers, deduplication of pills and tags, and reminder card layout alignment precision',
@@ -4495,11 +4159,10 @@ export const changelogEntries = [
     summary:
       'Transformed the Contact page Calendar & Smart Reminders system into an intelligent Apple-style scheduling engine with natural language AI parsing, real-time schedule conflict detection, and conversational WebMCP tools. Replaced browser prompt dialogs with an Apple HIG Smart AI Reminder modal featuring live relative date resolution (tomorrow, next Friday, in 3 days), exact time extraction (3pm, 10:30am, noon), category mapping (#urgent, #ai, #design, #birthday, #meetup, #sync), and conflict warnings. Added an AI Daily Briefing HUD synthesizing day schedules with 1-click AssistMe conversational discussion. Implemented instant schedule search across titles, hosts, and tags, persistent custom reminders with localStorage, and replaced "0 Free Slots" with inviting "Live Booking Open" fallback. Equipped AssistMe with 3 new WebMCP client tools (add_calendar_reminder, get_calendar_events, filter_calendar_view) expanding total portfolio WebMCP tools to 17. Expanded test suite to 253 Vitest unit tests across 48 files.',
     tags: ['design', 'systems', 'features'],
-    sha: '672af1c2',
+    sha: 'c0a057b8',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/672af1c2`,
+    link: `${CHANGELOG_REPO}/commit/c0a057b8`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'Calendar & Reminders AI Intelligence Upgrade and WebMCP Integration',
   },
@@ -4511,12 +4174,11 @@ export const changelogEntries = [
     summary:
       'Crosschecked and embedded the verified real-world Luma events schedule directly from live browser account mbr63@drexel.edu into the Calendar & Smart Reminders widget on the Contact page. Faithfully showcases all 4 attendance lifecycles: Going (confirmed attendance for Build with AI Thoughtworks, The AI Engineering Stack, Morning Sessions w/ Builders, Astra Commons: Pune), Waitlisted (Dev Days Pune, Data meets AI), Submitted / Pending approval (Bhopal | Claude Code Build Day - Fable 5.1, NEO4J Graph Builder Build Sprint Pune), and Attended / Done (Codex Build House Pune, Cafe Cursor Pune, Cursor Meetup Philadelphia 1-Year Anniversary, Cafe Cursor Philadelphia). Added a dedicated Luma filter tab (.filter-tab[data-filter="luma"]) with dynamic count badge, host metadata lines (.card-host), Apple HIG luxury status badge cues (.tag-luma-status--going, --waitlisted, --pending, --done), and direct event URLs linking to verified ticket pages. Expanded automated test suite to 243 Vitest unit tests across 48 files with comprehensive calendar widget status and filter assertions.',
     tags: ['design', 'systems'],
-    sha: '82161147',
+    sha: '85932f28',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/82161147`,
-    model: null,
-    ide: null,
-    attributionSource: 'not-recorded',
+    ide: 'Google Antigravity IDE',
+    link: `${CHANGELOG_REPO}/commit/85932f28`,
+    attributionSource: 'commit-message',
     purpose:
       'Live Luma events schedule sync for mbr63@drexel.edu, 4-state attendance tracking (Going, Waitlisted, Submitted, Attended), dedicated Luma filter tab & 243 Vitest tests',
   },
@@ -4533,7 +4195,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/fdacada9`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'Luma Calendar ecosystem integration, dual consultation & community RSVP buttons in Contact, event ticket badges, and calendar widget action enhancements',
@@ -4546,11 +4207,10 @@ export const changelogEntries = [
     summary:
       'Synchronized the entire GitHub Operating View and portfolio telemetry with live GitHub metadata and activity signals. Updated live repository catalog (github-stats.json) reflecting 51 public repositories, 8 stars, 4 forks, and 8 followers with recent push activity for Hindai and mangeshrautarchive. Calibrated the 2D canvas and 3D contribution graphs fallback sample (github-contributions-graph.js) to verified 2026 total contributions (2,654 contributions). Synchronized public repository metrics across systems.html, systems-viz.js, and engineering-showcase-data.js from legacy counts to 51 public repos. Refreshed recent public commit streams in systems-viz.js with verified recent SHAs. Injected Sep 9, 2026 sitewide QA certification reminder into calendar.js, aligned WebMCP static hero stat fallback to 14 tools, and updated offline fallback repositories in github-projects.js.',
     tags: ['systems', 'performance'],
-    sha: 'e022e57e',
+    sha: '88474716',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/e022e57e`,
+    link: `${CHANGELOG_REPO}/commit/88474716`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'GitHub Operating View live sync, 2D/3D contribution graph calibration, calendar reminders & cross-surface telemetry',
@@ -4568,7 +4228,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/b2cf79965d11`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose: 'sitewide 100 lighthouse scores, wcag aa hierarchy and contrast remediation',
   },
@@ -4580,11 +4239,10 @@ export const changelogEntries = [
     summary:
       'Transformed the Travel Atlas sidebar (.travel-sidebar) into an Apple Maps-inspired interface, resolving heavy capsule clutter and reclaiming >200px of vertical height. Replaced 4 bloated stat cards with a unified Apple Segmented Metric Strip (4 Countries · 85 Cities · 90 Places · 29 Regions) featuring hairline dividers. Converted the rigid 2x2 country grid into a smooth, horizontal-scrolling pill track with Apple Blue active indicators. Consolidated 4 action buttons into a compact 1-row segmented control (Featured, Spotlight, Route, Reset). Refined the search field into an Apple squircle with transparent input embedding, and converted the heavy results box into an unobtrusive status caption line. Purged conflicting global card and capsule overrides across apple-cards-luxury-2026.css, sitewide-design-system.css, and theme-solid-surfaces.css, ensuring instant visibility for places without scrolling and maintaining zero horizontal overflow across all viewports.',
     tags: ['design', 'performance', 'systems'],
-    sha: '7f0f60d3',
+    sha: '349b23fc',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/7f0f60d3`,
+    link: `${CHANGELOG_REPO}/commit/349b23fc`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'Travel Atlas sidebar Apple Maps redesign & CSS architecture polish',
   },
@@ -4597,9 +4255,9 @@ export const changelogEntries = [
     summary:
       'Synchronized navigation chrome and secondary subnavbars across all 5 standalone surfaces (Systems, Monitor, Uses, Changelog, and Travel). Unified subpage navigation geometry tokens (--subpage-nav-top, --subpage-nav-height, --subpage-sticky-top, --subpage-body-pad-top) eliminating hero heading occlusion on initial load and sticky collisions on scroll. Transformed all secondary subnavbars (.systems-section-rail, .monitor-section-rail, .keynote-deck-nav, .changelog-toolbar) into Apple HIG and shadcn/ui segmented controls with centered fit-content pill geometry, frosted glass backdrops (backdrop-filter: blur(20px)), and vibrant Apple Blue gradient elevated active pills. Added dynamic IntersectionObserver scrollspy to monitor-page.js with smooth auto-centering tab scrolling and eliminated the 35% empty void on systems.html.',
     tags: ['design', 'systems', 'performance'],
-    sha: '018fbbed',
+    sha: '1c30f5a8',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/018fbbed`,
+    link: `${CHANGELOG_REPO}/commit/1c30f5a8`,
     model: 'Gemini 3.8 Flash',
     ide: 'Google Antigravity',
     attributionSource: 'commit-message',
@@ -4618,7 +4276,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/feafbe55`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose: 'Architecture best practices codification across docs, agent rules, and README',
   },
@@ -4634,7 +4291,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/9bf6d3e0`,
     model: null,
-    ide: null,
     attributionSource: 'not-recorded',
     purpose:
       'Cross-page layout upgrade, card decongestion, spatial rhythm calibration, and deduplication',
@@ -4649,9 +4305,9 @@ export const changelogEntries = [
     tags: ['systems', 'design', 'performance'],
     sha: 'b729c924',
     commitVerified: true,
+    ide: 'Google Antigravity IDE',
     link: `${CHANGELOG_REPO}/commit/b729c924`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'Repository README modernization, SVG geometry calibration, diagram text overlap elimination, and test metric synchronization',
@@ -4664,11 +4320,11 @@ export const changelogEntries = [
     summary:
       'Elevated repository README to industry-standard architecture documentation. Removed developer AI tooling matrix per user instruction, restructured sections to focus on full-stack architecture, zero-framework ESM philosophy, product surfaces, and quality gates. Re-engineered vector diagrams (system-architecture.svg, ci-cd-quality-pipeline.svg, assistme-multimodal-workflow.svg, dual-host-edge-topology.svg) to eliminate card text clipping, resolve Lighthouse score gauge overlap, expand card widths and heights, and synchronize automated test counts to 414 (239 Vitest + 175 pytest).',
     tags: ['systems', 'design', 'performance'],
-    sha: '4b1e0d4c',
+    sha: 'b729c924',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/4b1e0d4c`,
+    ide: 'Google Antigravity IDE',
+    link: `${CHANGELOG_REPO}/commit/b729c924`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'Repository README modernization, SVG geometry calibration, diagram text overlap elimination, and test metric synchronization',
@@ -4684,9 +4340,9 @@ export const changelogEntries = [
     tags: ['systems', 'design', 'performance'],
     sha: '12c84d1c',
     commitVerified: true,
+    ide: 'Google Antigravity IDE',
     link: `${CHANGELOG_REPO}/commit/12c84d1c`,
     model: 'Gemini 3.8 Flash + Claude Opus 4.6',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'Multi-agent cross-page audit discovery, relative navigation remediation, WhoBurnedMore telemetry reconciliation, and WCAG keyboard/ARIA pattern enforcement',
@@ -4720,7 +4376,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/775c36e7`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'Axe accessibility auditing, WCAG 1.4.1 inline link distinguishability, WCAG AAA contrast enforcement, and model/IDE changelog tracking - Quality gates: 239 Vitest unit tests, 175 Pytest API tests, Playwright 16/16 accessibility baseline, ESLint, Stylelint, Prettier, zero secrets verified',
@@ -4737,7 +4392,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/50960687`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'eliminate empty card voids, rebalance API docs, and integrate WhoBurnedMore telemetry',
@@ -4754,7 +4408,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/60385a6b`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose:
       'Responsive hero layout rhythm calibration, dropdown clearance geometry, and Playwright multi-display testing across Safari, Chrome, and Retina MacBook viewports',
@@ -4783,11 +4436,10 @@ export const changelogEntries = [
     summary:
       'Resolved Safari Start Page Favorites tile displaying third-party Ganesh artwork instead of the authentic portfolio logo. Root cause: host-level touch icon cache collision on mangeshraut712.github.io where subpath visits cached an un-scoped 192x192 icon over the portfolio. Fixed by adding apple-touch-icon-precomposed and explicit multi-size touch icons (180x180, 192x192, 512x512) across all 10 shell HTML pages and page generators, synchronizing host-root repo (mangeshraut712.github.io) with latest continuous Apple squircle brand assets, scoping subpath touch icon tags, and flushing local Touch Icons Cache. Active model: Gemini 3.8 Flash (High) — Safari Touch Icons Cache SQLite reverse-engineering and host-collision resolution.',
     tags: ['design', 'deploy'],
-    sha: '51e39ef3',
+    sha: '089cf72e',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/51e39ef3`,
+    link: `${CHANGELOG_REPO}/commit/089cf72e`,
     model: 'Gemini 3.8 Flash',
-    ide: null,
     attributionSource: 'commit-message',
     purpose: 'resolve Safari Favorites touch icon collision & sync Apple squircle assets',
   },
@@ -4803,7 +4455,6 @@ export const changelogEntries = [
     commitVerified: true,
     link: `${CHANGELOG_REPO}/commit/e0b067dc`,
     model: 'Claude Opus 4.6',
-    ide: null,
     attributionSource: 'commit-message',
     purpose: 'authentic artwork resolution & button clipping fix',
   },
@@ -4815,9 +4466,9 @@ export const changelogEntries = [
     summary:
       'Fixed serious WCAG 2.1 AA color contrast violation (2.02:1) on the system monitor dashboard by enforcing bold black text (#000000) on bright green (#30d158) resolve buttons in dark mode, elevating contrast to 10.36:1 (surpassing WCAG AAA 7:1 threshold). Synchronized Playwright accessibility suites to await dynamic event list rendering. Engineered with Gemini 3.8 Flash in Google Antigravity IDE (AGY).',
     tags: ['monitor', 'design', 'deploy'],
-    sha: '780d4285',
+    sha: '1e3272cc',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/780d4285`,
+    link: `${CHANGELOG_REPO}/commit/1e3272cc`,
   },
   {
     id: 'a3b60e53',
@@ -4900,9 +4551,10 @@ export const changelogEntries = [
     summary:
       'Conducted exhaustive sitewide audit across all 13 core pages and case studies (100/100 Apple HIG design score). Resolved null/undefined Object.keys runtime exception in monitor-page.js event handler. Standardized Apple SF Pro Display typography tokens on 404.css and offline pages. Calibrated mobile hero vertical fit in homepage-hero-polish.css and resume-dropdown.js to guarantee zero window shift when opening resume options. Synchronized Playwright E2E suites for WebMCP tool registrations and 1000x1000 ultra-high-res music artwork. Engineered with Gemini 3.8 Flash in Google Antigravity IDE; token metrics and LLM observability recorded.',
     tags: ['design', 'performance', 'mobile', 'apple-design', 'testing', 'monitor', 'assistme'],
-    sha: 'a1096d1c',
+    sha: 'ea7c87c7',
     commitVerified: true,
-    link: `${CHANGELOG_REPO}/commit/a1096d1c`,
+    ide: 'Google Antigravity IDE',
+    link: `${CHANGELOG_REPO}/commit/ea7c87c7`,
   },
   {
     id: 'b712c9a4',
@@ -5423,6 +5075,8 @@ export const changelogEntries = [
     tags: ['release', 'design', 'calendar', 'typography', 'solid-surfaces', 'dark-mode', 'ui'],
     sha: '8370a7b1be28',
     commitVerified: true,
+    model: 'Gemini 2.5 Pro',
+    attributionSource: 'commit-message',
     link: `${CHANGELOG_REPO}/commit/8370a7b1be28`,
   },
   {
@@ -5687,6 +5341,9 @@ export const changelogEntries = [
     tags: ['design', 'systems', 'performance'],
     sha: 'f976a0e45a56',
     commitVerified: true,
+    model: 'Gemini 2.5 Pro',
+    reasoning: 'Extended Thinking',
+    attributionSource: 'commit-message',
     link: `${CHANGELOG_REPO}/commit/f976a0e45a56`,
   },
   {
@@ -5700,6 +5357,9 @@ export const changelogEntries = [
     tags: ['design', 'performance', 'systems'],
     sha: '55931be13c56',
     commitVerified: true,
+    model: 'Gemini 2.5 Pro',
+    reasoning: 'Extended Thinking',
+    attributionSource: 'commit-message',
     link: `${CHANGELOG_REPO}/commit/55931be13c56`,
   },
   {
@@ -5904,6 +5564,8 @@ export const changelogEntries = [
     tags: ['api', 'deploy', 'design'],
     sha: '222f1dca0de4',
     commitVerified: true,
+    model: 'Gemini 2.5 Pro',
+    attributionSource: 'commit-message',
   },
   {
     id: '8b01a779',
@@ -5948,6 +5610,8 @@ export const changelogEntries = [
     tags: ['design', 'fix', 'polish'],
     sha: '26fddaa9602b',
     commitVerified: true,
+    model: 'Gemini 2.5 Pro',
+    attributionSource: 'commit-message',
   },
   {
     id: 'f3a819c4',
@@ -5982,6 +5646,8 @@ export const changelogEntries = [
     tags: ['design', 'performance'],
     sha: '297e2ef8ffac',
     commitVerified: true,
+    model: 'Gemini 2.5 Pro',
+    attributionSource: 'commit-message',
   },
   {
     id: '7c93e410',
@@ -6186,6 +5852,8 @@ export const changelogEntries = [
     tags: ['design', 'ai', 'performance', 'research'],
     sha: '7642a09e59bb',
     commitVerified: true,
+    model: 'Gemini 2.5 Pro',
+    attributionSource: 'commit-message',
   },
   {
     id: 'a71e892c',

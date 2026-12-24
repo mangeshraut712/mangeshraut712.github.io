@@ -1771,8 +1771,7 @@ body.travel-body .travel-sidebar__header h1 {
 }
 
 body.systems-page .systems-hero-lead,
-body.uses-page .uses-hero-lead,
-body.changelog-page .changelog-hero-lead {
+body.uses-page .uses-hero-lead {
   font-size: 0.95rem !important;
   line-height: 1.48 !important;
   color: #6e6e73 !important;
@@ -1781,8 +1780,7 @@ body.changelog-page .changelog-hero-lead {
 }
 
 html.dark body.systems-page .systems-hero-lead,
-html.dark body.uses-page .uses-hero-lead,
-html.dark body.changelog-page .changelog-hero-lead {
+html.dark body.uses-page .uses-hero-lead {
   color: #8b949e !important;
 }
 

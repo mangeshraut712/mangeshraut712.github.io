@@ -30,15 +30,6 @@ const TYPE_LABELS = {
 
 const FILTER_LABELS = { release: 'Releases', improvement: 'Improvements', fix: 'Fixes' };
 
-const TYPE_ICONS = {
-  all: 'fa-globe',
-  release: 'fa-wand-magic-sparkles',
-  improvement: 'fa-file-lines',
-  fix: 'fa-wrench',
-  retired: 'fa-triangle-exclamation',
-};
-
-const shortMonth = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
 const fullMonth = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   year: 'numeric',
@@ -68,9 +59,7 @@ function formatTimelineDate(iso) {
   const date = parseDate(iso);
   if (!date) return { month: 'Unknown', eyebrow: iso };
   const month = fullMonth.format(date);
-  const mon = shortMonth.format(date).toUpperCase();
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  return { month, eyebrow: `${mon}.${day}` };
+  return { month, eyebrow: formatDay(iso) };
 }
 
 function monthSlug(label) {
@@ -110,20 +99,16 @@ function syncFiltersPanel() {
   panel.classList.toggle('is-open', state.filtersOpen);
   toggle.setAttribute('aria-expanded', state.filtersOpen ? 'true' : 'false');
   toggle.classList.toggle('is-active', state.filtersOpen || state.tag !== 'all');
-  const count = state.tag === 'all' ? 0 : 1;
-  toggle.innerHTML = `<i class="fas fa-filter" aria-hidden="true"></i><span>Filters${count ? ` (${count})` : ''}</span><i class="fas fa-chevron-down changelog-filter-chevron" aria-hidden="true"></i>`;
+  const label = areaLabels.get(state.tag) || 'Filters';
+  toggle.innerHTML = `<i class="fas fa-filter" aria-hidden="true"></i><span>${escapeHtml(label)}</span><i class="fas fa-chevron-down changelog-filter-chevron" aria-hidden="true"></i>`;
 }
 
 function renderMeta() {
   const updated = document.getElementById('changelog-updated');
-  const count = document.getElementById('changelog-count');
   const iso = getChangelogUpdatedAt();
   if (updated && iso) {
     updated.textContent = `Updated ${formatDay(iso)}`;
     updated.setAttribute('datetime', iso);
-  }
-  if (count) {
-    count.textContent = `${changelogEntries.length} updates`;
   }
 }
 
@@ -132,7 +117,6 @@ function renderTypeFilters() {
   if (!el) return;
   el.innerHTML = CHANGELOG_TYPES.map(type => {
     const active = state.type === type.id ? ' is-active' : '';
-    const icon = TYPE_ICONS[type.id] || 'fa-circle';
     const label = FILTER_LABELS[type.id] || type.label;
     return `
       <button
@@ -141,7 +125,6 @@ function renderTypeFilters() {
         data-type="${escapeHtml(type.id)}"
         aria-pressed="${state.type === type.id ? 'true' : 'false'}"
       >
-        <i class="fas ${escapeHtml(icon)}" aria-hidden="true"></i>
         <span>${escapeHtml(label)}</span>
       </button>`;
   }).join('');
@@ -197,34 +180,38 @@ function renderEntry(entry, eyebrow) {
   const titleInner = commitUrl
     ? `<a class="changelog-entry__title-link" href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayTitle)}</a>`
     : escapeHtml(displayTitle);
-  const typeLabel = (TYPE_LABELS[entry.type] || entry.type).toUpperCase();
-  const recorded = value =>
-    value && !/^(unavailable|not recorded|unknown)$/i.test(value) ? value : '';
-  const ide = recorded(entry.ide);
-  const model = recorded(entry.model);
-  const byline = [ide, model].filter(Boolean).join(' · ');
+  const typeLabel = TYPE_LABELS[entry.type] || entry.type;
+  const credits = [
+    [entry.model === 'GPT-6' ? 'Model family' : 'Model', entry.model],
+    ['Tool', entry.ide],
+  ].filter(([, value]) => value);
+  const source =
+    {
+      session: 'Coding session',
+      'commit-message': 'Commit message',
+    }[entry.attributionSource] || 'Project record';
   const attribution = [
-    ['IDE or coding tool', ide || 'Not recorded'],
-    ['Model', model || 'Not recorded'],
-    ['Reasoning mode', recorded(entry.reasoning)],
-    ['Token usage', recorded(entry.usage)],
+    ['Reasoning', entry.reasoning],
+    ['CLI', entry.cli],
+    ['MCP', entry.mcp],
+    ['Credit source', (credits.length || entry.cli || entry.mcp) && source],
+    ['Token usage', entry.usage],
     ['Purpose', entry.purpose],
   ].filter(([, value]) => value);
-  const attributionNote = byline
-    ? entry.attributionSource === 'commit-message'
-      ? 'Credits from the commit message.'
-      : 'Credits from the project record.'
-    : '';
+  const fields = pairs =>
+    pairs
+      .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`)
+      .join('');
   return `
     <article class="changelog-entry" data-type="${escapeHtml(entry.type)}" data-area="${escapeHtml(areas[0])}" data-areas="${escapeHtml(areas.join(' '))}" data-id="${escapeHtml(entry.id)}">
       <div class="changelog-entry__meta">
         <time datetime="${escapeHtml(entry.date)}">${escapeHtml(eyebrow)}</time>
-        <span class="changelog-entry__badge">${escapeHtml(typeLabel)}</span>
-        ${byline ? `<span class="change-credit">${escapeHtml(byline)}</span>` : ''}
+        <span class="changelog-entry__type">${escapeHtml(typeLabel)}</span>
+        ${area ? `<span class="changelog-entry__area">${escapeHtml(area)}</span>` : ''}
       </div>
       <div class="changelog-entry__main">
         <h3 class="changelog-entry__title">${titleInner}</h3>
-        ${area ? `<p class="changelog-entry__area">${escapeHtml(area)}</p>` : ''}
+        ${credits.length ? `<dl class="change-credit">${fields(credits)}</dl>` : ''}
       </div>
       ${
         entry.summary
@@ -237,8 +224,7 @@ function renderEntry(entry, eyebrow) {
           <div class="changelog-entry__details-content">
             ${detailTitle ? `<h4 class="changelog-entry__detail-title">${escapeHtml(detailTitle)}</h4>` : ''}
             <p class="changelog-entry__summary">${escapeHtml(entry.summary)}</p>
-            ${attribution.length ? `<dl class="changelog-entry__attribution">${attribution.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
-            ${attributionNote ? `<p class="changelog-entry__provenance">${escapeHtml(attributionNote)}</p>` : ''}
+            ${attribution.length ? `<dl class="changelog-entry__attribution">${fields(attribution)}</dl>` : ''}
             ${entry.verificationNote ? `<p class="changelog-entry__provenance">${escapeHtml(entry.verificationNote)}</p>` : ''}
             ${commitUrl ? `<a class="changelog-entry__commit" href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer">View commit ${escapeHtml(entry.sha.slice(0, 8))} <span aria-hidden="true">↗</span></a>` : ''}
           </div>
@@ -292,6 +278,10 @@ function renderTimeline() {
         entry.sha,
         entry.model,
         entry.ide,
+        entry.cli,
+        entry.mcp,
+        entry.reasoning,
+        entry.model?.toLowerCase().replaceAll(' ', '-'),
         entry.purpose,
         entry.date,
         month,
@@ -327,7 +317,21 @@ function updateResults(root, count) {
 }
 
 let pending;
+function syncLocation() {
+  const url = new URL(location.href);
+  for (const [key, value] of [
+    ['q', state.query],
+    ['type', state.type],
+    ['area', state.tag],
+  ]) {
+    if (value && (key === 'q' || value !== 'all')) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
 function filterTimeline() {
+  syncLocation();
   clearTimeout(pending);
   if (state.query || state.type !== 'all' || state.tag !== 'all') expandMonths();
   else
@@ -486,16 +490,24 @@ function bindEvents() {
   });
 }
 
-export function initChangelogPage() {
-  state.query = '';
-  state.type = 'all';
-  state.tag = 'all';
+function restoreFilters() {
+  const params = new URLSearchParams(location.search);
+  state.query = params.get('q')?.trim() || '';
+  state.type = CHANGELOG_TYPES.find(item => item.id === params.get('type'))?.id || 'all';
+  state.tag = CHANGELOG_TAGS.find(item => item.id === params.get('area'))?.id || 'all';
   state.filtersOpen = false;
-  renderMeta();
+  document.getElementById('changelog-search').value = state.query;
   renderTypeFilters();
   renderTagFilters();
   syncFiltersPanel();
+  filterTimeline();
+}
+
+export function initChangelogPage() {
+  renderMeta();
   renderTimeline();
+  restoreFilters();
+  window.addEventListener('popstate', restoreFilters);
   bindEvents();
 }
 

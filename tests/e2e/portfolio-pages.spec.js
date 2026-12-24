@@ -66,8 +66,8 @@ test.describe('portfolio page navigation', () => {
     }
     await expect(page.locator('.changelog-entry:visible')).toHaveCount(1);
     await entry.locator('summary').click();
-    await expect(entry.locator('dl')).toContainText('Codex desktop');
-    await expect(entry.locator('dl')).toContainText('GPT-6');
+    await expect(entry.locator('.change-credit')).toContainText('Codex Desktop');
+    await expect(entry.locator('.change-credit')).toContainText('GPT-6');
     await expect(entry.locator('.changelog-entry__commit')).toHaveAttribute(
       'href',
       /commit\/6f23aea6/
@@ -75,4 +75,32 @@ test.describe('portfolio page navigation', () => {
     await page.locator('#changelog-reset').click();
     await expect(input).toHaveValue('');
   });
+});
+
+test('Changelog credits distinguish session settings from a recorded family', async ({ page }) => {
+  await gotoSite(page, '/changelog.html?area=design&type=fix&q=gpt-6.3-astra+medium+cli');
+  const search = page.locator('#changelog-search');
+  await expect(search).toHaveValue('gpt-6.3-astra medium cli');
+  const entry = page.locator('[data-id="85b74516"]');
+  await expect(entry.locator('.change-credit')).toContainText('GPT-6.3 Astra');
+  await expect(entry.locator('.change-credit')).toContainText('Codex Desktop');
+  await entry.locator('summary').click();
+  const details = entry.locator('.changelog-entry__attribution');
+  await expect(details).toContainText('Medium');
+  await expect(details).toContainText('GitHub CLI');
+  await expect(details).toContainText('Coding session');
+  await expect(entry.locator('.changelog-entry__commit')).toHaveAttribute(
+    'href',
+    'https://github.com/mangeshraut712/mangeshraut712.github.io/commit/85b74516'
+  );
+  await page.locator('#changelog-reset').click();
+  await expect(page).not.toHaveURL(/\?/);
+  await search.fill('f9a1dcf9');
+  await expect(page.locator('.changelog-entry')).toHaveCount(2);
+  await expect(page).toHaveURL(/q=f9a1dcf9/);
+  await page.reload();
+  await expect(page.locator('.changelog-entry')).toHaveCount(2);
+  await expect(page.locator('.change-credit').first()).toContainText('GPT-6.3 Astra');
+  await expect(page.locator('.change-credit').last()).toContainText('Model family');
+  await expect(page.locator('.change-credit').last()).not.toContainText('Astra');
 });
