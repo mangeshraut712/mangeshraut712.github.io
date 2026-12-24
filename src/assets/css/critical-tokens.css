@@ -167,21 +167,6 @@ html.dark body #projects button.project-lens-chip.active * {
   -webkit-text-fill-color: inherit !important;
 }
 
-html body #engineering a.engineering-open-btn,
-html.dark body #engineering a.engineering-open-btn {
-  background: #0071e3 !important;
-  background-color: #0071e3 !important;
-  border-color: #0071e3 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-html body #engineering a.engineering-open-btn *,
-html.dark body #engineering a.engineering-open-btn * {
-  color: inherit !important;
-  -webkit-text-fill-color: inherit !important;
-}
-
 /* Blocking WCAG AA locks for controls audited before deferred CSS finishes. */
 html body #contact button#contact-chatbot-cta.contact-assistme-btn,
 html.dark body #contact button#contact-chatbot-cta.contact-assistme-btn {

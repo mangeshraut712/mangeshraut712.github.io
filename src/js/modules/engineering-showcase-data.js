@@ -1,8 +1,3 @@
-/**
- * Engineering Evidence — data for systems.html & homepage teaser
- * Inspired by evidence-first hiring: build, ship, think, taste.
- */
-
 import {
   formatDeployLighthouseGate,
   LIGHTHOUSE_DEPLOY_GATES,
@@ -10,7 +5,6 @@ import {
   usesStack,
   WEBMCP_TOOL_COUNT,
 } from '../data/portfolio-public-data.js';
-import { BLOG_POST_COUNT } from '../data/blog-catalog-summary.js';
 import { BRAND_TAGLINE, portfolioCaseStudy } from './case-studies-data.js';
 import { whoburnedmoreProfile } from '../data/whoburnedmore-data.js';
 
@@ -18,89 +12,6 @@ export { portfolioCaseStudy, BRAND_TAGLINE, usesStack, whoburnedmoreProfile };
 
 const deployLighthouse = formatDeployLighthouseGate();
 const mobileGate = LIGHTHOUSE_DEPLOY_GATES.mobile;
-
-export const publicEvidenceStatement =
-  'The Lighthouse scores below are deployment targets. Live performance varies by device and connection.';
-
-export const heroLead =
-  'Follow a request from the browser to the edge, explore the tradeoffs behind AssistMe, and see how I test and monitor the site.';
-
-export const heroStats = [
-  {
-    value: String(mobileGate.performance),
-    unit: '/100',
-    label: 'Performance target',
-    href: '#production',
-  },
-  { value: String(WEBMCP_TOOL_COUNT), unit: '', label: 'WebMCP tools', href: '#architecture' },
-  {
-    value: whoburnedmoreProfile.lifetimeBurn,
-    unit: '',
-    label: 'WhoBurnedMore tokens',
-    href: '#tokenization',
-  },
-  { value: String(BLOG_POST_COUNT), unit: '', label: 'Technical articles', href: '#writing' },
-  { value: '—', unit: '', label: 'Public repositories', href: '#open-source' },
-  { value: 'Live', unit: '', label: 'Production monitor', href: 'monitor.html' },
-];
-
-export const builderProfile = {
-  title: 'Builder profile',
-  lead: 'Software development engineer',
-  bullets: [
-    'MS Computer Science — Drexel University',
-    'Building production AI products, agentic workflows, developer infrastructure, and modern web systems.',
-  ],
-  anchor: 'builder-profile',
-};
-
-export const buildCapabilities = {
-  title: 'What I build',
-  items: [
-    'AI Products',
-    'Agentic Systems',
-    'Full Stack Applications',
-    'RAG Pipelines',
-    'Developer Tools',
-    'System monitors',
-    'Production APIs',
-    'Design Systems',
-  ],
-  anchor: 'build-capabilities',
-};
-
-export const hiringEvidence = [
-  {
-    id: 'build',
-    question: 'Can this person build?',
-    answer: `${WEBMCP_TOOL_COUNT} WebMCP tools, dual-host portfolio, public monitor, and case studies with architecture diagrams — all in production.`,
-    href: '#projects',
-    anchor: 'evidence-build',
-  },
-  {
-    id: 'ship',
-    question: 'Can this person ship?',
-    answer: `${deployLighthouse} Lighthouse deploy CI gate (dist homepage), automatic deployments, live telemetry, and enterprise analytics with measured 40% latency reduction.`,
-    href: '#production',
-    anchor: 'evidence-ship',
-  },
-  {
-    id: 'think',
-    question: 'Can this person think?',
-    answer:
-      'Documented tradeoffs, rejected architectures, and failures — not just shipped features.',
-    href: '#experiments',
-    anchor: 'evidence-think',
-  },
-  {
-    id: 'taste',
-    question: 'Can I trust their engineering taste?',
-    answer:
-      'Local-first actions, model routing over lock-in, and reliability gates before novelty.',
-    href: '#architecture',
-    anchor: 'evidence-taste',
-  },
-];
 
 export const productionSnapshot = [
   { label: 'Current deployment', value: '—', liveKey: 'health' },
@@ -442,36 +353,4 @@ export const caseStudyFlowSteps = [
   { key: 'improvements', label: 'Failures' },
   { key: 'results', label: 'Lessons' },
   { key: 'resultSummary', label: 'Result' },
-];
-
-/** Homepage engineering evidence Q&A cards (outside the metrics overview) */
-export const evidenceCards = [
-  {
-    id: 'who',
-    question: 'Who are you?',
-    answer:
-      'Software developer and engineer — MS Computer Science at Drexel, building production AI products, agentic workflows, and modern web systems.',
-    href: 'systems.html#builder-profile',
-  },
-  {
-    id: 'built',
-    question: 'What have you built?',
-    answer:
-      'AI products, agentic systems, full-stack apps, RAG pipelines, developer tools, system monitors, production APIs, and design systems — all with public case studies.',
-    href: 'systems.html#projects',
-  },
-  {
-    id: 'exceptional',
-    question: 'Why are you exceptional?',
-    answer:
-      'Evidence over claims: measured benchmarks, documented tradeoffs, rejected architectures, and production telemetry — not template portfolios or generated descriptions.',
-    href: 'systems.html#evidence',
-  },
-  {
-    id: 'proof',
-    question: 'Where is the proof?',
-    answer:
-      'Open the engineering notebook — architecture diagrams, live monitor, open source, failures, and technical writing with links to repos and demos.',
-    href: 'systems.html',
-  },
 ];

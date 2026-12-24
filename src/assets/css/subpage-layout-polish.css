@@ -165,36 +165,6 @@ body.uses-page .systems-keynote-hero h1 {
   max-width: 28ch;
 }
 
-body.systems-page .systems-hero-lead--stack {
-  min-height: 0;
-}
-
-body.systems-page .systems-hero-stats {
-  margin-top: 1rem !important;
-}
-
-body.systems-page .systems-hero-stat-value {
-  white-space: nowrap !important;
-  font-variant-numeric: tabular-nums !important;
-  font-size: clamp(1.05rem, 2.2vw, 1.38rem) !important;
-  line-height: 1.15 !important;
-}
-
-body.systems-page .systems-hero-stat-value--long {
-  font-size: clamp(0.65rem, 3.3vw, 1.38rem) !important;
-}
-
-@media (max-width: 768px) {
-  body.systems-page .systems-hero-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.65rem !important;
-  }
-
-  body.systems-page .systems-hero-stat:first-child {
-    grid-column: auto !important;
-  }
-}
-
 /* Section cards — generous Apple HIG breathing room */
 body.systems-page .systems-keynote-section {
   gap: clamp(1.25rem, 2.5vw, 1.75rem);
@@ -247,17 +217,6 @@ body.systems-page .systems-evidence-card {
   height: 100%;
   box-sizing: border-box;
   padding: clamp(1.25rem, 2vw, 1.6rem);
-}
-
-/* When only a few overview cards, prefer half-width pairs on desktop */
-@media (min-width: 900px) {
-  body.systems-page
-    .systems-evidence-grid
-    > .systems-evidence-card:not(.systems-evidence-card--featured):not(
-      .systems-evidence-card--proof
-    ) {
-    grid-column: span 6;
-  }
 }
 
 body.systems-page .systems-metrics-grid,
@@ -1552,14 +1511,6 @@ body.offline-page .offline-destinations a:focus-visible {
   body.systems-page .systems-decision-grid,
   body.systems-page .systems-failure-grid {
     grid-template-columns: 1fr !important;
-  }
-
-  body.systems-page
-    .systems-evidence-grid
-    > .systems-evidence-card:not(.systems-evidence-card--featured):not(
-      .systems-evidence-card--proof
-    ) {
-    grid-column: span 12;
   }
 
   body.systems-page .systems-section-rail,

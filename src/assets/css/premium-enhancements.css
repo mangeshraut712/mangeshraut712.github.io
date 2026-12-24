@@ -1605,7 +1605,6 @@ html.dark .project-action-btn:not(.btn-primary):not(.btn-demo):hover * {
 /* --- TIER 4: DISCLOSURE / PREVIEW / VIEW MORE BUTTONS --- */
 .section-preview-btn,
 .skills-radar-toggle-btn,
-.arch-tree-toggle-btn,
 .projects-expand-btn,
 .projects-view-all-btn,
 .engineering-open-btn,
@@ -1636,7 +1635,6 @@ html.dark .project-action-btn:not(.btn-primary):not(.btn-demo):hover * {
 
 html:not(.dark) .section-preview-btn,
 html:not(.dark) .skills-radar-toggle-btn,
-html:not(.dark) .arch-tree-toggle-btn,
 html:not(.dark) .projects-expand-btn,
 html:not(.dark) .projects-view-all-btn,
 html:not(.dark) .engineering-open-btn,
@@ -1658,7 +1656,6 @@ html:not(.dark) .uses-view-more-btn {
 
 html:not(.dark) .section-preview-btn *,
 html:not(.dark) .skills-radar-toggle-btn *,
-html:not(.dark) .arch-tree-toggle-btn *,
 html:not(.dark) .projects-expand-btn *,
 html:not(.dark) .projects-view-all-btn *,
 html:not(.dark) .engineering-open-btn *,
@@ -1675,7 +1672,6 @@ html:not(.dark) .uses-view-more-btn * {
 
 html.dark .section-preview-btn,
 html.dark .skills-radar-toggle-btn,
-html.dark .arch-tree-toggle-btn,
 html.dark .projects-expand-btn,
 html.dark .projects-view-all-btn,
 html.dark .blog-view-more-btn,
@@ -1695,7 +1691,6 @@ html.dark .uses-view-more-btn {
 
 html.dark .section-preview-btn *,
 html.dark .skills-radar-toggle-btn *,
-html.dark .arch-tree-toggle-btn *,
 html.dark .projects-expand-btn *,
 html.dark .projects-view-all-btn *,
 html.dark .engineering-open-btn *,
@@ -1712,7 +1707,6 @@ html.dark .uses-view-more-btn * {
 @media (hover: hover) and (pointer: fine) {
   html:is(:not(.dark), .dark) .section-preview-btn:hover,
   html:is(:not(.dark), .dark) .skills-radar-toggle-btn:hover,
-  html:is(:not(.dark), .dark) .arch-tree-toggle-btn:hover,
   html:is(:not(.dark), .dark) .projects-expand-btn:hover,
   html:is(:not(.dark), .dark) .projects-view-all-btn:hover,
   html:is(:not(.dark), .dark) .engineering-open-btn:hover,
@@ -1733,7 +1727,6 @@ html.dark .uses-view-more-btn * {
 
   html:is(:not(.dark), .dark) .section-preview-btn:hover *,
   html:is(:not(.dark), .dark) .skills-radar-toggle-btn:hover *,
-  html:is(:not(.dark), .dark) .arch-tree-toggle-btn:hover *,
   html:is(:not(.dark), .dark) .projects-expand-btn:hover *,
   html:is(:not(.dark), .dark) .projects-view-all-btn:hover *,
   html:is(:not(.dark), .dark) .engineering-open-btn:hover *,

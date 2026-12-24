@@ -1,22 +1,65 @@
 import { test, expect } from './helpers/isolated-test.js';
 import { gotoSite } from './helpers/site.js';
 
-test('systems hero score fits its card on narrow phones', async ({ page }) => {
-  for (const width of [320, 375]) {
+test('Systems overview cards use the full width on phones', async ({ page }) => {
+  await gotoSite(page, '/systems.html');
+  const grid = page.locator('#systems-overview-grid');
+  await expect(grid.locator('article')).toHaveCount(2);
+  for (const width of [320, 375, 390, 600, 1280]) {
     await page.setViewportSize({ width, height: 812 });
-    await gotoSite(page, '/systems.html');
-    const fits = await page
-      .locator('.systems-hero-stat-value')
-      .first()
-      .evaluate(element => {
-        const parent = element.parentElement;
-        const style = getComputedStyle(parent);
-        const available =
-          parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-        return element.getBoundingClientRect().width <= available + 1;
-      });
-    expect(fits, `hero score overflow at ${width}px`).toBe(true);
+    await expect
+      .poll(() =>
+        grid.evaluate(node => {
+          const cards = Array.from(node.children, child => child.getBoundingClientRect());
+          const [first, second] = cards;
+          const stacked = second.top >= first.bottom;
+          const bounds = node.getBoundingClientRect();
+          return (
+            cards.every(
+              card =>
+                card.left >= bounds.left - 1 &&
+                card.right <= bounds.right + 1 &&
+                (!stacked || card.width >= bounds.width - 2)
+            ) &&
+            Math.abs(first.width - second.width) < 2 &&
+            (innerWidth >= 600 || stacked)
+          );
+        })
+      )
+      .toBe(true);
   }
+});
+
+test('Systems preview links stay aligned and reflect the current section', async ({ page }) => {
+  await page.setViewportSize({ width: 1512, height: 860 });
+  await gotoSite(page, '/#engineering');
+  const section = page.locator('#engineering');
+  const rows = section.locator('.systems-links > *');
+  await expect(rows).toHaveCount(4);
+  await expect(section.locator('h2')).toBeInViewport();
+  const active = page.locator('#global-nav .nav-link.active');
+  await expect(active).toHaveText('Systems');
+  await expect(active).toHaveAttribute('href', 'systems.html');
+  await expect(
+    section.locator('.engineering-metric-item, .engineering-public-statement')
+  ).toHaveCount(0);
+  for (const width of [1512, 390, 320]) {
+    await page.setViewportSize({ width, height: 860 });
+    const aligned = await rows.evaluateAll(items =>
+      items.every(
+        item =>
+          item.clientWidth === item.parentElement.clientWidth &&
+          item.scrollWidth <= item.clientWidth + 1
+      )
+    );
+    expect(aligned).toBe(true);
+  }
+  const toggle = section.locator('#arch-tree-toggle-btn');
+  await toggle.click();
+  await expect(section.locator('#architecture-tree-container')).toBeVisible();
+  await expect(toggle.locator('.diagram-hide')).toBeVisible();
+  await toggle.press('Enter');
+  await expect(section.locator('#architecture-tree-container')).toBeHidden();
 });
 
 test('systems performance tile describes the audit gate without invented metrics', async ({
@@ -26,6 +69,13 @@ test('systems performance tile describes the audit gate without invented metrics
   await gotoSite(page, '/systems.html');
   const tile = page.locator('#systems-telemetry-bento [data-tile="performance"]');
   await tile.scrollIntoViewIfNeeded();
+  const panels = page.locator('#systems-metrics-grid');
+  await expect(panels.locator('.systems-metric-panel')).toHaveCount(4);
+  expect(
+    await panels.evaluate(grid =>
+      [...grid.children].every(panel => panel.offsetWidth >= grid.clientWidth - 2)
+    )
+  ).toBe(true);
   await expect(tile.locator('.systems-tile-metric')).toHaveText('100/100/100/100');
   await expect(tile.locator('.systems-tile-foot')).toContainText('audit mode');
   const fits = await tile.locator('.systems-tile-metric').evaluate(element => {

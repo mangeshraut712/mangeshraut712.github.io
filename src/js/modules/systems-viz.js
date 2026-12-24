@@ -242,12 +242,9 @@ export function renderOpenSourcePanel() {
     <div class="systems-metric-panel-head">
       <div>
         <h3 class="systems-metric-panel-title">${escapeHtml(openSourceActivity.label)}</h3>
-        <p class="systems-oss-stars-badge"><i class="fas fa-code-branch text-accent-blue" aria-hidden="true"></i> <strong id="systems-public-repo-count">Public repositories</strong> across systems, AI and web platforms</p>
       </div>
-      <a class="systems-tile-link" href="${escapeHtml(openSourceActivity.repoUrl)}" target="_blank" rel="noopener noreferrer">GitHub Profile →</a>
+      <a class="systems-tile-link" href="${escapeHtml(openSourceActivity.repoUrl)}" target="_blank" rel="noopener noreferrer">View GitHub profile</a>
     </div>
-    <p>Explore repository activity, contribution history and project details in the portfolio’s GitHub Operating View.</p>
-    <a class="systems-tile-link" href="index.html#projects">Explore GitHub Operating View →</a>
-    <p class="systems-metric-live-note" id="oss-live-note">Checking the public GitHub profile…</p>
+    <a class="systems-tile-link" href="index.html#projects">View projects</a>
   </article>`;
 }

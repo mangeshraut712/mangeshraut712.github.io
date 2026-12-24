@@ -9,7 +9,7 @@ test('visible button and contact labels are part of their accessible names', asy
     .analyze();
   expect(results.violations).toEqual([]);
   await expect(page.getByRole('button', { name: 'View Competency Matrix & Radar' })).toBeAttached();
-  await expect(
-    page.getByRole('button', { name: 'View System Topology & Pipeline' })
-  ).toBeAttached();
+  const summary = page.locator('summary#arch-tree-toggle-btn');
+  await expect(summary.locator('.diagram-show')).toHaveText('Show architecture diagram');
+  await expect(summary.locator('.diagram-hide')).toBeHidden();
 });

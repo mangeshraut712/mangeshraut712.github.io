@@ -441,63 +441,6 @@ html.dark .systems-eyebrow {
   color: var(--systems-muted);
 }
 
-.systems-hero-lead--stack {
-  display: grid;
-  gap: 0.35rem;
-  min-height: 4.5rem;
-}
-
-.systems-hero-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  container-type: inline-size;
-  gap: 0.65rem;
-  margin: 1.75rem auto 0;
-  max-width: 720px;
-  width: 100%;
-}
-
-@supports (grid-template-rows: masonry) {
-  .systems-hero-stats {
-    grid-template-rows: masonry;
-    align-items: start;
-  }
-}
-
-.systems-hero-stat {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.85rem 0.75rem;
-  border-radius: 16px;
-  text-align: center;
-  text-decoration: none;
-  color: inherit;
-  border: 1px solid var(--ui-border);
-  background: #ffffff;
-}
-
-html.dark .systems-hero-stat {
-  border-color: var(--ui-border);
-  background: #000000;
-}
-
-.systems-hero-stat-value {
-  font-size: 1.35rem;
-  font-weight: var(--ui-weight-medium);
-  line-height: 1.1;
-}
-
-.systems-hero-stat-label {
-  font-size: 0.72rem;
-  color: var(--systems-muted);
-}
-
-@media (width <= 900px) {
-  .systems-hero-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (width <= 640px) {
   .monitor-page-nav {
     display: grid;
@@ -560,14 +503,5 @@ html.dark .systems-hero-stat {
 
   .systems-shell {
     width: 100%;
-  }
-
-  .systems-hero-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
-  }
-
-  .systems-hero-stat:first-child {
-    grid-column: 1 / -1;
   }
 }

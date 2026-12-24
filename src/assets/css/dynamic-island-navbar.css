@@ -22,7 +22,6 @@
   --island-link-color-active: #000;
   --island-link-color-hover: #0071e3;
   --island-link-underline: #0071e3;
-  --island-link-active-bg: rgba(0, 113, 227, 0.1);
   --island-control-size: 34px;
   --island-control-size-compact: 30px;
   --island-control-icon-size: 15px;
@@ -73,7 +72,6 @@ html.dark .global-nav.dynamic-island {
   --island-link-color-active: #fff;
   --island-link-color-hover: #4ea1ff;
   --island-link-underline: #4ea1ff;
-  --island-link-active-bg: rgba(78, 161, 255, 0.2);
   --island-control-color: rgba(255, 255, 255, 0.94);
   --island-control-border: var(--ui-control-border);
   --island-control-bg: rgba(255, 255, 255, 0);
@@ -277,7 +275,6 @@ html.dark #global-nav.global-nav.dynamic-island .nav-link {
 .global-nav.dynamic-island .nav-link.active {
   color: var(--island-link-color-active) !important;
   font-weight: var(--ui-weight-medium) !important;
-  background: var(--island-link-active-bg);
   padding-inline: 10px !important;
 }
 

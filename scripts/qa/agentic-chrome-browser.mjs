@@ -102,7 +102,7 @@ async function runAgenticChromeSession() {
 
   const archBtn = page.locator('#arch-tree-toggle-btn');
   if (await archBtn.isVisible()) {
-    logStep('Arch Tree Toggle', 'Clicking View System Topology & Pipeline button');
+    logStep('Arch Tree Toggle', 'Clicking Show architecture diagram');
     await archBtn.click();
     await page.waitForTimeout(800);
     await page.screenshot({

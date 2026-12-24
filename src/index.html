@@ -1379,7 +1379,7 @@ html.dark #home .hero-name-text {
   <link rel="stylesheet" data-href="assets/css/premium-enhancements.css?v=20260716aa" data-lazy-style-key="motion" />
   <link rel="stylesheet" data-href="assets/css/birthday-celebration.css?v=20260716aa" data-lazy-style-key="birthday" />
   <link rel="stylesheet" data-href="assets/css/projects-showcase-2026.css?v=20260729sync1" data-lazy-style-key="projects" />
-  <link rel="stylesheet" data-href="assets/css/engineering-showcase.css?v=20260716aa" data-lazy-style-key="engineering" />
+
   <link rel="stylesheet" data-href="assets/css/share-widget.css?v=20260719ui2" data-lazy-style-key="share" />
   <link rel="stylesheet" data-href="assets/css/health-widget.css?v=20260826cache1" data-lazy-style-key="currently" />
 
@@ -1493,7 +1493,7 @@ html.dark #home .hero-name-text {
         <a href="#debug-runner-section" class="nav-link">Game</a>
         <!-- Separate pages — one entry each, no Engineering/Systems double label -->
         <span class="nav-links-sep" aria-hidden="true"></span>
-        <a href="systems.html" class="nav-link nav-link--page" title="Systems notebook">Systems</a>
+        <a href="systems.html" class="nav-link nav-link--page" data-nav-section="engineering">Systems</a>
         <a href="travel.html" class="nav-link nav-link--page" title="Travel atlas">Travel</a>
         <a href="monitor.html" class="nav-link nav-link--page" title="System monitor">Monitor</a>
         <a href="uses.html" class="nav-link nav-link--page" title="Stack &amp; tools">Uses</a>
@@ -1587,7 +1587,7 @@ html.dark #home .hero-name-text {
 
       <p class="overlay-menu-label">Pages</p>
       <div class="menu-grid menu-grid--secondary">
-        <a href="systems.html" class="menu-item">
+        <a href="systems.html" class="menu-item" data-nav-section="engineering">
           <div class="premium-menu-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></div>
           <span>Systems</span>
         </a>
@@ -2792,42 +2792,25 @@ html.dark #home .hero-name-text {
       </div>
     </section>
 
-    <!-- Engineering Teaser -->
+    <!-- Systems -->
     <section id="engineering" class="fade-in section-standard" aria-labelledby="engineering-heading">
       <div class="container">
         <h2 id="engineering-heading">Systems</h2>
-        <p class="section-subtitle">
-          Every claim is backed by code, benchmarks, architecture, or production telemetry — open the Systems notebook for full proof.
-        </p>
-        <div id="engineering-teaser-root" class="engineering-teaser-root" aria-live="polite" aria-busy="true">
-          <!-- Lightweight static shell so the middle of the page is never empty while JS hydrates -->
-          <div class="engineering-showcase-shell engineering-static-shell">
-            <p class="engineering-public-statement">Every architecture decision, benchmark, tradeoff, and production metric is public proof — not a claim.</p>
-            <div class="engineering-cta-wrap">
-              <a class="engineering-open-btn" href="systems.html">
-                Open Systems notebook
-                <span aria-hidden="true">→</span>
-              </a>
+        <div class="systems-links">
+          <a href="systems.html">How this portfolio works<span aria-hidden="true">›</span></a>
+          <a href="systems.html#projects">Project case studies<span aria-hidden="true">›</span></a>
+          <a href="monitor.html">Service status<span aria-hidden="true">›</span></a>
+          <details class="systems-diagram">
+            <summary id="arch-tree-toggle-btn">
+              <span class="diagram-show">Show architecture diagram</span>
+              <span class="diagram-hide">Hide architecture diagram</span>
+              <span class="btn-icon" aria-hidden="true">›</span>
+            </summary>
+            <div id="architecture-tree-container" class="architecture-tree-container">
+              <a href="systems.html#architecture">View architecture</a>
             </div>
-          </div>
+          </details>
         </div>
-
-        <!-- Interactive Full-Stack Architecture Tree Disclosure Button -->
-        <div class="arch-tree-disclosure section-preview-actions">
-          <button
-            type="button"
-            class="section-preview-btn arch-tree-toggle-btn"
-            id="arch-tree-toggle-btn"
-            aria-expanded="false"
-            aria-controls="architecture-tree-container"
-          >
-            <span class="btn-text">View System Topology & Pipeline</span>
-            <span class="btn-icon" aria-hidden="true">↓</span>
-          </button>
-        </div>
-
-        <!-- Interactive Full-Stack Architecture Tree (Revealed on View More) -->
-        <div id="architecture-tree-container" class="architecture-tree-container is-preview-hidden" aria-live="polite" hidden></div>
       </div>
     </section>
 

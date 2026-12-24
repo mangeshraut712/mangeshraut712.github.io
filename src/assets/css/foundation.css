@@ -382,7 +382,7 @@ html.high-contrast {
     color: var(--ui-text-secondary) !important;
   }
 
-  :where(.world-clock, .case-study-metric, .keynote-metric-card, .systems-hero-stat) {
+  :where(.world-clock, .case-study-metric, .keynote-metric-card) {
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -462,10 +462,6 @@ html.high-contrast {
     padding: 8px 0 !important;
     font-size: 15px !important;
     line-height: 1.6 !important;
-  }
-
-  :where(#builder-profile .eng-card-q) {
-    display: none !important;
   }
 
   :where(.work-story, .work-security-list li) {

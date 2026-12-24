@@ -83,15 +83,13 @@ function revealActiveDesktopLink() {
 
 function setActiveLinkBySectionId(sectionId) {
   if (!sectionId) return;
-  const targetHref = `#${sectionId}`;
   const allLinks = [...state.navLinks, ...state.overlayLinks];
-  const currentActiveHref = allLinks
-    .find(link => link.classList.contains('active'))
-    ?.getAttribute('href');
-  if (currentActiveHref === targetHref) return;
+  const matches = link =>
+    link.dataset.navSection === sectionId || link.getAttribute('href') === `#${sectionId}`;
+  if (allLinks.every(link => link.classList.contains('active') === matches(link))) return;
 
   allLinks.forEach(link => {
-    const isActive = link.getAttribute('href') === targetHref;
+    const isActive = matches(link);
     link.classList.toggle('active', isActive);
     link.setAttribute('aria-current', isActive ? 'page' : 'false');
     if (!isActive) {
@@ -103,6 +101,11 @@ function setActiveLinkBySectionId(sectionId) {
 }
 
 function getNavSectionIds() {
+  // Sections without a menu entry still occupy the reading band. Clear the
+  // highlight there instead of selecting Home or the next section.
+  if (document.getElementById('engineering')) {
+    return Array.from(document.querySelectorAll('main > section[id]'), section => section.id);
+  }
   const links = state.navLinks.length
     ? state.navLinks
     : Array.from(document.querySelectorAll('#global-nav a.nav-link[href^="#"]'));
@@ -125,7 +128,7 @@ function getVisibleSectionId() {
     if (!el) return;
     const r = el.getBoundingClientRect();
     // Ignore sections fully above the band or mostly below the fold
-    if (r.bottom <= bandTop || r.top >= window.innerHeight * 0.9) return;
+    if (r.bottom <= bandTop || r.top >= bandBottom) return;
     const overlap = Math.max(0, Math.min(r.bottom, bandBottom) - Math.max(r.top, bandTop));
     // Prefer sections whose heading is near the band (tie-break)
     const headingBias = r.top <= bandBottom && r.top >= bandTop - 40 ? 40 : 0;
@@ -137,7 +140,7 @@ function getVisibleSectionId() {
   });
 
   if (bestId) return bestId;
-  return sectionIds[0] || null;
+  return window.scrollY <= SCROLLED_THRESHOLD ? sectionIds[0] : null;
 }
 
 function clearStabilizeTimers() {
@@ -182,6 +185,9 @@ function stabilizeScrollToSection(sectionId) {
   window.addEventListener('keydown', cancelTimers, { passive: true, once: true });
 
   // Sections above target can expand during lazy load; re-align across early + late reflow phases.
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+  let previousTop = section.getBoundingClientRect().top + window.scrollY;
   const checkpoints = isDesktop()
     ? [220, 700, 1250, 1850, 2450, 3200]
     : [220, 700, 1250, 1850, 2450, 3400, 4600];
@@ -193,8 +199,12 @@ function stabilizeScrollToSection(sectionId) {
 
       const expectedTop = getSectionOffset();
       const headingTop = target.getBoundingClientRect().top;
-      // The reader (or a test) has already scrolled into the section. Leave them there.
-      if (headingTop < expectedTop - 18) return;
+      // A section above the link can also shrink. Only follow that change
+      // when it accounts for the entire overshoot, never a reader's scroll.
+      const documentTop = headingTop + window.scrollY;
+      const layoutDelta = documentTop - previousTop;
+      previousTop = documentTop;
+      if (headingTop < expectedTop - 18 && headingTop - layoutDelta < expectedTop - 18) return;
       const delta = headingTop - expectedTop;
       if (Math.abs(delta) <= 18) return;
 
@@ -412,9 +422,9 @@ function bindKeyboardNavigation() {
 }
 
 function initSectionObserver() {
-  const sections = Array.from(document.querySelectorAll('section[id]')).filter(section =>
-    state.navLinks.some(link => link.getAttribute('href') === `#${section.id}`)
-  );
+  const sections = getNavSectionIds()
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
   if (!sections.length || !('IntersectionObserver' in window)) return;
 
   if (state.observer) {
@@ -562,9 +572,15 @@ function initSmartNavbar() {
 
   window.__smartNavbarInitialized = true;
 
-  state.navLinks = dedupeNavLinks(Array.from(state.nav.querySelectorAll('.nav-link[href^="#"]')));
+  state.navLinks = dedupeNavLinks(
+    Array.from(state.nav.querySelectorAll('.nav-link[href^="#"], .nav-link[data-nav-section]'))
+  );
   state.overlayLinks = dedupeNavLinks(
-    Array.from(document.querySelectorAll('#overlay-menu .menu-item[href^="#"]'))
+    Array.from(
+      document.querySelectorAll(
+        '#overlay-menu .menu-item[href^="#"], #overlay-menu .menu-item[data-nav-section]'
+      )
+    )
   );
   state.lastY = Math.max(0, window.scrollY || window.pageYOffset || 0);
 
