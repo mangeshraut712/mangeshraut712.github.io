@@ -141,150 +141,6 @@ html.dark .systems-eyebrow {
   text-wrap: pretty;
 }
 
-.systems-hero-lead--stack {
-  display: grid;
-  gap: 0.35rem;
-  max-width: 56ch;
-  min-height: 4.5rem;
-}
-
-/* Hero proof strip — Apple product page stats */
-.systems-hero-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
-  margin: 1.75rem auto 0;
-  max-width: 720px;
-  width: 100%;
-}
-
-@supports (grid-template-rows: masonry) {
-  .systems-hero-stats {
-    grid-template-rows: masonry;
-    align-items: start;
-  }
-}
-
-.systems-hero-stat {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.85rem 0.75rem;
-  border-radius: 16px;
-  text-align: center;
-  text-decoration: none;
-  color: inherit;
-  transition:
-    transform 0.35s var(--systems-spring),
-    box-shadow 0.25s ease;
-}
-
-.systems-hero-stat-value {
-  font-size: clamp(1.05rem, 2.2vw, 1.38rem);
-  font-weight: var(--ui-weight-medium);
-  letter-spacing: -0.03em;
-  color: var(--systems-text);
-  line-height: 1.15;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.systems-hero-stat-value--long {
-  font-size: clamp(0.65rem, 3.3vw, 1.38rem);
-}
-
-.systems-hero-stat-value small {
-  font-size: 0.55em;
-  font-weight: var(--ui-weight-medium);
-  margin-left: 0.05em;
-  color: var(--systems-muted);
-}
-
-.systems-hero-stat-label {
-  font-size: 0.72rem;
-  font-weight: var(--ui-weight-medium);
-  color: var(--systems-muted);
-  letter-spacing: 0.01em;
-}
-
-.systems-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-}
-
-.systems-hero-action {
-  padding: 0.5rem 1rem;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: var(--ui-weight-medium);
-  color: var(--systems-accent);
-  text-decoration: none;
-  border: 1px solid rgb(0 113 227 / 22%);
-  background: #ffffff;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transition:
-    background 0.2s ease,
-    transform 0.25s var(--systems-spring);
-}
-
-html.dark.systems-hero-action {
-  background: #000000;
-  border-color: rgb(41 151 255 / 28%);
-}
-
-.systems-hero-action:hover {
-  background: #ffffff;
-  border-color: #0071e3;
-  box-shadow: none;
-  transform: translateY(-1px);
-}
-
-html.dark .systems-hero-action:hover {
-  background: #000000;
-  border-color: #0a84ff;
-  box-shadow: none;
-}
-
-.systems-hero-action--primary {
-  background: #0071e3;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-  border-color: transparent;
-}
-
-html.dark .systems-hero-action--primary {
-  background: #0a84ff;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-
-.systems-hero-action--primary:hover {
-  background: #0077ed;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-
-html.dark .systems-hero-action--primary:hover {
-  background: #2997ff;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-
-.systems-sync-note {
-  display: inline-block;
-  margin-left: 0.35rem;
-  font-size: 0.82em;
-  color: var(--systems-muted);
-}
-
-.systems-sync-note:not(:empty)::before {
-  content: '·';
-  margin-right: 0.35rem;
-}
-
 /* Instant paint on systems evidence page */
 .systems-page .animate-on-scroll,
 .systems-page .animate-on-scroll.animate-in {
@@ -831,55 +687,25 @@ html.dark .systems-service-bar {
 /* Evidence bento */
 .systems-evidence-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
 }
 
 .systems-evidence-card {
-  padding: 1.15rem 1.2rem;
+  min-width: 0;
+  padding: 1.25rem;
   border-radius: var(--systems-radius);
-  grid-column: span 12;
 }
 
-.systems-evidence-card--half {
-  grid-column: span 6;
+.systems-evidence-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.25;
 }
 
-.systems-evidence-card--featured {
-  grid-column: 1 / -1;
-  padding: 1.35rem 1.4rem;
-  background: var(--systems-card-bg);
-}
-
-.systems-evidence-card--proof {
-  grid-column: 1 / -1;
-}
-
-.systems-evidence-card--featured .eng-card-a,
-.systems-evidence-card--featured .eng-card-lead {
-  font-size: 1rem;
-  max-width: 62ch;
-}
-
-.eng-card-lead {
-  margin: 0 0 0.65rem;
-  font-size: 1rem;
-  font-weight: var(--ui-weight-medium);
-  color: var(--systems-text);
-  line-height: 1.45;
-}
-
-.eng-card-bullets {
+.systems-evidence-card p {
   margin: 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.4rem;
-}
-
-.eng-card-bullets li {
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--systems-muted);
+  line-height: 1.55;
 }
 
 .systems-proof-checklist {
@@ -2125,27 +1951,6 @@ body.systems-page .case-study-preview-card.is-pressed {
   transform: scale(0.985);
 }
 
-body.systems-page .eng-card-q {
-  margin: 0 0 0.55rem;
-  font-size: 0.72rem;
-  font-weight: var(--ui-weight-medium);
-  letter-spacing: 0.06em;
-  text-transform: none;
-  color: var(--systems-muted);
-  line-height: 1.3;
-}
-
-body.systems-page .systems-evidence-card .eng-card-q {
-  font-size: 0.74rem;
-}
-
-body.systems-page .systems-evidence-card--featured .eng-card-lead {
-  font-size: clamp(1.1rem, 2.5vw, 1.25rem);
-  font-weight: var(--ui-weight-medium);
-  letter-spacing: -0.02em;
-  color: var(--systems-text);
-}
-
 body.systems-page .eng-card-a {
   font-size: 0.92rem;
   line-height: 1.55;
@@ -2521,14 +2326,6 @@ body.case-study-standalone :is(.case-study-video-link, .systems-footer-links a) 
   .case-study-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .systems-hero-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .systems-evidence-card--half {
-    grid-column: span 12;
-  }
 }
 
 /* Tablet */
@@ -2579,24 +2376,7 @@ body.case-study-standalone :is(.case-study-video-link, .systems-footer-links a) 
     text-align: center;
   }
 
-  .systems-hero-lead--stack {
-    margin-inline: auto;
-  }
-
-  .systems-hero-stats {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.55rem !important;
-    margin-inline: auto !important;
-    width: 100% !important;
-  }
-
-  .systems-hero-stat:first-child {
-    grid-column: auto !important;
-  }
-
   .systems-bento--telemetry,
-  .systems-evidence-grid,
   .systems-benchmarks-viz,
   .systems-metrics-grid,
   .systems-building-grid,
@@ -2647,12 +2427,7 @@ body.case-study-standalone :is(.case-study-video-link, .systems-footer-links a) 
   .systems-bento-tile--donut,
   .systems-bento-tile--services,
   .systems-building-grid .eng-building-card,
-  .systems-building-card--lead,
-  .systems-evidence-card--featured {
-    grid-column: 1 / -1;
-  }
-
-  .systems-evidence-card--half {
+  .systems-building-card--lead {
     grid-column: 1 / -1;
   }
 
@@ -2762,7 +2537,6 @@ body.systems-page .lg-glass-card,
 body.systems-page .eng-showcase-card,
 body.systems-page .systems-evidence-card,
 body.systems-page .systems-principle-card,
-body.systems-page .systems-hero-stat,
 body.systems-page .systems-bento-tile,
 body.systems-page .systems-arch-stage,
 body.systems-page .systems-timeline-block,
@@ -2825,7 +2599,7 @@ body.systems-page .systems-section-head {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  body.systems-page :is(a.eng-showcase-card, a.systems-hero-stat):hover {
+  body.systems-page a.eng-showcase-card:hover {
     border-color: var(--ui-accent) !important;
     text-decoration: underline;
     text-underline-offset: 0.15em;
@@ -2837,14 +2611,6 @@ body.systems-page .systems-arch-panel {
   box-shadow: none !important;
   background: transparent !important;
   padding: 0.25rem 0 0 !important;
-}
-
-body.systems-page .systems-evidence-card--featured.lg-glass-card {
-  background: var(--systems-card-bg) !important;
-}
-
-html.dark body.systems-page .systems-evidence-card--featured.lg-glass-card {
-  background: var(--systems-card-bg) !important;
 }
 
 body.systems-page .systems-metric-panel::before {
@@ -2886,8 +2652,7 @@ body.systems-page .systems-bench-row {
 }
 
 body.systems-page .systems-tile-metric,
-body.systems-page .systems-bench-value,
-body.systems-page .systems-hero-stat-value {
+body.systems-page .systems-bench-value {
   color: var(--systems-text);
   font-variant-numeric: tabular-nums;
 }
@@ -3074,14 +2839,6 @@ html.dark body.systems-page .project-evidence-link.is-unavailable {
   }
 }
 
-body.systems-page .eng-card-bullets li {
-  color: var(--systems-muted);
-}
-
-body.systems-page .eng-card-bullets li::marker {
-  color: var(--systems-accent);
-}
-
 body.systems-page .systems-flow-step-body li {
   color: var(--systems-text);
 }
@@ -3107,39 +2864,6 @@ html.dark body.systems-page .systems-status-pill.unhealthy {
 }
 
 /* ─── Engineering Evidence notebook sections ─── */
-.systems-public-statement {
-  margin: 1rem auto;
-  max-width: 42rem;
-  padding: 0.85rem 1.15rem;
-  border-radius: 14px;
-  border: 1px solid rgba(0, 113, 227, 0.2);
-  background: rgba(0, 113, 227, 0.04);
-  color: var(--systems-text);
-  font-size: 0.88rem;
-  line-height: 1.5;
-  font-style: normal;
-  text-align: left;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  box-shadow: none;
-}
-
-.systems-public-statement::before {
-  content: '\f05a';
-  font-family: 'Font Awesome 6 Free', sans-serif;
-  font-weight: 900;
-  font-size: 1rem;
-  color: var(--systems-blue);
-  flex-shrink: 0;
-  margin-top: 0.15rem;
-}
-
-html.dark .systems-public-statement {
-  background: rgba(10, 132, 255, 0.08);
-  border-color: rgba(10, 132, 255, 0.25);
-  color: #e5e5ea;
-}
 
 .systems-keynote-section--hero {
   padding-top: 0.5rem;
@@ -3397,19 +3121,6 @@ html.dark .systems-failure-status-badge {
   line-height: 1.4;
 }
 
-.systems-capability-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.35rem;
-}
-
-.systems-capability-item {
-  font-size: 0.88rem;
-  color: var(--systems-text);
-}
-
 .systems-writing-container {
   display: flex;
   flex-direction: column;
@@ -3442,29 +3153,6 @@ html.dark .systems-failure-status-badge {
     border-color 0.25s ease,
     box-shadow 0.25s ease,
     transform 0.25s var(--systems-spring) !important;
-}
-
-.systems-writing-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.72rem;
-  font-weight: var(--ui-weight-medium);
-  text-transform: none;
-  letter-spacing: 0.05em;
-}
-
-.systems-writing-kicker {
-  color: var(--systems-accent);
-}
-
-html.dark .systems-writing-kicker {
-  color: #0a84ff;
-}
-
-.systems-writing-time {
-  color: var(--systems-text-secondary);
-  opacity: 0.7;
 }
 
 .systems-writing-title {
@@ -4333,14 +4021,6 @@ html.dark .systems-token-verified-chip {
 /* ═══════════════════════════════════════════════════════════════
    GITHUB AGGREGATE LANGUAGE BAR & RECENT COMMITS FEED
    ═══════════════════════════════════════════════════════════════ */
-.systems-oss-stars-badge {
-  font-size: 0.84rem;
-  color: var(--systems-text-secondary);
-  margin-top: 4px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 
 .github-lang-dist-container {
   margin: 16px 0 20px;

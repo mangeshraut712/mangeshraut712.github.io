@@ -23,9 +23,7 @@ async function run() {
 
   console.log('--- 1. Testing Initial Hidden State ---');
   const radarHidden = await page.$eval('#skills-radar-container', el => el.hasAttribute('hidden'));
-  const archHidden = await page.$eval('#architecture-tree-container', el =>
-    el.hasAttribute('hidden')
-  );
+  const archHidden = await page.locator('#architecture-tree-container').isHidden();
 
   console.log(`Skills Radar hidden initially: ${radarHidden}`);
   console.log(`Architecture Tree hidden initially: ${archHidden}`);
@@ -78,39 +76,16 @@ async function run() {
   await page.click('#arch-tree-toggle-btn');
   await page.waitForTimeout(500);
 
-  const archExpandedAttr = await page.$eval('#arch-tree-toggle-btn', el =>
-    el.getAttribute('aria-expanded')
-  );
-  const archNowHidden = await page.$eval('#architecture-tree-container', el =>
-    el.hasAttribute('hidden')
-  );
-  const archBtnText = await page.$eval('#arch-tree-toggle-btn .btn-text', el =>
-    el.textContent.trim()
-  );
-
-  console.log(`Arch tree expanded attr: ${archExpandedAttr}`);
-  console.log(`Arch tree hidden attr now: ${archNowHidden}`);
-  console.log(`Arch tree button text: "${archBtnText}"`);
-
-  if (archExpandedAttr !== 'true' || archNowHidden || !archBtnText.includes('Hide')) {
+  const diagram = page.locator('#architecture-tree-container');
+  const toggle = page.locator('#arch-tree-toggle-btn');
+  await diagram.waitFor({ state: 'visible' });
+  if (!(await toggle.innerText()).includes('Hide architecture diagram')) {
     throw new Error('Arch tree expansion failed');
   }
 
-  console.log('\n--- 5. Testing Architecture Tree Collapse ---');
-  await page.click('#arch-tree-toggle-btn');
-  await page.waitForTimeout(500);
-
-  const archCollapsedHidden = await page.$eval('#architecture-tree-container', el =>
-    el.hasAttribute('hidden')
-  );
-  const archResetText = await page.$eval('#arch-tree-toggle-btn .btn-text', el =>
-    el.textContent.trim()
-  );
-
-  console.log(`Arch tree hidden after collapse: ${archCollapsedHidden}`);
-  console.log(`Arch tree button text after collapse: "${archResetText}"`);
-
-  if (!archCollapsedHidden || !archResetText.includes('View')) {
+  await toggle.click();
+  await diagram.waitFor({ state: 'hidden' });
+  if (!(await toggle.innerText()).includes('Show architecture diagram')) {
     throw new Error('Arch tree collapse failed');
   }
 

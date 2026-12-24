@@ -1368,37 +1368,6 @@ function initProjectShowcaseOnDemand() {
   observeSectionTask('projects', start, '200px 0px');
 }
 
-function initEngineeringTeaserOnDemand() {
-  if (isPerformanceAudit()) {
-    return;
-  }
-
-  const section = document.getElementById('engineering');
-  if (!section) {
-    return;
-  }
-
-  let pending = null;
-
-  const start = () => {
-    if (pending) return pending;
-
-    pending = Promise.all([
-      loadDeferredStyles(['engineering']),
-      import('../modules/engineering-showcase.js'),
-    ])
-      .then(([, module]) => module.initEngineeringTeaser())
-      .catch(error => {
-        console.error('Engineering teaser init failed:', error);
-        pending = null;
-      });
-
-    return pending;
-  };
-
-  observeSectionTask('engineering', start, '200px 0px');
-}
-
 /**
  * Service worker is intentionally NOT registered.
  * Past SW + version-reload loops caused iOS Safari “A problem repeatedly
@@ -1696,7 +1665,6 @@ async function initBootstrap() {
     initOnDemandModules();
     initLazyModules();
     initProjectShowcaseOnDemand();
-    initEngineeringTeaserOnDemand();
     warmCriticalSectionPreloads();
   } catch (error) {
     console.warn('Deferred UI setup skipped:', error);

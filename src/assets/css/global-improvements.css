@@ -1138,8 +1138,6 @@ main > section[id] .container {
 #recommendations .recommendation-card,
 #certifications .certification-card,
 #blog .blog-card,
-#engineering .engineering-evidence-card,
-#engineering .engineering-quality-overview,
 #projects .apple-3d-project,
 #projects .showcase-project-card {
   background-color: #ffffff !important;
@@ -1156,8 +1154,6 @@ html.dark #awards .award-card,
 html.dark #recommendations .recommendation-card,
 html.dark #certifications .certification-card,
 html.dark #blog .blog-card,
-html.dark #engineering .engineering-evidence-card,
-html.dark #engineering .engineering-quality-overview,
 html.dark #projects .apple-3d-project,
 html.dark #projects .showcase-project-card {
   background-color: #000000 !important;

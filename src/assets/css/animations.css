@@ -214,8 +214,7 @@
 .overview-card.animate-in,
 .about-highlight-card.animate-in,
 .about-text-card.animate-in,
-.eng-showcase-card.animate-in,
-.engineering-evidence-card.animate-in {
+.eng-showcase-card.animate-in {
   opacity: 1 !important;
   animation: scrollPolishIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

@@ -27,7 +27,7 @@ function renderNote(item, music, next) {
         ['Watch on', item.platform],
       ];
   return `<div class="media-note-top">
-    <div><span>${esc(music ? item.status : 'Screen notes')}</span>
+    <div>${music && item.status ? `<span>${esc(item.status)}</span>` : ''}
     <h4 tabindex="-1">${esc(item.title)}</h4></div>
     <button type="button" data-close-note aria-label="Close notes">×</button></div>
     <dl>${facts
@@ -204,7 +204,7 @@ function createShelf(grid, music) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'media-note-toggle';
-        button.textContent = music ? 'Track notes' : 'Screen notes';
+        button.textContent = 'Notes';
         button.setAttribute(
           'aria-label',
           music ? `Notes for ${item.title} by ${item.artist}` : `Notes for ${item.title}`

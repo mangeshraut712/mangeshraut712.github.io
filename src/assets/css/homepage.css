@@ -3694,3 +3694,60 @@ html.dark .persona-lens-pill.is-active {
     min-width: 40px;
   }
 }
+
+/* The same row geometry is used before and after the diagram loads. */
+#engineering .systems-links {
+  display: grid;
+  margin-block: clamp(1rem, 3vw, 2rem);
+}
+
+#engineering .systems-links > a,
+#engineering .systems-links summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.875rem 0.25rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#engineering .systems-links > * + * {
+  border-top: 1px solid var(--ui-border);
+}
+
+#engineering .systems-links :is(a, summary):is(:hover, :focus-visible) {
+  color: var(--ui-accent, #06c);
+}
+
+#engineering .systems-links :is(a, summary) > [aria-hidden] {
+  flex: 0 0 1.5rem;
+  text-align: center;
+  color: var(--ui-text-secondary, currentColor);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+#arch-tree-toggle-btn .btn-icon {
+  transform: rotate(90deg);
+}
+
+.systems-diagram[open] .btn-icon {
+  transform: rotate(-90deg);
+}
+
+#arch-tree-toggle-btn::-webkit-details-marker,
+.systems-diagram:not([open]) .diagram-hide,
+.systems-diagram[open] .diagram-show {
+  display: none;
+}

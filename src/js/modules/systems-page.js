@@ -2,22 +2,16 @@ import { isStaticMirrorHost } from '../utils/api-host.js';
 import { renderUsageProfiles } from './usage-profiles.js';
 import {
   architectureDecisions,
-  builderProfile,
-  buildCapabilities,
   caseStudyFlowSteps,
   currentWork,
   engineeringDecisions,
   engineeringTimeline,
   failedExperiments,
-  heroLead,
-  heroStats,
   lessonsLearned,
-  publicEvidenceStatement,
   tokenizationStack,
   writingTopics,
   whoburnedmoreProfile,
 } from './engineering-showcase-data.js';
-import { BLOG_POST_COUNT } from '../data/blog-catalog-summary.js';
 import { caseStudies, renderCaseStudyEvidenceRow } from './case-studies-data.js';
 import { mountArchitectureDiagrams, remountArchPanel } from './systems-arch-diagrams.js';
 import { observeScrollAnimations } from './scroll-animations.js';
@@ -216,54 +210,6 @@ function initArchitectureTabs() {
   activate(tabs[0]?.dataset.archTab || 'dual-host');
 }
 
-function renderHero() {
-  const statement = document.getElementById('systems-public-statement');
-  const lead = document.getElementById('systems-hero-lead');
-  const updateText = (element, value) => {
-    if (element && element.textContent.replace(/\s+/g, ' ').trim() !== value) {
-      element.textContent = value;
-    }
-  };
-  updateText(statement, publicEvidenceStatement);
-  updateText(lead, heroLead);
-
-  const root = document.getElementById('systems-hero-stats');
-  if (!root) return;
-  root.innerHTML = heroStats
-    .map(stat => {
-      const external = /^https?:\/\//i.test(stat.href);
-      const href = stat.href.startsWith('#') ? stat.href : stat.href;
-      return `<a class="systems-hero-stat" href="${escapeHtml(href)}"${
-        external ? ' target="_blank" rel="noopener noreferrer"' : ''
-      }>
-        <span class="systems-hero-stat-value${String(stat.value).length > 10 ? ' systems-hero-stat-value--long' : ''}">${escapeHtml(stat.value)}${stat.unit ? `<small>${escapeHtml(stat.unit)}</small>` : ''}</span>
-        <span class="systems-hero-stat-label">${escapeHtml(stat.label)}</span>
-      </a>`;
-    })
-    .join('');
-}
-
-function renderOverview() {
-  const root = document.getElementById('systems-overview-grid');
-  if (!root) return;
-
-  const capabilityList = buildCapabilities.items
-    .map(item => `<li class="systems-capability-item">✓ ${escapeHtml(item)}</li>`)
-    .join('');
-
-  root.innerHTML = `
-    <article class="eng-showcase-card systems-evidence-card lg-glass-card systems-evidence-card--featured" id="${escapeHtml(builderProfile.anchor)}">
-      <h3 class="eng-card-q">${escapeHtml(builderProfile.title)}</h3>
-      <p class="eng-card-lead">${escapeHtml(builderProfile.lead)}</p>
-      <ul class="eng-card-bullets">${builderProfile.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
-    </article>
-    <article class="eng-showcase-card systems-evidence-card lg-glass-card" id="${escapeHtml(buildCapabilities.anchor)}">
-      <h3 class="eng-card-q">${escapeHtml(buildCapabilities.title)}</h3>
-      <ul class="systems-capability-list">${capabilityList}</ul>
-    </article>
-  `;
-}
-
 function renderDecisionGrid(rootId, decisions) {
   const root = document.getElementById(rootId);
   if (!root) return;
@@ -354,16 +300,9 @@ function renderWriting() {
     )
     .join('');
 
-  const articleStat = heroStats.find(s => s.href === '#writing');
-  const articleCount = articleStat ? articleStat.value : String(BLOG_POST_COUNT);
-
   root.innerHTML = `
     <div class="systems-writing-container">
       <article class="systems-writing-card lg-glass-card">
-        <div class="systems-writing-card-header">
-          <span class="systems-writing-kicker">Architecture &amp; Field Notes</span>
-          <span class="systems-writing-time">${escapeHtml(articleCount)} Published Articles</span>
-        </div>
         <h3 class="systems-writing-title">
           Technical Field Notes, Distributed Systems &amp; Agentic AI
         </h3>
@@ -371,7 +310,7 @@ function renderWriting() {
           Deep-dive technical essays covering Spring Boot, AWS event-driven architectures, agentic AI workflows, LLM token optimization, and high-throughput systems design. The complete articles, original sources, and monthly archive are available in the journal.
         </p>
         <div class="systems-writing-footer">
-          <a class="systems-writing-link" href="blog/">Read all ${escapeHtml(articleCount)} articles →</a>
+          <a class="systems-writing-link" href="blog/">Read all articles</a>
           <a class="systems-writing-link" href="index.html#blog">Latest writing on the portfolio →</a>
         </div>
       </article>
@@ -654,32 +593,6 @@ function renderOpenSource() {
   const root = document.getElementById('systems-oss-panel');
   if (!root) return;
   root.innerHTML = renderOpenSourcePanel();
-  hydratePublicRepositoryCount();
-}
-
-async function hydratePublicRepositoryCount() {
-  if (isPerformanceAudit()) return;
-  const note = document.getElementById('oss-live-note');
-  try {
-    const response = await fetch(
-      `${getApiBase()}/api/github/proxy?path=%2Fusers%2Fmangeshraut712`,
-      {
-        headers: { Accept: 'application/vnd.github+json' },
-        signal: AbortSignal.timeout(8000),
-      }
-    );
-    if (!response.ok) throw new Error('GitHub profile unavailable');
-    const profile = await response.json();
-    if (!Number.isInteger(profile.public_repos)) throw new Error('Repository count unavailable');
-    document.getElementById('systems-public-repo-count').textContent =
-      `${profile.public_repos} public repositories`;
-    const hero = document.querySelector('a[href="#open-source"] .systems-hero-stat-value');
-    if (hero) hero.textContent = String(profile.public_repos);
-    if (note)
-      note.textContent = 'Repository count from the public GitHub profile, checked on page load.';
-  } catch {
-    if (note) note.textContent = 'GitHub count unavailable. Open the profile for current activity.';
-  }
 }
 
 function renderPrinciples() {
@@ -963,9 +876,6 @@ function initCaseStudyRails() {
 }
 
 export function initSystemsPage() {
-  renderHero();
-  renderOverview();
-
   let detailsRendered = false;
   const renderDetails = () => {
     if (detailsRendered) return;
@@ -995,7 +905,6 @@ export function initSystemsPage() {
     if (!isPerformanceAudit()) {
       observeScrollAnimations([
         '.systems-keynote-section',
-        '.systems-hero-stat',
         '.systems-evidence-card',
         '.systems-bento-tile',
         '.systems-metric-panel',

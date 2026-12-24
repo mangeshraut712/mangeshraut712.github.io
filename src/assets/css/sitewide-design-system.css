@@ -1247,7 +1247,6 @@ html.dark
 :is(
   .section-preview-btn,
   .skills-radar-toggle-btn,
-  .arch-tree-toggle-btn,
   .projects-view-all-btn,
   .engineering-open-btn,
   .blog-view-more-btn,
@@ -1285,7 +1284,6 @@ html:not(.dark)
   :is(
     .section-preview-btn,
     .skills-radar-toggle-btn,
-    .arch-tree-toggle-btn,
     .projects-view-all-btn,
     .engineering-open-btn,
     .blog-view-more-btn,
@@ -1308,7 +1306,6 @@ html.dark
   :is(
     .section-preview-btn,
     .skills-radar-toggle-btn,
-    .arch-tree-toggle-btn,
     .projects-view-all-btn,
     .engineering-open-btn,
     .blog-view-more-btn,
@@ -1332,7 +1329,6 @@ html.dark
     :is(
       .section-preview-btn,
       .skills-radar-toggle-btn,
-      .arch-tree-toggle-btn,
       .projects-view-all-btn,
       .engineering-open-btn,
       .blog-view-more-btn,
@@ -1355,7 +1351,6 @@ html.dark
 :is(
   .section-preview-btn,
   .skills-radar-toggle-btn,
-  .arch-tree-toggle-btn,
   .projects-view-all-btn,
   .engineering-open-btn,
   .blog-view-more-btn,
