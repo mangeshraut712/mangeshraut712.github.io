@@ -431,7 +431,7 @@ function localAnswer(message) {
     return '**mbr63@drexel.edu** · [LinkedIn](https://linkedin.com/in/mangeshraut71298) · [GitHub](https://github.com/mangeshraut712) · [1:1 Meeting](https://calendly.com/mbr63/30min)';
   }
   if (
-    /where\s+(?:are\s+you|is\s+(?:mangesh|he))\s+(?:currently\s+)?(?:based|located|living)|are\s+you\s+(?:currently\s+)?(?:based|located)\s+in\b|\b(?:mangesh(?:'s)?|your|his)\s+(?:current\s+)?location\b|\b(?:mangesh|he)\s+(?:currently\s+)?(?:lives?|is\s+based)\b|\bhometown\b|\bh-?1b\b|\bvisa transfer\b|\brelocat(?:e|ion|ing)\b/.test(
+    /where\s+(?:do\s+you|does\s+(?:mangesh|he)|are\s+you|is\s+(?:mangesh|he))\s+(?:currently\s+)?(?:live|based|located|living)\b|(?:do\s+you|does\s+(?:mangesh|he))\s+(?:currently\s+)?live\s+in\b|(?:is\s+(?:mangesh|he)|are\s+you)\s+(?:currently\s+)?(?:based|located)\s+in\b|\b(?:mangesh(?:'s)?|your|his)\s+(?:current\s+)?location\b|\b(?:mangesh|he)\s+(?:currently\s+)?(?:lives?|is\s+based)\b|\bhometown\b|\bh-?1b\b|\bvisa transfer\b|\brelocat(?:e|ion|ing)\b/.test(
       q
     )
   ) {

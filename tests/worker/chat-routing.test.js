@@ -559,6 +559,15 @@ test('local fallback answers current-location and relocation questions with Pune
     'Are you open to relocation?',
     'Where are you currently based?',
     'Are you based in Pune?',
+    'Where do you live?',
+    'Where does Mangesh live?',
+    'Where does he live?',
+    'Do you live in Pune?',
+    'Does Mangesh live in India?',
+    'Does he live in Philadelphia?',
+    'Is Mangesh based in Pune?',
+    'Is he located in India?',
+    'Are you based in Philadelphia?',
   ]) {
     const response = await worker.fetch(
       request({ message, stream: false }),
@@ -573,14 +582,19 @@ test('local fallback answers current-location and relocation questions with Pune
 });
 
 test('unscoped current-location questions do not trigger the Pune career answer', async () => {
-  const response = await worker.fetch(
-    request({ message: 'What is the current location of the homepage hero?', stream: false }),
-    { OPENROUTER_API_KEY: '' },
-    {}
-  );
-  const data = await response.json();
-  assert.doesNotMatch(data.answer, /Pune, India/);
-  assert.doesNotMatch(data.answer, /H-1B/);
+  for (const message of [
+    'What is the current location of the homepage hero?',
+    "What is the current location of Drexel's campus?",
+  ]) {
+    const response = await worker.fetch(
+      request({ message, stream: false }),
+      { OPENROUTER_API_KEY: '' },
+      {}
+    );
+    const data = await response.json();
+    assert.doesNotMatch(data.answer, /Pune, India/, message);
+    assert.doesNotMatch(data.answer, /H-1B/, message);
+  }
 });
 
 test('this location wording does not match the his-location alternative', async () => {
