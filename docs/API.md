@@ -71,8 +71,8 @@ The production architecture operates two dedicated Cloudflare Workers deployed t
 
 ### 1. AssistMe Chat & Proxy Worker (`workers/assistme-chat/`)
 
-- `POST /api/chat` — Streaming multimodal inference gateway with OpenRouter provider routing, attachment ingestion (images, audio, video, PDF, text), and NDJSON output formatting.
-- `GET /api/chat/health` — Edge chat availability and provider telemetry.
+- `POST /api/chat` — Streaming multimodal inference gateway with OpenRouter provider routing, attachment ingestion (images, audio, video, PDF, text), and NDJSON output formatting. When `ZAI_API_KEY` is configured, text requests try Z.AI Coding Plan `glm-5.4` first and fall back to OpenRouter free models.
+- `GET /api/chat/health` — Edge chat availability and provider telemetry, including whether Z.AI is configured. The response never includes API keys.
 - `GET /api/github/proxy` — Paginated and rate-limit-aware proxy for GitHub repository and activity data.
 - `GET /api/calendar/availability` — Sanitized 30-minute meeting slots without exposing private event details.
 - `POST /api/calendar/book` — Cryptographically signed booking with Google Meet generation and Supabase audit logs.
@@ -89,6 +89,7 @@ See `.env.example`. Minimum for real LLM responses:
 
 - `OPENROUTER_API_KEY`
 - Optional: `OPENROUTER_MODEL`, `OPENROUTER_SITE_URL`
+- Optional Worker secret: `ZAI_API_KEY` for Z.AI Coding Plan `glm-5.4`
 
 Integration keys (Supabase, WHOOP, Withings, Google) are optional for local dev.
 

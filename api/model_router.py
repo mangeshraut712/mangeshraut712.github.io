@@ -38,6 +38,58 @@ async def refresh_model_catalog():
         _refresh_after = time.monotonic() + 60
 
 
+def _message_text(message):
+    if isinstance(message, str):
+        return message
+    if isinstance(message, list):
+        parts = []
+        for part in message:
+            if isinstance(part, dict) and isinstance(part.get("text"), str):
+                parts.append(part["text"])
+            elif isinstance(part, str):
+                parts.append(part)
+        return " ".join(parts)
+    return ""
+
+
+def modalities_from_messages(messages):
+    """Infer request modalities from OpenAI-style multimodal content parts."""
+    modalities = ["text"]
+    for message in messages or []:
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if not isinstance(part, dict):
+                continue
+            kind = part.get("type")
+            if kind == "image_url":
+                modalities.append("image")
+            elif kind == "input_audio":
+                modalities.append("audio")
+            elif kind == "video_url":
+                modalities.append("video")
+            elif kind == "file":
+                modalities.append("file")
+    return list(dict.fromkeys(modalities))
+
+
+def reasoning_request_fields(message, model, modalities=None):
+    """Cap reasoning overhead for quick queries without changing deep-task defaults."""
+    text = _message_text(message)
+    task = task_for(text, modalities or ["text"])
+    fields = {"max_tokens": 800 if task == "quick" else None}
+    if model == "openrouter/free":
+        return {k: v for k, v in fields.items() if v is not None}
+    if task == "quick":
+        fields["reasoning"] = {"effort": "none", "exclude": True}
+        fields["include_reasoning"] = False
+    else:
+        fields["reasoning"] = {"exclude": True}
+        fields["include_reasoning"] = False
+    return {k: v for k, v in fields.items() if v is not None}
+
+
 def task_for(message, modalities):
     for media in ("audio", "video", "image"):
         if media in modalities:

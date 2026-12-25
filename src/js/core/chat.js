@@ -1079,7 +1079,7 @@ class IntelligentAssistant {
       (lower.includes('who') && lower.includes('you'))
     ) {
       return portfolio(
-        '**Mangesh Raut** is a Software Engineer based in Philadelphia (and Pune roots). He builds AI-native full-stack systems with production reliability — Java Spring Boot, Python, AWS, and ML. Live site: [GitHub Pages](https://mangeshraut712.github.io/mangeshrautarchive/) · code: [github.com/mangeshraut712](https://github.com/mangeshraut712).'
+        '**Mangesh Raut** is a Software Engineer currently based in **Pune, India**. He is open to US H-1B transfer roles and opportunities in Philadelphia and India. He builds AI-native full-stack systems with production reliability — Java Spring Boot, Python, AWS, and ML. Live site: [GitHub Pages](https://mangeshraut712.github.io/mangeshrautarchive/) · code: [github.com/mangeshraut712](https://github.com/mangeshraut712).'
       );
     }
 
