@@ -47,6 +47,13 @@ test('Z.AI Coding Plan uses glm-5.4 and lowers reasoning effort for quick querie
   assert.equal(zaiInferenceParams('reasoning').reasoning_effort, 'high');
   assert.equal(canUseZai(['text']), true);
   assert.equal(canUseZai(['text', 'image']), false);
+  assert.equal(
+    canUseZai(
+      ['text'],
+      [{ role: 'user', content: [{ type: 'file', file: { filename: 'a.pdf' } }] }]
+    ),
+    false
+  );
 });
 
 test('Z.AI health helpers never echo configured secrets', () => {

@@ -52,6 +52,28 @@ def _message_text(message):
     return ""
 
 
+def modalities_from_messages(messages):
+    """Infer request modalities from OpenAI-style multimodal content parts."""
+    modalities = ["text"]
+    for message in messages or []:
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if not isinstance(part, dict):
+                continue
+            kind = part.get("type")
+            if kind == "image_url":
+                modalities.append("image")
+            elif kind == "input_audio":
+                modalities.append("audio")
+            elif kind == "video_url":
+                modalities.append("video")
+            elif kind == "file":
+                modalities.append("file")
+    return list(dict.fromkeys(modalities))
+
+
 def reasoning_request_fields(message, model, modalities=None):
     """Cap reasoning overhead for quick queries without changing deep-task defaults."""
     text = _message_text(message)

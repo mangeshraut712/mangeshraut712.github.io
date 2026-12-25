@@ -14,8 +14,15 @@ export function isZaiConfigured(env = {}) {
   return Boolean(getZaiApiKey(env));
 }
 
-export function canUseZai(modalities = ['text']) {
-  return modalities.every(type => type === 'text');
+export function messagesHaveFileAttachments(messages = []) {
+  return messages.some(message => {
+    const content = message?.content;
+    return Array.isArray(content) && content.some(part => part?.type === 'file');
+  });
+}
+
+export function canUseZai(modalities = ['text'], messages = []) {
+  return modalities.every(type => type === 'text') && !messagesHaveFileAttachments(messages);
 }
 
 export function maxTokensForTask(task) {

@@ -105,6 +105,38 @@ def test_deep_queries_exclude_reasoning_traces_without_forcing_effort_none():
     assert body["include_reasoning"] is False
 
 
+def test_multimodal_requests_are_not_classified_as_quick():
+    image = openrouter_request_body(
+        "google/gemma-4-26b-a4b-it:free",
+        [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "Who is in this image?"},
+                    {"type": "image_url", "image_url": {"url": _TINY_PNG}},
+                ],
+            }
+        ],
+    )
+    audio = openrouter_request_body(
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "Transcribe this clip"},
+                    {"type": "input_audio", "input_audio": {"data": "AAAA", "format": "wav"}},
+                ],
+            }
+        ],
+    )
+
+    assert image["reasoning"] == {"exclude": True}
+    assert image["max_tokens"] != 800
+    assert audio["reasoning"] == {"exclude": True}
+    assert audio["max_tokens"] != 800
+
+
 def test_deprecated_openrouter_model_maps_to_current_supported_model():
     assert normalize_openrouter_model("x-ai/grok-4.1-fast") == "nvidia/nemotron-3-ultra-550b-a55b:free"
     assert normalize_openrouter_model("missing/provider-model") == "nvidia/nemotron-3-ultra-550b-a55b:free"

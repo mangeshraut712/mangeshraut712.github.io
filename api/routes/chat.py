@@ -52,6 +52,7 @@ from api.monitoring import system_monitor, EventType
 from api.model_router import (
     refresh_model_catalog,
     build_model_fallback_chain,
+    modalities_from_messages,
     reasoning_request_fields,
     resolve_chat_model,
 )
@@ -154,7 +155,11 @@ def openrouter_request_body(
         body.pop("stream", None)
 
     body["model"] = normalize_openrouter_model(model)
-    reasoning_fields = reasoning_request_fields(user_message, body["model"])
+    reasoning_fields = reasoning_request_fields(
+        user_message,
+        body["model"],
+        modalities_from_messages(messages),
+    )
     if "max_tokens" in reasoning_fields:
         current_max = int(body.get("max_tokens") or reasoning_fields["max_tokens"])
         body["max_tokens"] = min(current_max, reasoning_fields["max_tokens"])

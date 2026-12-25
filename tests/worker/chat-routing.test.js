@@ -469,3 +469,96 @@ test('local fallback reports current Pune base without dropping IoasiZ Piscatawa
   assert.match(experienceData.answer, /IoasiZ/);
   assert.match(experienceData.answer, /Piscataway/);
 });
+
+test('PDF attachments stay on the OpenRouter parser path when Z.AI is configured', async () => {
+  calls = [];
+  callUrls = [];
+  const response = await worker.fetch(
+    request({
+      message: 'Summarize this PDF.',
+      attachments: [{ src: dataUrl('application/pdf'), name: 'notes.pdf' }],
+      stream: true,
+    }),
+    { ...env, ZAI_API_KEY: 'zai-test-only-placeholder' },
+    {}
+  );
+  await response.text();
+  assert.ok(callUrls.length > 0);
+  assert.ok(callUrls.every(url => url.includes('openrouter.ai')));
+  assert.equal(calls[0].model.endsWith(':free') || calls[0].model === 'openrouter/free', true);
+  assert.equal(calls[0].plugins[0].pdf.engine, 'cloudflare-ai');
+});
+
+test('capped quick streams keep the partial answer instead of retrying later hops', async t => {
+  const original = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = original;
+  });
+  let attempts = 0;
+  globalThis.fetch = async url => {
+    const urlStr = String(url);
+    if (urlStr.endsWith('/models')) return Response.json({ data: models });
+    if (!urlStr.includes('/chat/completions')) {
+      return new Response('<rss></rss>', { status: 200 });
+    }
+    attempts += 1;
+    return new Response(
+      `data: ${JSON.stringify({
+        choices: [{ delta: { content: 'Capped quick answer.' }, finish_reason: 'length' }],
+      })}\n`
+    );
+  };
+  const response = await worker.fetch(
+    request({ message: 'who is apple ceo?', stream: true }),
+    env,
+    {}
+  );
+  const frames = (await response.text()).trim().split('\n').map(JSON.parse);
+  assert.equal(attempts, 1);
+  assert.equal(
+    frames.some(frame => frame.type === 'reset'),
+    false
+  );
+  assert.equal(frames.at(-1).full_content, 'Capped quick answer.');
+  assert.equal(frames.at(-1).metadata.finish_reason, 'length');
+});
+
+test('campus and section location questions keep education or contact answers', async () => {
+  const campus = await worker.fetch(
+    request({ message: 'Where is the Drexel campus located?', stream: false }),
+    { OPENROUTER_API_KEY: '' },
+    {}
+  );
+  const campusData = await campus.json();
+  assert.match(campusData.answer, /Drexel University/);
+  assert.doesNotMatch(campusData.answer, /Pune, India/);
+
+  const contact = await worker.fetch(
+    request({ message: 'Where is the contact section located?', stream: false }),
+    { OPENROUTER_API_KEY: '' },
+    {}
+  );
+  const contactData = await contact.json();
+  assert.match(contactData.answer, /mbr63@drexel.edu/);
+  assert.doesNotMatch(contactData.answer, /Pune, India/);
+});
+
+test('chat health stays configured when Z.AI is usable and OpenRouter auth fails', async t => {
+  const original = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = original;
+  });
+  globalThis.fetch = async url =>
+    new Response('{}', { status: String(url).endsWith('/key') ? 401 : 200 });
+  const response = await worker.fetch(
+    new Request('https://example.com/api/chat/health'),
+    { ...env, ZAI_API_KEY: 'zai-test-only-placeholder' },
+    {}
+  );
+  const data = await response.json();
+  assert.equal(data.online, true);
+  assert.equal(data.local_only, false);
+  assert.equal(data.provider_status, 'configured');
+  assert.equal(data.zai.configured, true);
+  assert.notEqual(data.provider_status, 'authentication_failed');
+});

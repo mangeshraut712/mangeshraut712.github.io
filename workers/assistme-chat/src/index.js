@@ -418,14 +418,6 @@ function localAnswer(message) {
   if (/\b(?:aws|cloud|docker|kubernetes|terraform)\b/.test(q)) {
     return "Mangesh's cloud infrastructure expertise spans **AWS** (Lambda, EC2, ECS, S3), **Terraform** for IaC, and Dockerized microservices.";
   }
-  if (
-    !/ioasiz|aramark/.test(q) &&
-    /where.*(live|based|located)|currently based|hometown|relocat|h-?1b|visa transfer|\b(current )?location\b/.test(
-      q
-    )
-  ) {
-    return 'Mangesh is currently based in **Pune, India**. He is open to **US H-1B transfer** roles and opportunities in **Philadelphia** and **India**. He earned his MSCS at **Drexel University** and previously worked as a Software Engineer at **IoasiZ** (Piscataway, NJ).';
-  }
   if (/experience|work|job|company|ioasiz|aramark/.test(q)) {
     return 'Mangesh was a **Software Engineer at IoasiZ** (Piscataway, NJ, Jul 2023 – Nov 2026). Previously: cloud automation at **Aramark**. He is currently based in **Pune, India**.';
   }
@@ -437,6 +429,13 @@ function localAnswer(message) {
   }
   if (/contact|email|linkedin|hire|reach/.test(q)) {
     return '**mbr63@drexel.edu** · [LinkedIn](https://linkedin.com/in/mangeshraut71298) · [GitHub](https://github.com/mangeshraut712) · [1:1 Meeting](https://calendly.com/mbr63/30min)';
+  }
+  if (
+    /where (?:is|does) (?:mangesh|he)\b|(?:mangesh|he) (?:is |currently )?(?:based|lives?|located)|currently based|hometown|h-?1b|visa transfer/.test(
+      q
+    )
+  ) {
+    return 'Mangesh is currently based in **Pune, India**. He is open to **US H-1B transfer** roles and opportunities in **Philadelphia** and **India**. He earned his MSCS at **Drexel University** and previously worked as a Software Engineer at **IoasiZ** (Piscataway, NJ).';
   }
   if (/elon|musk|tesla|spacex|x\.com|twitter/.test(q)) {
     return '**Elon Musk** is an entrepreneur known for leading **Tesla**, **SpaceX**, and **xAI**, and for ownership of **X** (formerly Twitter). For Mangesh-related questions — skills, experience, or projects — just ask.';
@@ -544,10 +543,10 @@ async function callZai(apiKey, messages, stream, { timeoutMs, signal, task } = {
   }
 }
 
-function inferenceHops(env, route) {
+function inferenceHops(env, route, messages = []) {
   const hops = [];
   const zaiKey = getZaiApiKey(env);
-  if (zaiKey && canUseZai(route?.modalities || ['text'])) {
+  if (zaiKey && canUseZai(route?.modalities || ['text'], messages)) {
     hops.push({ provider: 'zai', model: ZAI_MODEL, apiKey: zaiKey });
   }
   const openRouterKey = (env.OPENROUTER_API_KEY || '').trim();
@@ -852,26 +851,31 @@ async function pipeOpenRouterSseToNdjson(
     } catch {
       return;
     }
-    if (
-      event.error ||
-      ['error', 'length', 'content_filter', 'tool_calls'].includes(
-        event.choices?.[0]?.finish_reason
-      )
-    ) {
+    const finish = event.choices?.[0]?.finish_reason;
+    if (event.error || ['error', 'content_filter', 'tool_calls'].includes(finish)) {
       throw new Error('Provider interrupted the stream');
     }
     generationId = event.id || event.generation_id || generationId;
     if (event.usage) usage = event.usage;
     if (event.model) actualModel = event.model;
     if (event.provider) provider = event.provider;
-    if (event.choices?.[0]?.finish_reason) {
-      finishReason = event.choices[0].finish_reason;
-      completed = true;
-    }
     const content = event.choices?.[0]?.delta?.content;
     if (typeof content === 'string' && content) {
       full += content;
       push({ type: 'chunk', content });
+    }
+    if (finish === 'length') {
+      // Quick turns cap max_tokens; a length stop with visible text is a completed answer.
+      if (route?.task === 'quick' && full) {
+        finishReason = finish;
+        completed = true;
+        return;
+      }
+      throw new Error('Provider interrupted the stream');
+    }
+    if (finish) {
+      finishReason = finish;
+      completed = true;
     }
   };
 
@@ -1031,7 +1035,7 @@ async function handleChat(request, env, cors) {
   route.live_grounded = liveGrounding.isGrounded;
   route.live_sources = liveGrounding.sourcesCount;
   route.sources = liveGrounding.sources;
-  const hops = inferenceHops(env, route);
+  const hops = inferenceHops(env, route, messages);
   let lastErr = 'upstream failed';
   const tried = [];
 
@@ -1158,6 +1162,7 @@ async function handleHealth(env, cors) {
     if (!apiKey || status !== 'healthy') {
       status = apiKey && status === 'unhealthy' ? 'degraded' : 'healthy';
     }
+    if (provider_status !== 'online') provider_status = 'configured';
     message = apiKey
       ? `${message} Z.AI Coding Plan (${ZAI_MODEL}) is configured as the first text provider, with OpenRouter free models as fallback.`
       : `Z.AI Coding Plan (${ZAI_MODEL}) is configured; OpenRouter free-model fallback is unavailable until OPENROUTER_API_KEY is set.`;
@@ -1169,7 +1174,7 @@ async function handleHealth(env, cors) {
       success: true,
       status,
       provider: zai.configured ? 'zai' : 'openrouter',
-      provider_status: zai.configured && !apiKey ? 'configured' : provider_status,
+      provider_status,
       online: openRouterOnline || zai.configured,
       local_only: !apiKey && !zai.configured,
       streaming: 'ndjson',
