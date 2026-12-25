@@ -11,7 +11,8 @@ binding = "AI"
 
 [vars]
 # Text primary: Nemotron 3 Ultra free, verified against OpenRouter catalog and inference.
-# Capability routing permits free models only; paid recovery and hosted search are disabled.
+# Optional Worker secret ZAI_API_KEY enables Z.AI Coding Plan glm-5.4 first for text chat.
+# Capability routing permits free OpenRouter models as the automatic fallback.
 OPENROUTER_PAID_FALLBACK = "true"
 # Deep comparison/research uses Fusion only when the account has a positive balance.
 OPENROUTER_FUSION_ENABLED = "true"

@@ -83,6 +83,28 @@ def test_openrouter_body_never_enables_paid_web_tools():
     assert with_tools["provider"]["max_price"] == {"prompt": 0, "completion": 0}
 
 
+def test_quick_queries_disable_reasoning_overhead():
+    body = openrouter_request_body(
+        "nvidia/nemotron-3.5-lightning:free",
+        [{"role": "user", "content": "who is apple ceo?"}],
+    )
+
+    assert body["reasoning"] == {"effort": "none", "exclude": True}
+    assert body["include_reasoning"] is False
+    assert body["max_tokens"] == 800
+
+
+def test_deep_queries_exclude_reasoning_traces_without_forcing_effort_none():
+    body = openrouter_request_body(
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        [{"role": "user", "content": "Compare recent AI models and research their trade-offs."}],
+    )
+
+    assert body["reasoning"] == {"exclude": True}
+    assert "effort" not in body["reasoning"]
+    assert body["include_reasoning"] is False
+
+
 def test_deprecated_openrouter_model_maps_to_current_supported_model():
     assert normalize_openrouter_model("x-ai/grok-4.1-fast") == "nvidia/nemotron-3-ultra-550b-a55b:free"
     assert normalize_openrouter_model("missing/provider-model") == "nvidia/nemotron-3-ultra-550b-a55b:free"
@@ -258,6 +280,16 @@ def test_chat_health_reports_provider_status(client, monkeypatch):
     assert payload["provider"] == "openrouter"
     assert payload["provider_status"] == "local_only"
     assert payload["streaming"] == "ndjson"
+
+
+def test_local_career_answer_keeps_ioasiz_piscataway_and_current_pune_base():
+    from api.routes.chat import generate_local_response
+
+    career = generate_local_response("Is Mangesh open to H1B relocation?")
+    assert career["category"] == "Career"
+    assert "Piscataway, NJ" in career["answer"]
+    assert "Pune, India" in career["answer"]
+    assert "H-1B" in career["answer"]
 
 
 def test_direct_time_command_does_not_match_math_times():

@@ -52,6 +52,7 @@ from api.monitoring import system_monitor, EventType
 from api.model_router import (
     refresh_model_catalog,
     build_model_fallback_chain,
+    reasoning_request_fields,
     resolve_chat_model,
 )
 from api.live_search import fetch_live_grounding
@@ -153,6 +154,13 @@ def openrouter_request_body(
         body.pop("stream", None)
 
     body["model"] = normalize_openrouter_model(model)
+    reasoning_fields = reasoning_request_fields(user_message, body["model"])
+    if "max_tokens" in reasoning_fields:
+        current_max = int(body.get("max_tokens") or reasoning_fields["max_tokens"])
+        body["max_tokens"] = min(current_max, reasoning_fields["max_tokens"])
+    if "reasoning" in reasoning_fields:
+        body["reasoning"] = reasoning_fields["reasoning"]
+        body["include_reasoning"] = reasoning_fields["include_reasoning"]
     body["provider"] = {"max_price": {"prompt": 0, "completion": 0}}
     if any(part.get("type") == "file" for m in messages if isinstance(m.get("content"), list) for part in m["content"]):
         body["plugins"] = [{"id": "file-parser", "pdf": {"engine": "cloudflare-ai"}}]
@@ -548,8 +556,8 @@ def generate_local_response(query: str, site_context: str = "") -> Dict:
             "answer": (
                 "🌍 **USA career context (public)**:\n"
                 "Mangesh completed his **MSCS in the United States** and worked as a full-time **Software Development Engineer** "
-                "at IoasiZ in Piscataway, NJ. He continues global engineering work with interest in US tech opportunities "
-                "across the **Northeast corridor** and **West Coast** tech hubs.\n\n"
+                "at IoasiZ in Piscataway, NJ. He is currently based in **Pune, India**, and is open to "
+                "**US H-1B transfer** roles and opportunities in **Philadelphia** and **India**.\n\n"
                 "Ask about experience, skills, or projects for hiring-oriented detail."
             ),
             "category": "Career",

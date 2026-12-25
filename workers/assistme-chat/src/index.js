@@ -4,7 +4,7 @@ import { reserveNotification } from './notification-safety.js';
  * AssistMe API edge (Cloudflare Worker) — FastAPI-compatible surface for GitHub Pages
  * when Vercel is DEPLOYMENT_DISABLED.
  *
- * Secrets: OPENROUTER_API_KEY, optional LASTFM_API_KEY
+ * Secrets: OPENROUTER_API_KEY, optional ZAI_API_KEY, optional LASTFM_API_KEY
  * Vars: OPENROUTER_MODEL, ALLOWED_ORIGINS, LASTFM_USERNAME
  *
  * Endpoints (mirror FastAPI):
@@ -27,6 +27,15 @@ import {
   sanitizeAttachments,
   selectModelRoute,
 } from './model-routing.js';
+import {
+  canUseZai,
+  getZaiApiKey,
+  openRouterInferenceParams,
+  publicZaiHealth,
+  ZAI_CHAT_COMPLETIONS_URL,
+  ZAI_MODEL,
+  zaiInferenceParams,
+} from './inference.js';
 import { fetchLiveGrounding } from './live-search.js';
 import { EDGE_DATA_SNAPSHOT } from './edge-data-snapshot.js';
 import { authorizeCron, syncConnectedHealthProviders } from './health-sync.js';
@@ -78,8 +87,9 @@ You are the site search + knowledge layer for this entire portfolio: prefer prec
 - Speech: use AssistMe Voice Mode (+ → Voice Mode) with Cloudflare Workers AI speech when available; otherwise Read Aloud.
 
 ## Portfolio facts (prefer these when relevant)
+- Currently based in Pune, India. Open to US H-1B transfer roles and opportunities in Philadelphia and India.
 - Software Engineer at IoasiZ (Piscataway, NJ, Jul 2023 – Nov 2026) — microservices, Spring, cloud automation.
-- Prior: Aramark cloud automation.
+- Prior: Aramark cloud automation in Philadelphia.
 - MSCS, Drexel University (GPA 3.91 / 4.0); BE Computer Engineering, SPPU.
 - Career stack: Java Spring Boot, Python (FastAPI), AWS, Terraform, React/Angular, ML/LLMs (TensorFlow), agentic systems.
 - This portfolio site: vanilla ESM + FastAPI + OpenRouter + WebMCP (not a React/Next.js app).
@@ -408,8 +418,16 @@ function localAnswer(message) {
   if (/\b(?:aws|cloud|docker|kubernetes|terraform)\b/.test(q)) {
     return "Mangesh's cloud infrastructure expertise spans **AWS** (Lambda, EC2, ECS, S3), **Terraform** for IaC, and Dockerized microservices.";
   }
+  if (
+    !/ioasiz|aramark/.test(q) &&
+    /where.*(live|based|located)|currently based|hometown|relocat|h-?1b|visa transfer|\b(current )?location\b/.test(
+      q
+    )
+  ) {
+    return 'Mangesh is currently based in **Pune, India**. He is open to **US H-1B transfer** roles and opportunities in **Philadelphia** and **India**. He earned his MSCS at **Drexel University** and previously worked as a Software Engineer at **IoasiZ** (Piscataway, NJ).';
+  }
   if (/experience|work|job|company|ioasiz|aramark/.test(q)) {
-    return 'Mangesh was a **Software Engineer at IoasiZ** (Piscataway, NJ, Jul 2023 – Nov 2026). Previously: cloud automation at **Aramark**.';
+    return 'Mangesh was a **Software Engineer at IoasiZ** (Piscataway, NJ, Jul 2023 – Nov 2026). Previously: cloud automation at **Aramark**. He is currently based in **Pune, India**.';
   }
   if (/educat|degree|university|drexel|gpa/.test(q)) {
     return '**M.S. Computer Science, Drexel University** (GPA 3.91/4.0) · **B.E. Computer Engineering**, SPPU.';
@@ -448,7 +466,14 @@ function isGarbage(text, userMessage = '') {
   );
 }
 
-async function callOpenRouter(apiKey, model, messages, stream, env, { timeoutMs, signal } = {}) {
+async function callOpenRouter(
+  apiKey,
+  model,
+  messages,
+  stream,
+  env,
+  { timeoutMs, signal, task } = {}
+) {
   if (!(model.endsWith(':free') || model === 'openrouter/free'))
     throw new Error('Paid inference is disabled');
   const controller = new AbortController();
@@ -469,8 +494,7 @@ async function callOpenRouter(apiKey, model, messages, stream, env, { timeoutMs,
         model,
         messages,
         stream: Boolean(stream),
-        temperature: 0.65,
-        max_tokens: 2400,
+        ...openRouterInferenceParams(task, model),
         plugins: requestPlugins(model, messages),
         provider: { require_parameters: true, max_price: { prompt: 0, completion: 0 } },
         stream_options: stream ? { include_usage: true } : undefined,
@@ -487,6 +511,71 @@ async function callOpenRouter(apiKey, model, messages, stream, env, { timeoutMs,
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function callZai(apiKey, messages, stream, { timeoutMs, signal, task } = {}) {
+  const controller = new AbortController();
+  const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : OPENROUTER_STREAM_TOTAL_MS;
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const response = await fetch(ZAI_CHAT_COMPLETIONS_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: ZAI_MODEL,
+        messages,
+        stream: Boolean(stream),
+        ...zaiInferenceParams(task),
+      }),
+      signal: signal ? AbortSignal.any([controller.signal, signal]) : controller.signal,
+    });
+    if (!stream && response.ok) {
+      return new Response(await response.arrayBuffer(), {
+        status: response.status,
+        headers: response.headers,
+      });
+    }
+    return response;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function inferenceHops(env, route) {
+  const hops = [];
+  const zaiKey = getZaiApiKey(env);
+  if (zaiKey && canUseZai(route?.modalities || ['text'])) {
+    hops.push({ provider: 'zai', model: ZAI_MODEL, apiKey: zaiKey });
+  }
+  const openRouterKey = (env.OPENROUTER_API_KEY || '').trim();
+  if (openRouterKey) {
+    for (const model of route?.chain || []) {
+      hops.push({ provider: 'openrouter', model, apiKey: openRouterKey });
+    }
+  }
+  return hops;
+}
+
+function sourceMetaForHop(hop) {
+  if (hop.provider === 'zai') {
+    return { source: 'Z.AI', sourceLabel: `Z.AI Coding Plan (${ZAI_MODEL})` };
+  }
+  return {
+    source: 'OpenRouter',
+    sourceLabel: `OpenRouter (${String(hop.model).split('/').pop()})`,
+  };
+}
+
+async function callInferenceHop(hop, messages, stream, env, options) {
+  if (hop.provider === 'zai') return callZai(hop.apiKey, messages, stream, options);
+  return callOpenRouter(hop.apiKey, hop.model, messages, stream, env, options);
+}
+
+function assistantTextFromCompletion(data) {
+  return String(data?.choices?.[0]?.message?.content || '').trim();
 }
 
 const SPEECH_MODEL = '@cf/deepgram/aura-1';
@@ -623,7 +712,7 @@ function streamLocal(answer, cors, meta = {}) {
   });
 }
 
-function streamChatWithFallbacks(apiKey, chain, messages, userMessage, cors, env, route) {
+function streamChatWithFallbacks(hops, messages, userMessage, cors, env, route) {
   const encoder = new TextEncoder();
   const session = { cancelled: false, reader: null, controller: new AbortController() };
   const stream = new ReadableStream({
@@ -645,18 +734,19 @@ function streamChatWithFallbacks(apiKey, chain, messages, userMessage, cors, env
 
       const deadline = Date.now() + 75_000;
       let fallbackReason = 'provider_unavailable';
-      for (const model of chain) {
+      for (const hop of hops) {
         if (session.cancelled) return;
         if (Date.now() >= deadline) break;
         try {
-          const res = await callOpenRouter(apiKey, model, messages, true, env, {
+          const res = await callInferenceHop(hop, messages, true, env, {
             timeoutMs: Math.min(OPENROUTER_FIRST_BYTE_MS, deadline - Date.now()),
             signal: session.controller.signal,
+            task: route?.task,
           });
           if (!res.ok) {
             fallbackReason = `provider_http_${res.status}`;
             await res.body?.cancel().catch(() => {});
-            if (res.status === 401) {
+            if (hop.provider === 'openrouter' && res.status === 401) {
               console.error('OpenRouter authentication failed (HTTP 401) - aborting chain');
               break;
             }
@@ -665,12 +755,13 @@ function streamChatWithFallbacks(apiKey, chain, messages, userMessage, cors, env
           stopTyping();
           const ok = await pipeOpenRouterSseToNdjson(
             res,
-            model,
+            hop.model,
             userMessage,
             push,
             Math.max(1, Math.min(OPENROUTER_STREAM_TOTAL_MS, deadline - Date.now())),
             route,
-            session
+            session,
+            sourceMetaForHop(hop)
           );
           if (ok) {
             if (!session.cancelled) controller.close();
@@ -731,7 +822,8 @@ async function pipeOpenRouterSseToNdjson(
   push,
   totalMs,
   route,
-  session
+  session,
+  sourceMeta = {}
 ) {
   const decoder = new TextDecoder();
   let buffer = '';
@@ -830,8 +922,8 @@ async function pipeOpenRouterSseToNdjson(
       catalog_checked_at: route?.checkedAt,
       finish_reason: finishReason,
       cost: usage?.cost,
-      source: 'OpenRouter',
-      sourceLabel: `OpenRouter (${String(model).split('/').pop()})`,
+      source: sourceMeta.source || 'OpenRouter',
+      sourceLabel: sourceMeta.sourceLabel || `OpenRouter (${String(model).split('/').pop()})`,
       host: 'cloudflare-worker',
       generation_id: generationId || undefined,
       tokens: usage?.completion_tokens,
@@ -915,7 +1007,8 @@ async function handleChat(request, env, cors) {
   ];
 
   const apiKey = (env.OPENROUTER_API_KEY || '').trim();
-  if (!apiKey) {
+  const zaiKey = getZaiApiKey(env);
+  if (!apiKey && !zaiKey) {
     const answer = parts.length
       ? 'File analysis needs the live AI connection. I can still help with typed portfolio questions.'
       : localAnswer(message);
@@ -938,27 +1031,28 @@ async function handleChat(request, env, cors) {
   route.live_grounded = liveGrounding.isGrounded;
   route.live_sources = liveGrounding.sourcesCount;
   route.sources = liveGrounding.sources;
-  const chain = route.chain;
+  const hops = inferenceHops(env, route);
   let lastErr = 'upstream failed';
   const tried = [];
 
   if (wantStream) {
-    return streamChatWithFallbacks(apiKey, chain, messages, message, cors, env, route);
+    return streamChatWithFallbacks(hops, messages, message, cors, env, route);
   }
 
   const deadline = Date.now() + 65_000;
-  for (const model of chain) {
+  for (const hop of hops) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) break;
     try {
-      const res = await callOpenRouter(apiKey, model, messages, false, env, {
+      const res = await callInferenceHop(hop, messages, false, env, {
         timeoutMs: Math.min(18_000, remaining),
+        task: route.task,
       });
       if (!res.ok) {
         await res.body?.cancel().catch(() => {});
-        lastErr = `OpenRouter HTTP ${res.status}`;
-        tried.push({ model, ok: false, status: res.status });
-        if (res.status === 401) {
+        lastErr = `${hop.provider === 'zai' ? 'Z.AI' : 'OpenRouter'} HTTP ${res.status}`;
+        tried.push({ model: hop.model, provider: hop.provider, ok: false, status: res.status });
+        if (hop.provider === 'openrouter' && res.status === 401) {
           console.error('OpenRouter authentication failed (HTTP 401) - aborting chain');
           break;
         }
@@ -966,19 +1060,20 @@ async function handleChat(request, env, cors) {
       }
 
       const data = await res.json();
-      const answer = (data?.choices?.[0]?.message?.content || '').trim();
+      const answer = assistantTextFromCompletion(data);
       if (isGarbage(answer, message)) {
-        lastErr = `garbage from ${model}`;
-        tried.push({ model, ok: false, status: 'garbage' });
+        lastErr = `garbage from ${hop.model}`;
+        tried.push({ model: hop.model, provider: hop.provider, ok: false, status: 'garbage' });
         continue;
       }
-      tried.push({ model, ok: true, mode: 'json' });
+      tried.push({ model: hop.model, provider: hop.provider, ok: true, mode: 'json' });
+      const source = sourceMetaForHop(hop);
       return json(
         {
           answer,
-          source: 'OpenRouter',
-          model: data.model || model,
-          requested_model: model,
+          source: source.source,
+          model: data.model || hop.model,
+          requested_model: hop.model,
           usage: data.usage,
           cost: data.usage?.cost,
           routing_task: route.task,
@@ -994,9 +1089,14 @@ async function handleChat(request, env, cors) {
         cors
       );
     } catch (e) {
-      console.error('OpenRouter fallback request failed', e?.message || e);
-      lastErr = 'OpenRouter request failed';
-      tried.push({ model, ok: false, error: 'provider_request_failed' });
+      console.error('Chat provider fallback request failed', e?.message || e);
+      lastErr = `${hop.provider === 'zai' ? 'Z.AI' : 'OpenRouter'} request failed`;
+      tried.push({
+        model: hop.model,
+        provider: hop.provider,
+        ok: false,
+        error: 'provider_request_failed',
+      });
     }
   }
 
@@ -1020,6 +1120,7 @@ async function handleChat(request, env, cors) {
 
 async function handleHealth(env, cors) {
   const apiKey = (env.OPENROUTER_API_KEY || '').trim();
+  const zai = publicZaiHealth(env);
   let provider_status = apiKey ? 'configured' : 'local_only';
   let status = 'degraded';
   let message = apiKey
@@ -1053,18 +1154,29 @@ async function handleHealth(env, cors) {
     }
   }
 
+  if (zai.configured) {
+    if (!apiKey || status !== 'healthy') {
+      status = apiKey && status === 'unhealthy' ? 'degraded' : 'healthy';
+    }
+    message = apiKey
+      ? `${message} Z.AI Coding Plan (${ZAI_MODEL}) is configured as the first text provider, with OpenRouter free models as fallback.`
+      : `Z.AI Coding Plan (${ZAI_MODEL}) is configured; OpenRouter free-model fallback is unavailable until OPENROUTER_API_KEY is set.`;
+  }
+
+  const openRouterOnline = provider_status === 'online' || provider_status === 'configured';
   return json(
     {
       success: true,
       status,
-      provider: 'openrouter',
-      provider_status,
-      online: provider_status === 'online' || provider_status === 'configured',
-      local_only: !apiKey || provider_status === 'local_only',
+      provider: zai.configured ? 'zai' : 'openrouter',
+      provider_status: zai.configured && !apiKey ? 'configured' : provider_status,
+      online: openRouterOnline || zai.configured,
+      local_only: !apiKey && !zai.configured,
       streaming: 'ndjson',
-      model: FREE_MODELS[0],
+      model: zai.configured ? ZAI_MODEL : FREE_MODELS[0],
       fallback_models: FREE_MODELS,
-      free_only: true,
+      free_only: !zai.configured,
+      zai,
       host: 'cloudflare-worker',
       message,
       timestamp: new Date().toISOString(),

@@ -1,7 +1,8 @@
 # Deploy AssistMe Cloudflare Worker (FastAPI-compatible for GitHub Pages)
 #
 # Secrets:
-#   OPENROUTER_API_KEY     — required (chat models)
+#   OPENROUTER_API_KEY     — required (chat models / fallback)
+#   ZAI_API_KEY            — optional Z.AI Coding Plan key for glm-5.4
 #   CLOUDFLARE_API_TOKEN   — required (scoped Workers Edit token)
 #   CLOUDFLARE_ACCOUNT_ID  — required; never inferred from broader account access
 #   LASTFM_API_KEY         — optional music proxy
@@ -155,6 +156,7 @@ jobs:
           command: deploy
           secrets: |
             OPENROUTER_API_KEY
+            ZAI_API_KEY
             LASTFM_API_KEY
             GITHUB_PAT
             SUPABASE_URL
@@ -172,6 +174,7 @@ jobs:
             CALENDAR_SYNC_OWNER_EMAILS
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           GITHUB_PAT: ${{ secrets.GH_PAT || secrets.GITHUB_PAT }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
