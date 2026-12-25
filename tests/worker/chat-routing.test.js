@@ -557,6 +557,8 @@ test('local fallback answers current-location and relocation questions with Pune
     'What is your current location?',
     "What's Mangesh's location?",
     'Are you open to relocation?',
+    'Where are you currently based?',
+    'Are you based in Pune?',
   ]) {
     const response = await worker.fetch(
       request({ message, stream: false }),
@@ -567,6 +569,41 @@ test('local fallback answers current-location and relocation questions with Pune
     assert.match(data.answer, /Pune, India/, message);
     assert.match(data.answer, /H-1B/, message);
     assert.doesNotMatch(data.answer, /can't answer this question reliably/i, message);
+  }
+});
+
+test('unscoped current-location questions do not trigger the Pune career answer', async () => {
+  const response = await worker.fetch(
+    request({ message: 'What is the current location of the homepage hero?', stream: false }),
+    { OPENROUTER_API_KEY: '' },
+    {}
+  );
+  const data = await response.json();
+  assert.doesNotMatch(data.answer, /Pune, India/);
+  assert.doesNotMatch(data.answer, /H-1B/);
+});
+
+test('this location wording does not match the his-location alternative', async () => {
+  const response = await worker.fetch(
+    request({ message: 'Describe this location briefly.', stream: false }),
+    { OPENROUTER_API_KEY: '' },
+    {}
+  );
+  const data = await response.json();
+  assert.doesNotMatch(data.answer, /Pune, India/);
+  assert.doesNotMatch(data.answer, /H-1B/);
+});
+
+test('assistant based-on questions do not trigger the location fallback', async () => {
+  for (const message of ['Are you based on GPT?', 'You based that on the portfolio facts?']) {
+    const response = await worker.fetch(
+      request({ message, stream: false }),
+      { OPENROUTER_API_KEY: '' },
+      {}
+    );
+    const data = await response.json();
+    assert.doesNotMatch(data.answer, /Pune, India/, message);
+    assert.doesNotMatch(data.answer, /H-1B/, message);
   }
 });
 
