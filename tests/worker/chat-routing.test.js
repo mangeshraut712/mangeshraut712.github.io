@@ -541,6 +541,33 @@ test('campus and section location questions keep education or contact answers', 
   const contactData = await contact.json();
   assert.match(contactData.answer, /mbr63@drexel.edu/);
   assert.doesNotMatch(contactData.answer, /Pune, India/);
+
+  const project = await worker.fetch(
+    request({ message: 'Where is the HindAI project located?', stream: false }),
+    { OPENROUTER_API_KEY: '' },
+    {}
+  );
+  const projectData = await project.json();
+  assert.match(projectData.answer, /HindAI/);
+  assert.doesNotMatch(projectData.answer, /Pune, India/);
+});
+
+test('local fallback answers current-location and relocation questions with Pune and H-1B', async () => {
+  for (const message of [
+    'What is your current location?',
+    "What's Mangesh's location?",
+    'Are you open to relocation?',
+  ]) {
+    const response = await worker.fetch(
+      request({ message, stream: false }),
+      { OPENROUTER_API_KEY: '' },
+      {}
+    );
+    const data = await response.json();
+    assert.match(data.answer, /Pune, India/, message);
+    assert.match(data.answer, /H-1B/, message);
+    assert.doesNotMatch(data.answer, /can't answer this question reliably/i, message);
+  }
 });
 
 test('chat health stays configured when Z.AI is usable and OpenRouter auth fails', async t => {

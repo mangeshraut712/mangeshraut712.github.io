@@ -431,7 +431,7 @@ function localAnswer(message) {
     return '**mbr63@drexel.edu** · [LinkedIn](https://linkedin.com/in/mangeshraut71298) · [GitHub](https://github.com/mangeshraut712) · [1:1 Meeting](https://calendly.com/mbr63/30min)';
   }
   if (
-    /where (?:is|does) (?:mangesh|he)\b|(?:mangesh|he) (?:is |currently )?(?:based|lives?|located)|currently based|hometown|h-?1b|visa transfer/.test(
+    /where (?:is|does|are) (?:mangesh|he|you)\b|(?:mangesh(?:'s)?|his|your) (?:current )?location|\bcurrent location\b|(?:mangesh|he|you) (?:are |is |currently )?(?:based|lives?|located)|currently based|hometown|h-?1b|visa transfer|relocat(?:e|ion|ing)/.test(
       q
     )
   ) {
