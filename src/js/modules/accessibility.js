@@ -282,21 +282,17 @@ export class AccessibilityEnhancer {
         this.handleArrowKeyNavigation(e);
       }
 
-      // Home/End keys
-      if (e.key === 'Home' && e.ctrlKey) {
-        e.preventDefault();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        this.announce('Scrolled to top of page');
-      }
+      // Leave caret movement and selection to the focused editor.
+      if (!e.ctrlKey || !['Home', 'End'].includes(e.key) || e.defaultPrevented) return;
+      if (e.target?.isContentEditable || e.target?.matches?.('input, textarea, select')) return;
 
-      if (e.key === 'End' && e.ctrlKey) {
-        e.preventDefault();
-        window.scrollTo({
-          top: document.body.scrollHeight,
-          behavior: 'smooth',
-        });
-        this.announce('Scrolled to bottom of page');
-      }
+      e.preventDefault();
+      const atStart = e.key === 'Home';
+      window.scrollTo({
+        top: atStart ? 0 : document.body.scrollHeight,
+        behavior: 'smooth',
+      });
+      this.announce(atStart ? 'Scrolled to top of page' : 'Scrolled to bottom of page');
     });
 
     // Track focus for debugging

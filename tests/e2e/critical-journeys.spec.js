@@ -27,6 +27,30 @@ test('keyboard shortcuts move focus into main content and projects', async ({ pa
   await expect(page.locator('#projects :focus')).toHaveCount(1);
 });
 
+test('page shortcuts leave Ctrl+Home and Ctrl+End to contact fields', async ({ page }) => {
+  await gotoSite(page, '/#contact');
+  await page.locator('.contact-manual-details > summary').click();
+  await expect(page.locator('.a11y-toolbar__main')).toBeAttached();
+  // Native caret movement differs by platform. Verify the page leaves the event uncanceled.
+  const allowsNativeKey = (selector, key) =>
+    page
+      .locator(selector)
+      .evaluate(
+        (element, key) =>
+          element.dispatchEvent(
+            new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true, cancelable: true })
+          ),
+        key
+      );
+  for (const key of ['Home', 'End']) {
+    for (const field of ['#contact-name', '#contact-message']) {
+      await page.locator(field).focus();
+      expect(await allowsNativeKey(field, key)).toBe(true);
+    }
+    expect(await allowsNativeKey('body', key)).toBe(false);
+  }
+});
+
 test('homepage navigation loads a focused writing preview', async ({ page }) => {
   await gotoSite(page, '/');
   await expect(page.locator('main')).toBeAttached();
