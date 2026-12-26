@@ -134,7 +134,7 @@ test.describe('Mobile viewport fit', () => {
     expect(overlaps).toEqual([false, false]);
   });
 
-  test('mobile identity stays centered beside a vertical utility dock', async ({ page }) => {
+  test('mobile identity stays centered above the bottom utility row', async ({ page }) => {
     await page.setViewportSize({ width: 500, height: 862 });
     await gotoSite(page);
     await page.waitForLoadState('load');
@@ -158,17 +158,19 @@ test.describe('Mobile viewport fit', () => {
         nameText?.right ?? Number.NEGATIVE_INFINITY,
         verified?.right ?? Number.NEGATIVE_INFINITY
       );
-      const dockCentersX = controls.map(control =>
-        control ? control.left + control.width / 2 : Number.POSITIVE_INFINITY
+      const dockCentersY = controls.map(control =>
+        control ? control.top + control.height / 2 : Number.POSITIVE_INFINITY
       );
-      const ordered = [...controls].sort((first, second) => (first?.top ?? 0) - (second?.top ?? 0));
+      const ordered = [...controls].sort(
+        (first, second) => (first?.left ?? 0) - (second?.left ?? 0)
+      );
       const gaps = ordered
         .slice(1)
-        .map((control, index) => (control?.top ?? 0) - (ordered[index]?.bottom ?? 0));
+        .map((control, index) => (control?.left ?? 0) - (ordered[index]?.right ?? 0));
 
       return {
         nameCenterDelta: Math.abs((nameLeft + nameRight) / 2 - window.innerWidth / 2),
-        dockColumnDelta: Math.max(...dockCentersX) - Math.min(...dockCentersX),
+        dockRowDelta: Math.max(...dockCentersY) - Math.min(...dockCentersY),
         dockRightInset:
           window.innerWidth - Math.max(...controls.map(control => control?.right ?? 0)),
         minimumGap: Math.min(...gaps),
@@ -178,7 +180,7 @@ test.describe('Mobile viewport fit', () => {
     });
 
     expect(layout.nameCenterDelta).toBeLessThanOrEqual(2);
-    expect(layout.dockColumnDelta).toBeLessThanOrEqual(2);
+    expect(layout.dockRowDelta).toBeLessThanOrEqual(2);
     expect(layout.dockRightInset).toBeGreaterThanOrEqual(12);
     expect(layout.minimumGap).toBeGreaterThanOrEqual(8);
     expect(layout.minimumGap).toBeLessThanOrEqual(12);
@@ -387,45 +389,29 @@ test.describe('Mobile viewport fit', () => {
     await expect(page.locator('.blessing-modal-overlay')).toBeVisible();
   });
 
-  test('earned degree badge uses the original Apple green in both themes', async ({ page }) => {
+  test('earned degree labels use the secondary text color in both themes', async ({ page }) => {
     await gotoSite(page);
     await page.waitForLoadState('load');
     await page.locator('#education').scrollIntoViewIfNeeded();
     const badge = page.locator('.education-badge.completed').first();
     await expect(badge).toBeVisible();
-    await expect
-      .poll(() => badge.evaluate(element => getComputedStyle(element).backgroundColor))
-      .not.toBe('rgba(0, 0, 0, 0)');
-
-    const colors = {};
+    await expect(badge).toHaveText('Degree earned');
     for (const theme of ['light', 'dark']) {
-      await page.evaluate(activeTheme => {
-        document.documentElement.classList.toggle('dark', activeTheme === 'dark');
-        document.documentElement.dataset.theme = activeTheme;
-      }, theme);
-      colors[theme] = await badge.evaluate(element => {
-        const computed = getComputedStyle(element);
-        return {
-          backgroundColor: computed.backgroundColor,
-          backgroundImage: computed.backgroundImage,
-        };
-      });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(badge).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(badge).toHaveCSS('background-image', 'none');
+      await expect(badge).toHaveCSS(
+        'color',
+        theme === 'dark' ? 'rgb(161, 161, 166)' : 'rgb(98, 98, 104)'
+      );
     }
-
-    expect(colors.light).toEqual({
-      backgroundColor: 'rgb(52, 199, 89)',
-      backgroundImage: 'none',
-    });
-    expect(colors.dark).toEqual({
-      backgroundColor: 'rgb(48, 209, 88)',
-      backgroundImage: 'none',
-    });
   });
 
   test('calendar today marker and Sunday labels use accessible reds', async ({ page }) => {
     await gotoSite(page);
     await page.waitForLoadState('load');
-    await page.locator('#contact').scrollIntoViewIfNeeded();
+    await page.locator('#calendar-widget').scrollIntoViewIfNeeded();
     await expect(page.locator('.day-cell.today')).toBeVisible();
 
     for (const theme of ['light', 'dark']) {
@@ -497,9 +483,7 @@ test.describe('Mobile viewport fit', () => {
     }
   });
 
-  test('mobile utility controls stay in a vertical bottom-right dock after scroll', async ({
-    page,
-  }) => {
+  test('mobile utility controls stay in a bottom row after scroll', async ({ page }) => {
     await gotoSite(page);
     await page.waitForLoadState('load');
     await page.waitForSelector('#chatbot-toggle', { state: 'visible' });
@@ -529,12 +513,12 @@ test.describe('Mobile viewport fit', () => {
         rect('#chatbot-toggle'),
         rect('#go-to-top'),
       ].filter(Boolean);
-      const centersX = controls.map(control => (control.l + control.r) / 2);
-      const ordered = [...controls].sort((a, b) => a.t - b.t);
-      const gaps = ordered.slice(1).map((control, index) => control.t - ordered[index].b);
+      const centersY = controls.map(control => (control.t + control.b) / 2);
+      const ordered = [...controls].sort((a, b) => a.l - b.l);
+      const gaps = ordered.slice(1).map((control, index) => control.l - ordered[index].r);
       return {
         controlCount: controls.length,
-        columnDelta: Math.max(...centersX) - Math.min(...centersX),
+        rowDelta: Math.max(...centersY) - Math.min(...centersY),
         rightInset: window.innerWidth - Math.max(...controls.map(control => control.r)),
         bottomInset: window.innerHeight - Math.max(...controls.map(control => control.b)),
         minimumGap: Math.min(...gaps),
@@ -542,7 +526,7 @@ test.describe('Mobile viewport fit', () => {
     });
 
     expect(fabLayout.controlCount).toBeGreaterThanOrEqual(3);
-    expect(fabLayout.columnDelta).toBeLessThanOrEqual(2);
+    expect(fabLayout.rowDelta).toBeLessThanOrEqual(2);
     expect(fabLayout.rightInset).toBeGreaterThanOrEqual(12);
     expect(fabLayout.bottomInset).toBeGreaterThanOrEqual(12);
     expect(fabLayout.minimumGap).toBeGreaterThanOrEqual(8);

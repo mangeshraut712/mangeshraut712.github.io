@@ -4,6 +4,29 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './helpers/isolated-test.js';
 import { gotoSite, openChatbot } from './helpers/site.js';
 
+test('portrait responds to the first click and remembers the selection', async ({ page }) => {
+  await gotoSite(page);
+  const toggle = page.locator('#avatar-toggle');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('keyboard shortcuts move focus into main content and projects', async ({ page }) => {
+  await gotoSite(page);
+  await page.waitForLoadState('load');
+  await page.locator('a.skip-link[href="#main-content"]').press('Enter');
+  await expect(page.locator('#main-content')).toBeFocused();
+  await page.locator('.hero-cta-secondary').press('Enter');
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.locator('#projects-heading')).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#projects :focus')).toHaveCount(1);
+});
+
 test('homepage navigation loads a focused writing preview', async ({ page }) => {
   await gotoSite(page, '/');
   await expect(page.locator('main')).toBeAttached();

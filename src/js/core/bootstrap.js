@@ -1470,14 +1470,12 @@ async function loadDeferredBootstrapModules() {
   const [
     { default: ExternalApiKeys },
     { initCurrentlySection },
-    { initAvatarToggle },
     { initPortfolioFeatureUpgrades },
     { initializeVercelAnalytics },
     { initOverlayMenu, initOverlayNavigation, initSmoothScroll },
   ] = await Promise.all([
     import('../modules/external-config.js'),
     import('../modules/currently.js'),
-    import('../modules/avatar-toggle.js'),
     import('../modules/portfolio-feature-upgrades.js'),
     import('../modules/vercel-analytics.js'),
     import('../modules/overlay.js'),
@@ -1489,9 +1487,8 @@ async function loadDeferredBootstrapModules() {
 
   initOverlayMenu();
   initOverlayNavigation();
-  initSmoothScroll('a[href^="#"]:not(.nav-link):not(.menu-item)');
+  initSmoothScroll('a[href^="#"]:not(.nav-link, .menu-item, .skip-link, .hero-cta-secondary)');
   initCurrentlySection();
-  initAvatarToggle();
   initPortfolioFeatureUpgrades();
   initContactChatbotCTA(chatbotLoader);
   initGlobalCalendlyTrigger();

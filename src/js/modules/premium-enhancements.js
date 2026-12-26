@@ -263,25 +263,27 @@
    * Enhanced scroll-to with easing
    */
   function initSmoothAnchors() {
-    document.querySelectorAll('a[href^="#"]:not(.nav-link):not(.menu-item)').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        const targetId = this.getAttribute('href');
-        if (targetId === '#') return;
+    document
+      .querySelectorAll('a[href^="#"]:not(.nav-link, .menu-item, .skip-link, .hero-cta-secondary)')
+      .forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
 
-        const target = document.querySelector(targetId);
-        if (target) {
-          e.preventDefault();
+          const target = document.querySelector(targetId);
+          if (target) {
+            e.preventDefault();
 
-          const navHeight = document.querySelector('.global-nav, .navbar')?.offsetHeight || 80;
-          const targetPosition = target.getBoundingClientRect().top + window.scrollY - navHeight;
+            const navHeight = document.querySelector('.global-nav, .navbar')?.offsetHeight || 80;
+            const targetPosition = target.getBoundingClientRect().top + window.scrollY - navHeight;
 
-          window.scrollTo({
-            top: targetPosition,
-            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-          });
-        }
+            window.scrollTo({
+              top: targetPosition,
+              behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+            });
+          }
+        });
       });
-    });
   }
 
   /**

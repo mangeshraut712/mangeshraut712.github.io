@@ -1855,7 +1855,11 @@ html.dark #home .hero-name-text {
       }, true);
     })();
   </script>
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
+    <script type="module">
+      import { initAvatarToggle } from './js/modules/avatar-toggle.js';
+      initAvatarToggle();
+    </script>
     <!-- Home Section -->
     <section id="home" class="hero-section home-hero" aria-labelledby="home-heading">
       <div class="container-fluid">
@@ -2815,7 +2819,7 @@ html.dark #home .hero-name-text {
     </section>
 
     <!-- Projects Section - Dynamic GitHub Integration -->
-    <section id="projects" class="fade-in section-standard projects-editorial" aria-labelledby="projects-heading">
+    <section id="projects" tabindex="-1" class="fade-in section-standard projects-editorial" aria-labelledby="projects-heading">
       <div class="container">
         <div id="projects-showcase-shell" class="projects-showcase-shell">
           <header class="projects-page-header projects-overview-header">

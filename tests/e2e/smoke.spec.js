@@ -192,7 +192,13 @@ test.describe('Chrome smoke tests', () => {
 
     await expect(page).toHaveTitle(/Travel Atlas/i);
     await expect(page.locator('#travel-sidebar')).toBeVisible();
-    await waitForTravelMap(page);
+    const loadMap = page.locator('#travel-map-load');
+    await loadMap.click();
+    if (process.env.PORTFOLIO_LOCAL_ONLY === '1') {
+      await expect(loadMap).toHaveText(/Retry interactive map/);
+    } else {
+      await waitForTravelMap(page);
+    }
     await expect(page.locator('#travel-results-summary')).toContainText('places across');
     await expect(page.locator('#country-chapters')).toHaveCount(0);
 
