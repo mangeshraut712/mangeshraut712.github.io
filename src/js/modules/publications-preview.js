@@ -4,6 +4,8 @@
  */
 
 const PDF_HREF = 'assets/files/RTFERS paper.pdf';
+let opener = null;
+let previousOverflow = '';
 
 function ensureModal() {
   let modal = document.getElementById('publication-modal');
@@ -50,8 +52,11 @@ function ensureModal() {
   return modal;
 }
 
-function openModal() {
+function openModal(link) {
   const modal = ensureModal();
+  if (modal.classList.contains('active')) return;
+  opener = link;
+  previousOverflow = document.body.style.overflow;
   const frame = document.getElementById('publication-modal-frame');
   if (frame && !frame.getAttribute('src')) {
     frame.src = `${PDF_HREF}#view=FitH`;
@@ -71,7 +76,9 @@ function closeModal() {
   modal.classList.remove('active');
   modal.setAttribute('aria-hidden', 'true');
   document.documentElement.classList.remove('publication-modal-open');
-  document.body.style.overflow = '';
+  document.body.style.overflow = previousOverflow;
+  if (opener?.isConnected) opener.focus();
+  opener = null;
 }
 
 export function initPublicationsPreview() {
@@ -82,17 +89,18 @@ export function initPublicationsPreview() {
   if (!previewLink || previewLink.dataset.pubPreviewBound === '1') return;
   previewLink.dataset.pubPreviewBound = '1';
 
-  previewLink.setAttribute('role', 'button');
-  previewLink.setAttribute('href', '#');
+  // Keep the original PDF URL available to native link actions.
+  previewLink.setAttribute('aria-haspopup', 'dialog');
   previewLink.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
     e.preventDefault();
-    openModal();
+    openModal(previewLink);
   });
   previewLink.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openModal();
-    }
+    if (e.key !== ' ' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (!e.repeat) openModal(previewLink);
   });
 }
 
