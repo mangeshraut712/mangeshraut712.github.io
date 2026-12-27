@@ -56,20 +56,6 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
-    id: 'article-reaction-feedback',
-    date: '2026-12-27',
-    type: 'fix',
-    title: 'Keep your place when reacting to a Field Note',
-    summary:
-      'Reaction buttons keep keyboard focus. If the browser cannot save a change, the count stays put and you can retry.',
-    tags: ['blog'],
-    sha: null,
-    commitVerified: false,
-    status: 'unreleased',
-    attributionSource: 'session',
-    ide: 'Codex',
-  },
-  {
     id: '85b74516',
     date: '2026-12-24',
     type: 'fix',
