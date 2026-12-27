@@ -50,3 +50,20 @@ test('repeated Enter while clipboard permission is pending starts one copy', asy
   await expect(button).toHaveClass(/is-copied/);
   await expect(button).toBeFocused();
 });
+
+test('each successful copy gets the full confirmation interval', async ({ page }) => {
+  await gotoSiteReady(page);
+  await page.clock.install();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+  });
+  const button = page.locator('.contact-channel-copy-btn').first();
+  await button.press('Enter');
+  await expect(button).toHaveClass(/is-copied/);
+  await page.clock.fastForward(1500);
+  await button.press('Enter');
+  await page.clock.fastForward(750);
+  expect(await button.evaluate(el => el.classList.contains('is-copied'))).toBe(true);
+  await page.clock.fastForward(1500);
+  await expect(button).not.toHaveClass(/is-copied/);
+});

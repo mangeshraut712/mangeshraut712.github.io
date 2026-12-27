@@ -5,6 +5,7 @@
  */
 
 let toastTimer = null;
+const copyTimers = new WeakMap();
 
 /**
  * Show a floating shadcn/Apple-style glass toast notification.
@@ -96,6 +97,8 @@ export async function copyToClipboard(text) {
 export async function handleCopyAction(button, text, label = 'Copied to clipboard!') {
   if (button.getAttribute('aria-busy') === 'true') return;
   button.setAttribute('aria-busy', 'true');
+  clearTimeout(copyTimers.get(button));
+  copyTimers.delete(button);
   button.classList.remove('is-copied');
   try {
     if (!(await copyToClipboard(text))) {
@@ -109,9 +112,11 @@ export async function handleCopyAction(button, text, label = 'Copied to clipboar
   button.classList.add('is-copied');
   showCopyToast(label);
 
-  setTimeout(() => {
+  const timer = setTimeout(() => {
+    copyTimers.delete(button);
     button.classList.remove('is-copied');
   }, 2000);
+  copyTimers.set(button, timer);
 }
 
 /**
