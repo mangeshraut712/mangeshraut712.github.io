@@ -832,9 +832,7 @@ export async function initProjectShowcase({ username = DEFAULT_USERNAME } = {}) 
       const nav = document.getElementById('global-nav') || document.querySelector('.global-nav');
       const expectedTop = (nav?.offsetHeight || 60) + 12;
       const delta = section.getBoundingClientRect().top - expectedTop;
-      // Correct both undershoot and overshoot. Native hash scrolling can land
-      // past the heading after the showcase hydrates and the section grows.
-      if (Math.abs(delta) <= 18) return;
+      if (delta <= 18) return;
 
       const root = document.documentElement;
       const body = document.body;
@@ -856,21 +854,8 @@ export async function initProjectShowcase({ username = DEFAULT_USERNAME } = {}) 
     const scheduleProjectsRealignment = () => {
       if (didInitialRealign || window.location.hash !== '#projects') return;
       didInitialRealign = true;
-      let cancelled = false;
-      const cancelRealignment = () => {
-        cancelled = true;
-      };
-      window.addEventListener('wheel', cancelRealignment, { passive: true, once: true });
-      window.addEventListener('touchstart', cancelRealignment, { passive: true, once: true });
-      window.addEventListener('pointerdown', cancelRealignment, { passive: true, once: true });
-      const run = () => {
-        if (cancelled) return;
-        realignProjectsSection();
-      };
-      requestAnimationFrame(run);
-      [280, 700, 1250, 1850, 2450].forEach(delay => {
-        window.setTimeout(run, delay);
-      });
+      requestAnimationFrame(() => realignProjectsSection());
+      window.setTimeout(() => realignProjectsSection(), 280);
     };
 
     const renderProjects = async ({ queueHydration = true } = {}) => {
