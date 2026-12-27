@@ -665,7 +665,19 @@ class PortfolioSearch {
     this.previousFocus = null;
     const target =
       previous?.isConnected && previous !== document.body ? previous : this.searchToggle;
-    target?.focus({ preventScroll: true });
+    if (target) this.focusDestination(target);
+  }
+
+  focusDestination(target) {
+    // A section loses its temporary tabindex when the palette reopens.
+    // Restore it on Escape without changing links, buttons or authored tabindex values.
+    const temporary = target.tabIndex < 0 && !target.hasAttribute('tabindex');
+    if (temporary) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    if (!temporary) return;
+    const release = () => target.removeAttribute('tabindex');
+    if (document.activeElement === target) target.addEventListener('blur', release, { once: true });
+    else release();
   }
 
   _setPageInert(inert) {
@@ -998,20 +1010,13 @@ class PortfolioSearch {
 
     const section = !action && !url && sectionId && document.getElementById(sectionId);
     if (section) {
-      // Hand off before the next Tab, without adding a permanent tab stop.
-      const temporary = !section.hasAttribute('tabindex');
-      if (temporary) section.tabIndex = -1;
-      section.focus({ preventScroll: true });
-      if (temporary) {
-        const release = () => section.removeAttribute('tabindex');
-        if (document.activeElement === section)
-          section.addEventListener('blur', release, { once: true });
-        else release();
-      }
+      this.focusDestination(section);
       section.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
+        behavior:
+          document.documentElement.classList.contains('reduce-motion') ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'instant'
+            : 'smooth',
         block: 'start',
       });
       // Lazy sections above the destination may change height during the scroll.
