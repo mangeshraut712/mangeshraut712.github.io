@@ -64,5 +64,34 @@ test('command palette honors the toolbar motion setting independently of system 
   await expect(projects).toBeFocused();
   expect(await projects.getAttribute('data-first-scroll')).toBe('instant');
   await page.keyboard.press('Tab');
-  await expect(projects).toHaveAttribute('tabindex', '-1');
+  await expect(projects).not.toBeFocused();
+});
+
+test('command palette waits for scrolling to settle before correcting a lazy layout shift', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await gotoSiteReady(page);
+  await expect(page.locator('#search-toggle')).toHaveAttribute('data-lazy-module-bound', 'true');
+  await page.keyboard.press('ControlOrMeta+k');
+  const input = page.locator('#search-input');
+  await expect(input).toBeFocused();
+  await page.evaluate(() => {
+    document.documentElement.classList.remove('reduce-motion');
+    const projects = document.getElementById('projects');
+    projects.scrollIntoView = ({ behavior }) => {
+      if (behavior === 'smooth') {
+        projects.dataset.phase = 'scrolling';
+        const timer = setInterval(() => window.dispatchEvent(new Event('scroll')), 40);
+        setTimeout(() => {
+          clearInterval(timer);
+          projects.dataset.phase = 'settled';
+        }, 1300);
+      } else {
+        projects.dataset.corrected ??= projects.dataset.phase;
+      }
+    };
+  });
+  await input.press('Enter');
+  await expect(page.locator('#projects')).toHaveAttribute('data-corrected', 'settled');
 });

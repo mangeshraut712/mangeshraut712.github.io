@@ -29,7 +29,7 @@ Open a case study for the design decisions behind a project. For changes to the 
 
 ## 1. The experience
 
-- **Portfolio and projects.** My background, experience, education, publications, résumé, and repository case studies, with filters and project previews. Choose a section in the command palette with Enter to continue keyboard navigation there. Escape returns to the previous control.
+- **Portfolio and projects.** My background, experience, education, publications, résumé, and repository case studies, with filters and project previews. Choose a section in the command palette with Enter to continue keyboard navigation there. Escape restores focus to the previously focused element, including a section.
 - **A journal with evidence.** Twenty-four technology articles across January–December 2026, including OpenAI Skydive and Google Gemini Agent: primary sources, worked examples, comparison tables, credited publisher images, and reading resources. New articles use [canonical Markdown sources](content/blog/) and the [Field Notes authoring guide](docs/BLOG_AUTHORING.md). Publication dates and editorial review dates remain distinct.
 - **AssistMe.** Streaming answers, Markdown, code and mathematics, supported attachments, and browser actions that help visitors find relevant work. Provider availability and voice support depend on configuration and device capabilities.
 - **Systems you can inspect.** Architecture notes, a service monitor, engineering workflows, and a changelog that records what changed and who helped build it.

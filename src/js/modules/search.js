@@ -1028,12 +1028,28 @@ class PortfolioSearch {
         window.addEventListener(type, stop, { capture: true, passive: true, signal });
       }
       section.addEventListener('blur', stop, { signal });
-      window.setTimeout(() => {
-        if (!signal.aborted && document.activeElement === section) {
-          section.scrollIntoView({ behavior: 'instant', block: 'start' });
+      // Give lazy content a second to render, then wait for a quiet scroll interval.
+      let lastScroll = performance.now();
+      window.addEventListener(
+        'scroll',
+        () => {
+          lastScroll = performance.now();
+        },
+        { passive: true, signal }
+      );
+      const realign = () => {
+        const remaining = 150 - (performance.now() - lastScroll);
+        if (remaining > 0) {
+          timer = window.setTimeout(realign, remaining);
+          return;
         }
         stop();
-      }, 1000);
+        if (document.activeElement === section) {
+          section.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+      };
+      let timer = window.setTimeout(realign, 1000);
+      signal.addEventListener('abort', () => window.clearTimeout(timer), { once: true });
       return;
     }
 
