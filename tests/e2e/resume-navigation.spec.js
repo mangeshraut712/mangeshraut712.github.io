@@ -24,3 +24,14 @@ for (const key of ['Tab', 'Shift+Tab']) {
     expect(await neighbor.evaluate(el => document.activeElement === el)).toBe(true);
   });
 }
+
+test('opening the resume menu preserves End before the first paint', async ({ page }) => {
+  await gotoSiteReady(page);
+  await page.locator('#resume-dropdown-toggle').evaluate(async toggle => {
+    toggle.focus();
+    toggle.click();
+    toggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  });
+  await expect(page.locator('#resume-dropdown-menu .resume-dropdown-item').last()).toBeFocused();
+});
