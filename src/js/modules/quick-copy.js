@@ -9,8 +9,9 @@ let toastTimer = null;
 /**
  * Show a floating shadcn/Apple-style glass toast notification.
  * @param {string} message
+ * @param {boolean} success
  */
-export function showCopyToast(message = 'Copied to clipboard!') {
+export function showCopyToast(message = 'Copied to clipboard!', success = true) {
   let toast = document.getElementById('shadcn-copy-toast');
   if (!toast) {
     toast = document.createElement('div');
@@ -21,12 +22,14 @@ export function showCopyToast(message = 'Copied to clipboard!') {
     document.body.appendChild(toast);
   }
 
-  toast.innerHTML = `
+  toast.innerHTML = success
+    ? `
     <svg class="toast-check-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M20 6 9 17l-5-5"/>
     </svg>
     <span></span>
-  `;
+  `
+    : '<span></span>';
   toast.querySelector('span').textContent = String(message);
 
   toast.classList.remove('is-hidden');
@@ -91,9 +94,16 @@ export async function copyToClipboard(text) {
  * @param {string} label
  */
 export async function handleCopyAction(button, text, label = 'Copied to clipboard!') {
-  const success = await copyToClipboard(text);
-  if (!success) {
-    return;
+  if (button.getAttribute('aria-busy') === 'true') return;
+  button.setAttribute('aria-busy', 'true');
+  button.classList.remove('is-copied');
+  try {
+    if (!(await copyToClipboard(text))) {
+      showCopyToast('Copy failed. Try again or copy the text manually.', false);
+      return;
+    }
+  } finally {
+    button.removeAttribute('aria-busy');
   }
 
   button.classList.add('is-copied');
