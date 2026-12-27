@@ -369,8 +369,8 @@ export function initResumeDropdown() {
       event.preventDefault();
       focusItem(items.length - 1);
     } else if (event.key === 'Tab') {
-      // Keep focus inside menu while open; close on leave
-      closeMenu();
+      // Let native Tab traversal start at the trigger, not the detached menu at the end of body.
+      closeMenu({ restoreFocus: menu.contains(event.target) });
     }
   });
 
