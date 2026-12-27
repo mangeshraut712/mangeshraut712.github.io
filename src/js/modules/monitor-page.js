@@ -130,17 +130,17 @@ async function selectApiOrigin(config) {
   for (const candidate of candidates) {
     try {
       const data = await fetchJsonFromOrigin(candidate, MONITOR_API_PROBE_PATH);
-      monitorApiAvailable = true;
-      monitorApiIssue = '';
-      return { origin: candidate, probe: data };
+      return { origin: candidate, probe: data, issue: '' };
     } catch (error) {
       lastError = error;
     }
   }
 
-  monitorApiAvailable = false;
-  monitorApiIssue = lastError?.message || 'API probe failed';
-  return { origin: candidates[0] || '', probe: null };
+  return {
+    origin: candidates[0] || '',
+    probe: null,
+    issue: lastError?.message || 'API probe failed',
+  };
 }
 
 async function ensureApiOrigin(options = {}) {
@@ -149,10 +149,15 @@ async function ensureApiOrigin(options = {}) {
   }
 
   if (!apiOriginReady) {
-    apiOriginReady = selectApiOrigin(monitorConfig).then(result => {
+    const discovery = selectApiOrigin(monitorConfig).then(result => {
+      // A newer retry owns the origin and availability for all waiting panels.
+      if (discovery !== apiOriginReady) return apiOriginReady;
+      monitorApiAvailable = !result.issue;
+      monitorApiIssue = result.issue;
       apiOrigin = result.origin;
       return result;
     });
+    apiOriginReady = discovery;
   }
 
   return apiOriginReady;
@@ -672,7 +677,11 @@ function renderSummary(statusData, metricsData, healthData, servicesData, hostin
   const onEdge =
     String(apiOrigin || '').includes('workers.dev') ||
     String(statusData?.host || metricsData?.host || '').includes('cloudflare');
-  if (degradedChecks > 0 || degradedSurfaces > 0) {
+  if (!healthData?.checks?.length) {
+    summaryText.textContent =
+      'Backend health checks unavailable. Retry in Diagnostics.' +
+      (degradedSurfaces ? ' Hosting checks needing attention: ' + degradedSurfaces + '.' : '');
+  } else if (degradedChecks > 0 || degradedSurfaces > 0) {
     summaryText.textContent = `Checks needing attention · backend ${degradedChecks} · hosting ${degradedSurfaces}.`;
   } else if (onEdge) {
     summaryText.textContent =
@@ -2301,6 +2310,8 @@ async function fetchRealTimeMetrics() {
   return fetchMonitorJson('/api/monitor/real-time', 'Real-time metrics');
 }
 
+// Health can be refreshed independently while the other panels are loading.
+let healthRequestId = 0;
 let refreshInFlight = null;
 let diagnosticsLoaded = false;
 function refreshData(options = {}) {
@@ -2359,8 +2370,9 @@ async function performRefreshData(options = {}) {
     edgeBanner.hidden = !onEdge;
   }
 
+  const requestId = ++healthRequestId;
   const healthPromise = fetchHealth().then(h => {
-    if (h) renderHealthChecks(h);
+    if (h && requestId === healthRequestId) renderHealthChecks(h);
     return h;
   });
   const metricsPromise = fetchMetrics().then(m => {
@@ -2372,7 +2384,7 @@ async function performRefreshData(options = {}) {
   });
 
   const [
-    health,
+    fetchedHealth,
     metrics,
     integrations,
     oauthStatus,
@@ -2400,6 +2412,8 @@ async function performRefreshData(options = {}) {
     fetchEvents(),
   ]);
 
+  // A manual check may have finished while Promise.all awaited other panels.
+  const health = requestId === healthRequestId ? fetchedHealth : lastMonitorSnapshot?.health;
   lastRefreshIso = new Date().toISOString();
   lastMonitorSnapshot = {
     health,
@@ -2478,7 +2492,9 @@ async function runHealthChecks() {
   try {
     // Retry discovery if the page first loaded without a reachable monitor.
     if (!monitorApiAvailable) await ensureApiOrigin({ force: true });
+    const requestId = ++healthRequestId;
     const health = await fetchHealth();
+    if (requestId !== healthRequestId) return;
     renderHealthChecks(health);
     mergeMonitorSnapshot({ health });
     refreshControlCenterFromSnapshot();
