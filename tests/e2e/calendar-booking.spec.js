@@ -11,7 +11,11 @@ async function openContactCalendar(page) {
   });
   await gotoSite(page, '/#contact');
   const calendar = page.locator('#calendar-widget');
-  await calendar.scrollIntoViewIfNeeded();
+  // The calendar loads on intersection, after the initial contact scroll.
+  await expect(async () => {
+    await calendar.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(calendar.locator('.reminders-search-input')).toBeAttached({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   return { calendar };
 }
 
@@ -91,4 +95,42 @@ test.describe('Apple-style Contact Calendar and Smart Reminders', () => {
       ).toBeGreaterThan(0);
     }
   });
+});
+
+test('calendar search keeps the caret between edits and during a refresh', async ({ page }) => {
+  const { calendar } = await openContactCalendar(page);
+  const input = calendar.locator('.reminders-search-input');
+  await input.fill('teamday');
+  await input.evaluate(el => el.setSelectionRange(4, 4));
+  await page.keyboard.type(' meet ');
+  await expect(input).toHaveValue('team meet day');
+  await input.evaluate(el => el.setSelectionRange(5, 9, 'backward'));
+  await page.evaluate(() => window.calendarWidget.render());
+  await expect(input).toBeFocused();
+  expect(
+    await input.evaluate(el => [el.selectionStart, el.selectionEnd, el.selectionDirection])
+  ).toEqual([5, 9, 'backward']);
+});
+
+test('calendar search keeps the composing input and returns focus after Clear', async ({
+  page,
+}) => {
+  const { calendar } = await openContactCalendar(page);
+  const input = calendar.locator('.reminders-search-input');
+  await input.focus();
+  const retained = await input.evaluate(el => {
+    el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    el.value = 'पुणे';
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+    window.calendarWidget.render();
+    const connected = el.isConnected;
+    el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    return connected;
+  });
+  expect(retained).toBe(true);
+  await expect(input).toHaveValue('पुणे');
+  await calendar.locator('.calendar-search-clear').press('Enter');
+  await expect(input).toBeFocused();
+  await page.keyboard.type('next');
+  await expect(input).toHaveValue('next');
 });

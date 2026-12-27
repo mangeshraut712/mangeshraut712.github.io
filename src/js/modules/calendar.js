@@ -800,6 +800,13 @@ export class CalendarWidget {
   }
 
   render() {
+    // A calendar refresh must not detach the live IME composition target.
+    if (this.composingSearch) return;
+    const input = this.container.querySelector('.reminders-search-input');
+    const selection =
+      input && document.activeElement === input
+        ? [input.selectionStart, input.selectionEnd, input.selectionDirection]
+        : null;
     const monthNames = [
       'January',
       'February',
@@ -1098,6 +1105,11 @@ export class CalendarWidget {
     this.container.innerHTML = html;
     initContactTime();
     this.bindEvents();
+    if (selection) {
+      const next = this.container.querySelector('.reminders-search-input');
+      next.focus({ preventScroll: true });
+      next.setSelectionRange(...selection);
+    }
   }
 
   bindEvents() {
@@ -1134,15 +1146,18 @@ export class CalendarWidget {
     // Search input
     const searchInput = this.container.querySelector('.reminders-search-input');
     if (searchInput) {
-      searchInput.oninput = e => {
-        this.searchQuery = e.target.value;
+      searchInput.addEventListener('compositionstart', () => {
+        this.composingSearch = true;
+      });
+      searchInput.addEventListener('compositionend', () => {
+        this.composingSearch = false;
+        this.searchQuery = searchInput.value;
         this.render();
-        const nextInput = this.container.querySelector('.reminders-search-input');
-        if (nextInput) {
-          nextInput.focus();
-          const len = nextInput.value.length;
-          nextInput.setSelectionRange(len, len);
-        }
+      });
+      searchInput.oninput = e => {
+        if (e.isComposing || this.composingSearch) return;
+        this.searchQuery = searchInput.value;
+        this.render();
       };
     }
     const searchClear = this.container.querySelector('.calendar-search-clear');
@@ -1150,6 +1165,7 @@ export class CalendarWidget {
       searchClear.onclick = () => {
         this.searchQuery = '';
         this.render();
+        this.container.querySelector('.reminders-search-input').focus();
       };
     }
 
