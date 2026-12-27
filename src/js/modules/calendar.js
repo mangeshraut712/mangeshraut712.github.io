@@ -594,7 +594,7 @@ export class CalendarWidget {
       } finally {
         this.syncPending = false;
       }
-      if (!controller.signal.aborted) this.render();
+      if (!controller.signal.aborted) this.render({ sync: true });
     };
     this.syncVisibility = () => {
       clearInterval(this.syncTimer);
@@ -799,13 +799,13 @@ export class CalendarWidget {
     return `<div class="ios-weekdays">${days.map(day => `<span>${day}</span>`).join('')}</div><div class="ios-grid ${this.viewMode === 'week' ? 'week-view' : ''}">${cells.join('')}</div>`;
   }
 
-  render({ searchOnly = false } = {}) {
+  render({ searchOnly = false, sync = false } = {}) {
     // A calendar refresh must not detach the live IME composition target.
     if (this.composingSearch && this.composingSearch === document.activeElement) {
       this.refreshAfterComposition = true;
       return;
     }
-    const refreshCalendar = this.refreshAfterComposition;
+    const refreshCalendar = sync || this.refreshAfterComposition;
     this.refreshAfterComposition = false;
     const input = this.container.querySelector('.reminders-search-input');
     const selection =
@@ -1107,7 +1107,7 @@ export class CalendarWidget {
       </div>
     `;
 
-    if (searchOnly && input) {
+    if ((searchOnly || sync) && input) {
       // Replacing the active search input discards the browser's undo history.
       const template = document.createElement('template');
       template.innerHTML = html;

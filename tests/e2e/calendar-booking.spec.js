@@ -233,3 +233,28 @@ for (const query of ['', 'Synthetic']) {
     await expect(input).toHaveValue(query);
   });
 }
+
+test('calendar sync preserves the command palette return target', async ({ page }) => {
+  const { calendar } = await openContactCalendar(page);
+  const field = calendar.locator('.reminders-search-input');
+  await field.fill('meeting');
+  await field.press('ControlOrMeta+k');
+  const modal = page.locator('#search-input');
+  await expect(modal).toBeFocused();
+  await page.evaluate(async () => {
+    const widget = window.calendarWidget;
+    widget.stopSync();
+    const original = window.fetch;
+    try {
+      window.fetch = () => Promise.resolve(Response.json({ configured: false }));
+      widget.startSync();
+    } finally {
+      window.fetch = original;
+    }
+  });
+  await page.waitForFunction(() => !window.calendarWidget.syncPending);
+  await expect(modal).toBeFocused();
+  await modal.press('Escape');
+  await expect(field).toHaveValue('meeting');
+  await expect(field).toBeFocused();
+});
