@@ -1,6 +1,14 @@
 import { expect, test } from './helpers/isolated-test.js';
 import { gotoSite } from './helpers/site.js';
 
+async function openMonitor(page) {
+  await gotoSite(page, '/monitor.html');
+  await expect(page.locator('#public-status-title')).not.toHaveText(
+    'Checking service availability'
+  );
+  await expect(page.locator('.status-refresh').first()).toBeEnabled();
+}
+
 for (const failure of ['offline', 'http', 'empty', 'malformed']) {
   test(`Run Checks recovers from ${failure} health data`, async ({ page }) => {
     let mode = failure === 'offline' ? 'offline' : 'initial';
@@ -20,7 +28,7 @@ for (const failure of ['offline', 'http', 'empty', 'malformed']) {
             : [{ name: mode, status: 'healthy', message: 'ok' }];
       return route.fulfill({ json: { status: mode === 'empty' ? 'degraded' : 'healthy', checks } });
     });
-    await gotoSite(page, '/monitor.html');
+    await openMonitor(page);
     await page.getByRole('tab', { name: 'Diagnostics', exact: true }).click();
     const grid = page.locator('#health-checks');
     const run = page.locator('#btn-run-health-checks');
@@ -76,7 +84,7 @@ for (const hold of ['health', 'metrics']) {
         },
       });
     });
-    await gotoSite(page, '/monitor.html');
+    await openMonitor(page);
     await page.getByRole('tab', { name: 'Diagnostics', exact: true }).click();
     const grid = page.locator('#health-checks');
     try {
@@ -112,7 +120,7 @@ test('A later visibility refresh wins over an in-flight manual check', async ({ 
       },
     });
   });
-  await gotoSite(page, '/monitor.html');
+  await openMonitor(page);
   await page.getByRole('tab', { name: 'Diagnostics', exact: true }).click();
   const grid = page.locator('#health-checks');
   const run = page.locator('#btn-run-health-checks');
@@ -137,6 +145,7 @@ test('a late failed discovery cannot undo a successful retry', async ({ page }) 
     release = resolve;
   });
   let mode = 'offline';
+  let healthCalls = 0;
   await page.route('**/api/**', async route => {
     const url = new URL(route.request().url());
     if (url.pathname === '/api/monitor/status' && url.hostname === '127.0.0.1') {
@@ -147,13 +156,14 @@ test('a late failed discovery cannot undo a successful retry', async ({ page }) 
       }
     }
     if (url.pathname === '/api/monitor/health') {
+      if (++healthCalls > 1) return route.fulfill({ status: 503, json: {} });
       return route.fulfill({
         json: { status: 'healthy', checks: [{ name: 'Recovered', status: 'healthy' }] },
       });
     }
     return route.fulfill({ status: 503, json: {} });
   });
-  await gotoSite(page, '/monitor.html');
+  await openMonitor(page);
   await page.getByRole('tab', { name: 'Diagnostics', exact: true }).click();
   const grid = page.locator('#health-checks');
   await expect(grid).toContainText('Unable to load');
@@ -170,4 +180,8 @@ test('a late failed discovery cannot undo a successful retry', async ({ page }) 
   }
   await expect(refresh).toBeEnabled();
   await expect(grid).toContainText('Recovered', { timeout: 1500 });
+  expect(healthCalls).toBe(1);
+  await expect(page.locator('#monitor-summary-text')).not.toContainText(
+    'unavailable from this deployment'
+  );
 });

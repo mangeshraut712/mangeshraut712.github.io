@@ -2337,6 +2337,7 @@ async function performRefreshData(options = {}) {
     showToast('Refreshing data...', 'info');
     setButtonLoading('.control-center-actions button:first-child', true, 'Refreshing...');
   }
+  const healthAtStart = healthRequestId;
   const historyRequest = refreshPersistentHistory();
   const { probe } = await ensureApiOrigin({ force: true });
   renderPublicStatus(probe);
@@ -2370,11 +2371,15 @@ async function performRefreshData(options = {}) {
     edgeBanner.hidden = !onEdge;
   }
 
-  const requestId = ++healthRequestId;
-  const healthPromise = fetchHealth().then(h => {
-    if (h && requestId === healthRequestId) renderHealthChecks(h);
-    return h;
-  });
+  // A manual check started during discovery or history loading takes precedence.
+  const requestId = healthAtStart === healthRequestId ? ++healthRequestId : null;
+  const healthPromise =
+    requestId === null
+      ? Promise.resolve(null)
+      : fetchHealth().then(h => {
+          if (h && requestId === healthRequestId) renderHealthChecks(h);
+          return h;
+        });
   const metricsPromise = fetchMetrics().then(m => {
     if (m) {
       renderMetrics(m);
@@ -2491,8 +2496,9 @@ async function runHealthChecks() {
   showToast('Running health checks...', 'info');
   try {
     // Retry discovery if the page first loaded without a reachable monitor.
-    if (!monitorApiAvailable) await ensureApiOrigin({ force: true });
     const requestId = ++healthRequestId;
+    if (!monitorApiAvailable) await ensureApiOrigin({ force: true });
+    if (requestId !== healthRequestId) return;
     const health = await fetchHealth();
     if (requestId !== healthRequestId) return;
     renderHealthChecks(health);
