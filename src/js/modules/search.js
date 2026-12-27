@@ -996,6 +996,42 @@ class PortfolioSearch {
     const action = item.dataset.action;
     this.closeSearch();
 
+    const section = !action && !url && sectionId && document.getElementById(sectionId);
+    if (section) {
+      // Hand off before the next Tab, without adding a permanent tab stop.
+      const temporary = !section.hasAttribute('tabindex');
+      if (temporary) section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      if (temporary) {
+        const release = () => section.removeAttribute('tabindex');
+        if (document.activeElement === section)
+          section.addEventListener('blur', release, { once: true });
+        else release();
+      }
+      section.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth',
+        block: 'start',
+      });
+      // Lazy sections above the destination may change height during the scroll.
+      // Never pull a reader back after they start navigating elsewhere.
+      const controller = new AbortController();
+      const stop = () => controller.abort();
+      const { signal } = controller;
+      for (const type of ['keydown', 'wheel', 'pointerdown', 'touchstart']) {
+        window.addEventListener(type, stop, { capture: true, passive: true, signal });
+      }
+      section.addEventListener('blur', stop, { signal });
+      window.setTimeout(() => {
+        if (!signal.aborted && document.activeElement === section) {
+          section.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+        stop();
+      }, 1000);
+      return;
+    }
+
     setTimeout(() => {
       if (action === 'open-chat') {
         document.getElementById('chatbot-toggle')?.click();
@@ -1016,15 +1052,6 @@ class PortfolioSearch {
       }
 
       if (!sectionId) return;
-
-      const section = document.getElementById(sectionId);
-      if (section) {
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        window.setTimeout(() => {
-          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 700);
-        return;
-      }
 
       // From subpages, jump to the homepage section.
       window.location.href = `${sitePath('/')}#${encodeURIComponent(sectionId)}`;
