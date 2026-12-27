@@ -40,25 +40,41 @@ function createSelectionToolbar() {
   document.body.appendChild(toolbarEl);
 
   const copyBtn = toolbarEl.querySelector('.action-copy');
-  copyBtn.addEventListener('click', e => {
+  // Preserve the browser selection for manual copy and retry after a refusal.
+  copyBtn.addEventListener('mousedown', event => event.preventDefault());
+  copyBtn.addEventListener('click', async e => {
     e.preventDefault();
     e.stopPropagation();
-    if (!activeSelectionText) return;
+    const text = activeSelectionText;
+    if (!text || copyBtn.hasAttribute('aria-busy')) return;
 
-    navigator.clipboard
-      ?.writeText(activeSelectionText)
-      .then(() => {
-        showCopyToast(
-          activeSelectionText.length > 30
-            ? `Copied selection: "${activeSelectionText.slice(0, 27)}..."`
-            : `Copied: "${activeSelectionText}"`
-        );
-        hideSelectionToolbar();
-      })
-      .catch(() => {
-        showCopyToast('Copied to clipboard');
-        hideSelectionToolbar();
-      });
+    // Equal text in another paragraph is still a different selection.
+    const { anchorNode, anchorOffset, focusNode, focusOffset } = window.getSelection();
+    const stillSelected = () => {
+      const selection = window.getSelection();
+      return (
+        activeSelectionText === text &&
+        selection?.anchorNode === anchorNode &&
+        selection.anchorOffset === anchorOffset &&
+        selection.focusNode === focusNode &&
+        selection.focusOffset === focusOffset
+      );
+    };
+    copyBtn.setAttribute('aria-busy', 'true');
+    try {
+      await navigator.clipboard.writeText(text);
+      if (!stillSelected()) return;
+      showCopyToast(
+        text.length > 30 ? `Copied selection: "${text.slice(0, 27)}..."` : `Copied: "${text}"`
+      );
+      hideSelectionToolbar();
+    } catch {
+      if (stillSelected()) {
+        showCopyToast('Could not copy. Try again or use your browser’s Copy command.', false);
+      }
+    } finally {
+      copyBtn.removeAttribute('aria-busy');
+    }
   });
 
   const speakBtn = toolbarEl.querySelector('.action-speak');
@@ -151,7 +167,8 @@ export function handleSelectionChange() {
 export function initTextSelectionToolbar() {
   if (typeof document === 'undefined') return;
 
-  document.addEventListener('mouseup', () => {
+  document.addEventListener('mouseup', event => {
+    if (toolbarEl?.contains(event.target)) return;
     setTimeout(handleSelectionChange, 10);
   });
 
@@ -168,7 +185,17 @@ export function initTextSelectionToolbar() {
     }
   });
 
-  document.addEventListener('scroll', hideSelectionToolbar, { passive: true });
+  // The absolutely positioned toolbar travels with the selected passage.
+  // A small layout scroll should not remove the reader's chance to retry.
+  document.addEventListener(
+    'scroll',
+    () => {
+      if (!toolbarEl || toolbarEl.hidden) return;
+      const rect = toolbarEl.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) hideSelectionToolbar();
+    },
+    { passive: true }
+  );
 }
 
 if (typeof document !== 'undefined') {
