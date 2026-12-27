@@ -188,7 +188,24 @@ async function fetchMonitorJson(path, label) {
 }
 
 async function fetchHealth() {
-  return fetchMonitorJson('/api/monitor/health', 'Health check');
+  const data = await fetchMonitorJson('/api/monitor/health', 'Health check');
+  if (!monitorApiAvailable && !data) return null;
+  // An unavailable monitor returns a degraded response with no individual checks.
+  if (
+    !Array.isArray(data?.checks) ||
+    !data.checks.length ||
+    !data.checks.every(
+      check =>
+        typeof check?.name === 'string' &&
+        check.name.trim() &&
+        typeof check.status === 'string' &&
+        check.status.trim()
+    )
+  ) {
+    const status = ['critical', 'unhealthy'].includes(data?.status) ? data.status : 'degraded';
+    return { status, checks: [] };
+  }
+  return data;
 }
 
 async function fetchMetrics() {
@@ -1319,7 +1336,7 @@ function renderDeploymentSurfaces(data) {
 
 function renderHealthChecks(data) {
   const container = document.getElementById('health-checks');
-  if (!data || !data.checks) {
+  if (!data?.checks?.length) {
     container.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-exclamation-circle"></i>
@@ -2231,11 +2248,12 @@ function refreshControlCenterFromSnapshot() {
   renderBackendSystemDashboard(snapshot);
 }
 
-function setButtonLoading(btnSelector, isLoading, loadingText = '') {
+function setButtonLoading(btnSelector, isLoading, loadingText = '', { keepFocus = false } = {}) {
   const btn = document.querySelector(btnSelector);
   if (!btn) return;
 
-  btn.disabled = isLoading;
+  if (keepFocus) btn.setAttribute('aria-disabled', String(isLoading));
+  else btn.disabled = isLoading;
   const icon = btn.querySelector('i');
   const textSpan = btn.querySelector('span') || btn;
 
@@ -2453,18 +2471,25 @@ async function performRefreshData(options = {}) {
 }
 
 async function runHealthChecks() {
-  setButtonLoading('#btn-run-health-checks', true, 'Checking...');
+  const selector = '#btn-run-health-checks';
+  if (document.querySelector(selector)?.getAttribute('aria-disabled') === 'true') return;
+  setButtonLoading(selector, true, 'Checking...', { keepFocus: true });
   showToast('Running health checks...', 'info');
-  const health = await fetchHealth();
-  if (health) {
+  try {
+    // Retry discovery if the page first loaded without a reachable monitor.
+    if (!monitorApiAvailable) await ensureApiOrigin({ force: true });
+    const health = await fetchHealth();
     renderHealthChecks(health);
     mergeMonitorSnapshot({ health });
     refreshControlCenterFromSnapshot();
-    showToast('Health checks complete', 'success');
-  } else {
-    showToast('Health checks failed', 'error');
+    if (health?.checks.length) {
+      showToast('Health checks complete', 'success');
+    } else {
+      showToast('Health checks failed', 'error');
+    }
+  } finally {
+    setButtonLoading(selector, false, '', { keepFocus: true });
   }
-  setButtonLoading('#btn-run-health-checks', false);
 }
 
 function selectLogTab(button) {
