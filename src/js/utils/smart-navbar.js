@@ -357,6 +357,13 @@ function bindHashSync() {
     if (id) {
       setActiveLinkBySectionId(id);
     }
+    // Native fragment jumps (View projects, Skip to Projects) can keep
+    // smooth-scrolling while lazy sections resize, which leaves the heading
+    // above the viewport. Reuse the same settled section jump as the navbar.
+    if (id === 'projects' && document.getElementById('projects')) {
+      window.__ensureProjectsShowcase?.();
+      scrollToSection('projects');
+    }
   });
 }
 
