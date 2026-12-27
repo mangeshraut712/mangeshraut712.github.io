@@ -799,9 +799,9 @@ export class CalendarWidget {
     return `<div class="ios-weekdays">${days.map(day => `<span>${day}</span>`).join('')}</div><div class="ios-grid ${this.viewMode === 'week' ? 'week-view' : ''}">${cells.join('')}</div>`;
   }
 
-  render() {
+  render({ searchOnly = false } = {}) {
     // A calendar refresh must not detach the live IME composition target.
-    if (this.composingSearch) return;
+    if (this.composingSearch && this.composingSearch === document.activeElement) return;
     const input = this.container.querySelector('.reminders-search-input');
     const selection =
       input && document.activeElement === input
@@ -1102,6 +1102,23 @@ export class CalendarWidget {
       </div>
     `;
 
+    if (searchOnly && input) {
+      // Replacing the active search input discards the browser's undo history.
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      const previousClear = this.container.querySelector('.calendar-search-clear');
+      const clear = template.content.querySelector('.calendar-search-clear');
+      if (!clear) previousClear?.remove();
+      else if (!previousClear) input.after(clear);
+      this.container.querySelector('.reminders-more-button')?.remove();
+      const list = this.container.querySelector('#reminders-list-container');
+      const results = template.content.querySelector('#reminders-list-container');
+      const more = template.content.querySelector('.reminders-more-button');
+      list.replaceWith(results);
+      if (more) results.after(more);
+      this.bindEvents();
+      return;
+    }
     this.container.innerHTML = html;
     initContactTime();
     this.bindEvents();
@@ -1145,19 +1162,24 @@ export class CalendarWidget {
 
     // Search input
     const searchInput = this.container.querySelector('.reminders-search-input');
-    if (searchInput) {
-      searchInput.addEventListener('compositionstart', () => {
-        this.composingSearch = true;
-      });
-      searchInput.addEventListener('compositionend', () => {
-        this.composingSearch = false;
+    if (searchInput && !searchInput.oninput) {
+      const commitSearch = () => {
+        this.composingSearch = null;
+        if (!searchInput.isConnected || this.searchQuery === searchInput.value) return;
         this.searchQuery = searchInput.value;
-        this.render();
+        this.render({ searchOnly: true });
+      };
+      searchInput.addEventListener('compositionstart', () => {
+        this.composingSearch = searchInput;
+      });
+      searchInput.addEventListener('compositionend', commitSearch);
+      searchInput.addEventListener('blur', () => {
+        if (this.composingSearch === searchInput) commitSearch();
       });
       searchInput.oninput = e => {
-        if (e.isComposing || this.composingSearch) return;
-        this.searchQuery = searchInput.value;
-        this.render();
+        // Some keyboards omit compositionstart or commit without compositionend.
+        if (e.isComposing) this.composingSearch = searchInput;
+        else commitSearch();
       };
     }
     const searchClear = this.container.querySelector('.calendar-search-clear');

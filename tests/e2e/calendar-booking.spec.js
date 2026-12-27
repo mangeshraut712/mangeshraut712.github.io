@@ -134,3 +134,56 @@ test('calendar search keeps the composing input and returns focus after Clear', 
   await page.keyboard.type('next');
   await expect(input).toHaveValue('next');
 });
+
+test('calendar search preserves native undo and redo while filtering', async ({ page }) => {
+  const { calendar } = await openContactCalendar(page);
+  const input = calendar.locator('.reminders-search-input');
+  await input.fill('meeting');
+  await page.evaluate(() => window.calendarWidget.render());
+  await input.evaluate(el => el.setSelectionRange(0, 4));
+  await page.keyboard.press('s');
+  await expect(input).toHaveValue('sing');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(input).toHaveValue('meeting');
+  expect(await page.evaluate(() => window.calendarWidget.searchQuery)).toBe('meeting');
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  await expect(input).toHaveValue('sing');
+  expect(await page.evaluate(() => window.calendarWidget.searchQuery)).toBe('sing');
+});
+
+test('calendar search keeps the next control when composition ends', async ({ page }) => {
+  const { calendar } = await openContactCalendar(page);
+  const input = calendar.locator('.reminders-search-input');
+  await input.focus();
+  const retained = await input.evaluate(el => {
+    const tab = document.querySelector('.filter-tab[data-filter="all"]');
+    el.dispatchEvent(new CompositionEvent('compositionstart'));
+    el.value = 'पुणे';
+    el.dispatchEvent(new CompositionEvent('compositionend'));
+    return tab.isConnected && el.isConnected;
+  });
+  expect(retained).toBe(true);
+  await page.keyboard.press('Tab');
+  await expect(calendar.locator('.calendar-search-clear')).toBeFocused();
+});
+
+test('calendar search recovers from missing composition events', async ({ page }) => {
+  const { calendar } = await openContactCalendar(page);
+  const input = calendar.locator('.reminders-search-input');
+  await input.focus();
+  await input.evaluate(el => {
+    el.value = 'draft';
+    el.dispatchEvent(new InputEvent('input', { isComposing: true }));
+    window.calendarWidget.render();
+  });
+  await expect(input).toHaveValue('draft');
+  await input.evaluate(el => el.dispatchEvent(new CompositionEvent('compositionstart')));
+  await input.fill('confirmed');
+  expect(await page.evaluate(() => window.calendarWidget.searchQuery)).toBe('confirmed');
+  await input.evaluate(el => {
+    el.dispatchEvent(new CompositionEvent('compositionstart'));
+    el.value = 'final';
+    el.blur();
+  });
+  expect(await page.evaluate(() => window.calendarWidget.searchQuery)).toBe('final');
+});
