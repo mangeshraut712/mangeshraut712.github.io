@@ -60,14 +60,19 @@ test('journal search matches the visible excerpt and category on an article card
   await expect(page.locator('#blog-posts-container .blog-card:visible')).toHaveCount(0);
 });
 
-test('article reactions keep keyboard focus and persist across reloads', async ({ page }) => {
+test('article reactions keep keyboard focus and persist across reloads', async ({
+  page,
+  browserName,
+}) => {
   await page.goto(articleUrl(blogPosts[0].id));
   const useful = page.locator('[data-reaction="clap"]');
   const save = page.locator('[data-reaction="bookmark"]');
   await useful.press('Enter');
   await expect(useful).toHaveAttribute('aria-pressed', 'true');
   await expect(useful).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(
+    browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  );
   await expect(page.locator('[data-reaction="insight"]')).toBeFocused();
   await save.press('Space');
   await expect(save).toBeFocused();
