@@ -1113,8 +1113,14 @@ export class CalendarWidget {
       template.innerHTML = html;
       if (refreshCalendar) {
         // Replay sync data without detaching the input or its next focus target.
-        const view = '.ios-grid, .calendar-year-view, .calendar-day-view';
-        this.container.querySelector(view).replaceWith(template.content.querySelector(view));
+        for (const selector of [
+          '.ios-grid, .calendar-year-view, .calendar-day-view',
+          '.year-progress-widget',
+        ]) {
+          this.container
+            .querySelector(selector)
+            .replaceWith(template.content.querySelector(selector));
+        }
         this.container.querySelectorAll('.filter-tab').forEach(tab => {
           const updated = template.content.querySelector(`[data-filter="${tab.dataset.filter}"]`);
           tab.replaceChildren(...updated.childNodes);

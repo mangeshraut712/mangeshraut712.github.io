@@ -258,3 +258,23 @@ test('calendar sync preserves the command palette return target', async ({ page 
   await expect(field).toHaveValue('meeting');
   await expect(field).toBeFocused();
 });
+
+test('calendar sync advances year progress without replacing the search field', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2027, 11, 31, 12));
+  const { calendar } = await openContactCalendar(page);
+  const progress = calendar.locator('.year-progress-track');
+  await expect(progress).toHaveAttribute('value', '365');
+  const input = calendar.locator('.reminders-search-input');
+  await input.focus();
+  await page.clock.setFixedTime(new Date(2028, 0, 1, 12));
+  const updated = await input.evaluate(el => {
+    window.calendarWidget.render({ sync: true });
+    return [el === document.activeElement, document.querySelector('.year-progress-track').value];
+  });
+  expect(updated).toEqual([true, 1]);
+  await expect(progress).toHaveAttribute('max', '366');
+  await expect(progress).toHaveAttribute('aria-label', 'Year 2028 progress');
+  await expect(calendar.locator('.year-progress-caption')).toContainText('365 days left');
+});
