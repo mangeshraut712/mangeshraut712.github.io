@@ -21,6 +21,21 @@ async function openContactCalendar(page) {
 
 test.describe('Apple-style Contact Calendar and Smart Reminders', () => {
   test('shows the deduplicated 2026 import and navigates calendar views', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-09T07:00:00Z'));
+    await page.route('**/kalnirnay-panchang.json*', route =>
+      route.fulfill({
+        json: {
+          date: '2026-11-09',
+          source: 'https://www.kalnirnay.com/',
+          tithi: 'Ashwin Amavasya',
+          nakshatra: 'Swati',
+          yog: 'Saubhagya',
+          karan: 'Kinstughna',
+          sunrise: '06:45 am',
+          sunset: '06:00 pm',
+        },
+      })
+    );
     const { calendar } = await openContactCalendar(page);
     await expect(calendar.locator('.ios-calendar-section')).toBeVisible();
     await expect(calendar.locator('.ios-weekdays')).toBeVisible();
@@ -33,6 +48,7 @@ test.describe('Apple-style Contact Calendar and Smart Reminders', () => {
     await expect(calendar.locator('.calendar-year-month')).toHaveCount(12);
     await calendar.locator('.calendar-year-month[data-month="0"]').click();
     await expect(calendar.locator('.current-month')).toHaveText('January');
+    await calendar.locator('.filter-tab[data-filter="all"]').click();
     await expect(calendar.locator('.reminder-card')).not.toHaveCount(0);
     await calendar.locator('[data-calendar-view="week"]').click();
     await expect(calendar.locator('.ios-grid .day-cell:not(.empty)')).toHaveCount(7);
