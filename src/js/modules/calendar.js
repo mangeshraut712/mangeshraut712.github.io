@@ -801,7 +801,12 @@ export class CalendarWidget {
 
   render({ searchOnly = false } = {}) {
     // A calendar refresh must not detach the live IME composition target.
-    if (this.composingSearch && this.composingSearch === document.activeElement) return;
+    if (this.composingSearch && this.composingSearch === document.activeElement) {
+      this.refreshAfterComposition = true;
+      return;
+    }
+    const refreshCalendar = this.refreshAfterComposition;
+    this.refreshAfterComposition = false;
     const input = this.container.querySelector('.reminders-search-input');
     const selection =
       input && document.activeElement === input
@@ -1106,6 +1111,16 @@ export class CalendarWidget {
       // Replacing the active search input discards the browser's undo history.
       const template = document.createElement('template');
       template.innerHTML = html;
+      if (refreshCalendar) {
+        // Replay sync data without detaching the input or its next focus target.
+        const view = '.ios-grid, .calendar-year-view, .calendar-day-view';
+        this.container.querySelector(view).replaceWith(template.content.querySelector(view));
+        this.container.querySelectorAll('.filter-tab').forEach(tab => {
+          const updated = template.content.querySelector(`[data-filter="${tab.dataset.filter}"]`);
+          tab.replaceChildren(...updated.childNodes);
+        });
+        if (!this.aiBriefData) this.container.querySelector('.ai-daily-brief-hud')?.remove();
+      }
       const previousClear = this.container.querySelector('.calendar-search-clear');
       const clear = template.content.querySelector('.calendar-search-clear');
       if (!clear) previousClear?.remove();
@@ -1165,7 +1180,11 @@ export class CalendarWidget {
     if (searchInput && !searchInput.oninput) {
       const commitSearch = () => {
         this.composingSearch = null;
-        if (!searchInput.isConnected || this.searchQuery === searchInput.value) return;
+        if (
+          !searchInput.isConnected ||
+          (this.searchQuery === searchInput.value && !this.refreshAfterComposition)
+        )
+          return;
         this.searchQuery = searchInput.value;
         this.render({ searchOnly: true });
       };

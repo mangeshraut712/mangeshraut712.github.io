@@ -151,7 +151,10 @@ test('calendar search preserves native undo and redo while filtering', async ({ 
   expect(await page.evaluate(() => window.calendarWidget.searchQuery)).toBe('sing');
 });
 
-test('calendar search keeps the next control when composition ends', async ({ page }) => {
+test('calendar search keeps the next control when composition ends', async ({
+  page,
+  browserName,
+}) => {
   const { calendar } = await openContactCalendar(page);
   const input = calendar.locator('.reminders-search-input');
   await input.focus();
@@ -163,7 +166,10 @@ test('calendar search keeps the next control when composition ends', async ({ pa
     return tab.isConnected && el.isConnected;
   });
   expect(retained).toBe(true);
-  await page.keyboard.press('Tab');
+  // WebKit on macOS skips buttons with plain Tab by default.
+  await page.keyboard.press(
+    browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  );
   await expect(calendar.locator('.calendar-search-clear')).toBeFocused();
 });
 
@@ -187,3 +193,43 @@ test('calendar search recovers from missing composition events', async ({ page }
   });
   expect(await page.evaluate(() => window.calendarWidget.searchQuery)).toBe('final');
 });
+
+for (const query of ['', 'Synthetic']) {
+  test(`calendar refresh survives composition ${query ? 'commit' : 'cancellation'}`, async ({
+    page,
+  }) => {
+    const { calendar } = await openContactCalendar(page);
+    const input = calendar.locator('.reminders-search-input');
+    await page.evaluate(() => {
+      const widget = window.calendarWidget;
+      widget.stopSync();
+      widget.date = new Date(2026, 0, 1);
+      widget.reminders = [];
+      widget.render();
+    });
+    await expect(calendar.locator('.event-dot')).toHaveCount(0);
+    await input.focus();
+    const retained = await input.evaluate((el, query) => {
+      el.dispatchEvent(new CompositionEvent('compositionstart'));
+      el.value = 'draft';
+      const filter = document.querySelector('.filter-tab[data-filter="all"]');
+      const widget = window.calendarWidget;
+      widget.reminders.push({
+        id: 'sample',
+        category: 'events',
+        dateKey: '2026-01-15',
+        text: 'Synthetic event',
+      });
+      widget.render();
+      const active = el.isConnected && el === document.activeElement && el.value === 'draft';
+      el.value = query;
+      el.dispatchEvent(new CompositionEvent('compositionend'));
+      return active && el.isConnected && filter.isConnected;
+    }, query);
+    expect(retained).toBe(true);
+    await expect(calendar.locator('[data-date-key="2026-01-15"] .event-dot')).toHaveCount(1);
+    await expect(calendar.locator('[data-filter="events"]')).toContainText('(1)');
+    await expect(calendar.locator('.reminder-card')).toHaveCount(1);
+    await expect(input).toHaveValue(query);
+  });
+}
