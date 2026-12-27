@@ -5,33 +5,43 @@
 
 const STORAGE_KEY = 'mangesh-blog-reactions-v1';
 
+const HINT = 'Reactions stay on this device — a quiet clap for useful writing.';
+
 const REACTIONS = [
   { id: 'clap', label: 'Useful', icon: 'fa-hands-clapping' },
   { id: 'insight', label: 'Insightful', icon: 'fa-lightbulb' },
   { id: 'bookmark', label: 'Save', icon: 'fa-bookmark' },
 ];
 
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function readStore() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    const store = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    return isRecord(store) ? store : null;
   } catch {
-    return {};
+    // Never overwrite other articles with an empty store after a failed read.
+    return null;
   }
 }
 
 function writeStore(store) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    return true;
   } catch {
-    /* private mode / quota — ignore */
+    return false;
   }
 }
 
 function getPostState(postId) {
   const store = readStore();
-  const entry = store[postId] || { counts: {}, mine: {} };
-  entry.counts = entry.counts || {};
-  entry.mine = entry.mine || {};
+  const entry = store?.[postId] ?? { counts: {}, mine: {} };
+  if (!isRecord(entry) || !isRecord(entry.counts) || !isRecord(entry.mine)) {
+    return { store: null, entry: { counts: {}, mine: {} } };
+  }
   return { store, entry };
 }
 
@@ -56,20 +66,21 @@ function renderBar(root, postId) {
           </button>`;
       }).join('')}
     </div>
-    <p class="article-reactions__hint">Reactions stay on this device — a quiet clap for useful writing.</p>
+    <p class="article-reactions__hint" role="status">${HINT}</p>
   `;
 }
 
-function toggleReaction(postId, reactionId) {
+function toggleReaction(postId, reactionId, desired) {
   const { store, entry } = getPostState(postId);
+  if (!store) return null;
   const wasMine = Boolean(entry.mine[reactionId]);
+  if (wasMine === desired) return entry;
   const next = Math.max(0, Number(entry.counts[reactionId] || 0) + (wasMine ? -1 : 1));
   entry.counts[reactionId] = next;
   if (wasMine) delete entry.mine[reactionId];
   else entry.mine[reactionId] = true;
   store[postId] = entry;
-  writeStore(store);
-  return entry;
+  return writeStore(store) ? entry : null;
 }
 
 export function mountArticleReactions(container, postId) {
@@ -92,10 +103,21 @@ export function mountArticleReactions(container, postId) {
     if (!btn) return;
     const reactionId = btn.getAttribute('data-reaction');
     if (!reactionId) return;
-    const entry = toggleReaction(postId, reactionId);
-    renderBar(root, postId);
-    const live = root.querySelector(`[data-count-for="${reactionId}"]`);
-    if (live) live.textContent = String(entry.counts[reactionId] || 0);
+    const entry = toggleReaction(postId, reactionId, btn.getAttribute('aria-pressed') !== 'true');
+    const status = root.querySelector('.article-reactions__hint');
+    if (!entry) {
+      status.textContent = 'Could not save this reaction on this device. Try again.';
+      return;
+    }
+    status.textContent = HINT;
+    // Keep the focused button mounted when the reaction changes.
+    for (const button of root.querySelectorAll('[data-reaction]')) {
+      const id = button.dataset.reaction;
+      const active = Boolean(entry.mine[id]);
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+      button.querySelector('[data-count-for]').textContent = String(entry.counts[id] || 0);
+    }
   };
 }
 
