@@ -46,7 +46,9 @@ function bindNewsletterForm(form) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
 
-    const email = emailInput.value.trim();
+    if (submitBtn.disabled) return;
+    const original = emailInput.value;
+    const email = original.trim();
     if (!EMAIL_PATTERN.test(email)) {
       setStatus(statusEl, 'Enter a valid email address.', 'error');
       emailInput.focus();
@@ -58,8 +60,15 @@ function bindNewsletterForm(form) {
 
     try {
       const result = await subscribeEmail(form, email);
-      setStatus(statusEl, result.message || 'Thanks for subscribing!', 'success');
-      form.reset();
+      const changed = emailInput.value !== original;
+      if (!changed) form.reset();
+      setStatus(
+        statusEl,
+        changed
+          ? 'Original address processed. Your latest edits were not submitted.'
+          : result.message || 'Thanks for subscribing!',
+        'success'
+      );
       globalThis.analytics?.track?.('newsletter_subscribe', {
         outcome: 'success',
         already_subscribed: Boolean(result.alreadySubscribed),

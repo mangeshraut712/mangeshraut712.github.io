@@ -135,3 +135,55 @@ test.describe('persistent public forms', () => {
     expect(submitted.message).toContain('Next month');
   });
 });
+
+for (const kind of ['contact', 'newsletter']) {
+  test(`delayed ${kind} success preserves later edits for a separate submission`, async ({
+    page,
+  }) => {
+    const contact = kind === 'contact';
+    const endpoint = contact ? '/api/contact' : '/api/newsletter/subscribe';
+    const requests = [];
+    let release;
+    const waiting = new Promise(resolve => {
+      release = resolve;
+    });
+    await page.route(`**${endpoint}`, async route => {
+      requests.push(route.request().postDataJSON());
+      await waiting;
+      await route.fulfill({
+        json: { success: true, persisted: true, id: 'test-id', message: 'Saved successfully.' },
+      });
+    });
+
+    await gotoSite(page, contact ? '/#contact' : '/blog/');
+    await page.waitForLoadState('load');
+    if (contact) await page.locator('.contact-manual-details > summary').click();
+    const form = page.locator(contact ? '#contact-form' : '[data-source="blog_index_newsletter"]');
+    if (contact) {
+      await form.locator('#contact-name').fill('Ada Lovelace');
+      await form.locator('#contact-email').fill('ada@example.com');
+      await form.locator('#contact-subject').fill('Architecture review');
+    }
+    const field = form.locator(contact ? '#contact-message' : 'input[name="email"]');
+    const key = contact ? 'message' : 'email';
+    const original = contact ? 'Review the architecture.' : 'reader@example.com';
+    const edited = contact ? 'Review the updated architecture.' : 'updated@example.com';
+    const submit = form.locator('button[type="submit"]');
+    await field.fill(original);
+    await submit.click();
+    await expect.poll(() => requests.length).toBe(1);
+    await field.fill(edited);
+    await form.evaluate(node => node.requestSubmit());
+    release();
+    await expect(submit).toBeEnabled();
+    expect(await field.inputValue()).toBe(edited);
+    await expect(field).toBeFocused();
+    const status = contact
+      ? page.locator('.contact-feedback-toast')
+      : form.locator('[data-newsletter-status]');
+    await expect(status).toContainText('not submitted');
+    await submit.click();
+    await expect(field).toHaveValue('');
+    expect(requests.map(payload => payload[key])).toEqual([original, edited]);
+  });
+}
