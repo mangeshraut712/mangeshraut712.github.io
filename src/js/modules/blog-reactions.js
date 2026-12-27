@@ -17,8 +17,8 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-// The original shared record is a read-only baseline. Each reaction now
-// has its own key so unrelated changes cannot overwrite one another.
+// Each reaction has an independent write record. Concurrent tabs can
+// update different controls without relying on a shared read-modify-write.
 function reactionKey(postId, id) {
   return `mangesh-blog-reactions-v2:${postId}:${id}`;
 }
@@ -39,13 +39,23 @@ function getPostState(postId) {
     if (!isRecord(store)) return unavailable;
     const entry = store[postId] ?? { counts: {}, mine: {} };
     if (!isRecord(entry) || !isRecord(entry.counts) || !isRecord(entry.mine)) return unavailable;
+    const revisions = {};
     for (const { id } of REACTIONS) {
       const choice = localStorage.getItem(reactionKey(postId, id));
       if (choice === null) continue;
-      if (choice !== 'true' && choice !== 'false') return unavailable;
-      applyChoice(entry, id, choice === 'true');
+      const saved = JSON.parse(choice);
+      if (typeof saved === 'boolean') {
+        applyChoice(entry, id, saved);
+        continue;
+      }
+      if (!Number.isSafeInteger(saved?.revision) || typeof saved.active !== 'boolean')
+        return unavailable;
+      revisions[id] = saved.revision;
+      // A matching revision means the shared copy includes our last save.
+      // An older tab may since have edited that copy, keeping its revision.
+      if (entry.revisions?.[id] !== saved.revision) applyChoice(entry, id, saved.active);
     }
-    return { writable: true, entry };
+    return { writable: true, entry, store, revisions };
   } catch {
     return unavailable;
   }
@@ -77,15 +87,30 @@ function renderBar(root, postId) {
 }
 
 function toggleReaction(postId, reactionId, desired) {
-  const { writable, entry } = getPostState(postId);
+  const { writable, entry, store, revisions } = getPostState(postId);
   if (!writable) return null;
   if (Boolean(entry.mine[reactionId]) === desired) return entry;
+  revisions[reactionId] = (revisions[reactionId] ?? 0) + 1;
   try {
-    localStorage.setItem(reactionKey(postId, reactionId), String(desired));
+    localStorage.setItem(
+      reactionKey(postId, reactionId),
+      JSON.stringify({
+        active: desired,
+        revision: revisions[reactionId],
+      })
+    );
   } catch {
     return null;
   }
   applyChoice(entry, reactionId, desired);
+  // Keep already-open older clients compatible. If this larger write fails,
+  // the independent record still preserves the confirmed choice on reload.
+  try {
+    store[postId] = { ...entry, revisions };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    // The shared copy is optional for current clients.
+  }
   return entry;
 }
 

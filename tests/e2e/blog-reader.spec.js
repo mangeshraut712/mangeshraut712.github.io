@@ -298,3 +298,25 @@ test('independent tab edits survive a stale read and preserve older reactions', 
   await expect(page.locator('[data-reaction="insight"]')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-count-for="insight"]')).toHaveText('3');
 });
+
+test('a tab running the previous reaction script can undo a newer save', async ({ page }) => {
+  const id = blogPosts[0].id;
+  await page.goto(articleUrl(id));
+  const save = page.locator('[data-reaction="bookmark"]');
+  await save.press('Enter');
+  const legacy = await page.evaluate(postId => {
+    const key = 'mangesh-blog-reactions-v1';
+    const store = JSON.parse(localStorage.getItem(key) || '{}');
+    const entry = store[postId];
+    if (!entry?.mine.bookmark) return false;
+    // Previous clients edit the shared record in place.
+    delete entry.mine.bookmark;
+    entry.counts.bookmark -= 1;
+    localStorage.setItem(key, JSON.stringify(store));
+    return true;
+  }, id);
+  expect(legacy).toBe(true);
+  await page.reload();
+  await expect(save).toHaveAttribute('aria-pressed', 'false');
+  await expect(save.locator('[data-count-for]')).toHaveText('0');
+});
