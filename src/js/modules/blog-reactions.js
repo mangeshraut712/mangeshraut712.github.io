@@ -17,32 +17,38 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function readStore() {
-  try {
-    const store = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    return isRecord(store) ? store : null;
-  } catch {
-    // Never overwrite other articles with an empty store after a failed read.
-    return null;
-  }
+// The original shared record is a read-only baseline. Each reaction now
+// has its own key so unrelated changes cannot overwrite one another.
+function reactionKey(postId, id) {
+  return `mangesh-blog-reactions-v2:${postId}:${id}`;
 }
 
-function writeStore(store) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    return true;
-  } catch {
-    return false;
-  }
+function applyChoice(entry, id, desired) {
+  const previous = Boolean(entry.mine[id]);
+  entry.counts[id] = Math.max(
+    0,
+    Number(entry.counts[id] || 0) + Number(desired) - Number(previous)
+  );
+  entry.mine[id] = desired;
 }
 
 function getPostState(postId) {
-  const store = readStore();
-  const entry = store?.[postId] ?? { counts: {}, mine: {} };
-  if (!isRecord(entry) || !isRecord(entry.counts) || !isRecord(entry.mine)) {
-    return { store: null, entry: { counts: {}, mine: {} } };
+  const unavailable = { writable: false, entry: { counts: {}, mine: {} } };
+  try {
+    const store = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    if (!isRecord(store)) return unavailable;
+    const entry = store[postId] ?? { counts: {}, mine: {} };
+    if (!isRecord(entry) || !isRecord(entry.counts) || !isRecord(entry.mine)) return unavailable;
+    for (const { id } of REACTIONS) {
+      const choice = localStorage.getItem(reactionKey(postId, id));
+      if (choice === null) continue;
+      if (choice !== 'true' && choice !== 'false') return unavailable;
+      applyChoice(entry, id, choice === 'true');
+    }
+    return { writable: true, entry };
+  } catch {
+    return unavailable;
   }
-  return { store, entry };
 }
 
 function renderBar(root, postId) {
@@ -71,16 +77,16 @@ function renderBar(root, postId) {
 }
 
 function toggleReaction(postId, reactionId, desired) {
-  const { store, entry } = getPostState(postId);
-  if (!store) return null;
-  const wasMine = Boolean(entry.mine[reactionId]);
-  if (wasMine === desired) return entry;
-  const next = Math.max(0, Number(entry.counts[reactionId] || 0) + (wasMine ? -1 : 1));
-  entry.counts[reactionId] = next;
-  if (wasMine) delete entry.mine[reactionId];
-  else entry.mine[reactionId] = true;
-  store[postId] = entry;
-  return writeStore(store) ? entry : null;
+  const { writable, entry } = getPostState(postId);
+  if (!writable) return null;
+  if (Boolean(entry.mine[reactionId]) === desired) return entry;
+  try {
+    localStorage.setItem(reactionKey(postId, reactionId), String(desired));
+  } catch {
+    return null;
+  }
+  applyChoice(entry, reactionId, desired);
+  return entry;
 }
 
 export function mountArticleReactions(container, postId) {

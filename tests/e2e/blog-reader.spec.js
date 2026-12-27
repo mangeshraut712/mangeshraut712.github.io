@@ -82,7 +82,7 @@ test('article reactions report a failed save without changing the count', async 
   await page.addInitScript(() => {
     const set = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key === 'mangesh-blog-reactions-v1') {
+      if (key.startsWith('mangesh-blog-reactions-v2:')) {
         Storage.prototype.setItem = set;
         throw new DOMException('Full', 'QuotaExceededError');
       }
@@ -261,4 +261,40 @@ test('article reactions respect the action shown in another open tab', async ({
       await expect(save.locator('[data-count-for]')).toHaveText(pressed ? '1' : '0');
     }
   }
+});
+
+test('independent tab edits survive a stale read and preserve older reactions', async ({
+  page,
+  context,
+}) => {
+  const post = blogPosts[0].id;
+  const url = articleUrl(post);
+  const other = await context.newPage();
+  await page.goto(url);
+  await page.evaluate(id => {
+    localStorage.setItem(
+      'mangesh-blog-reactions-v1',
+      JSON.stringify({
+        [id]: { counts: { insight: 4 }, mine: { insight: true } },
+      })
+    );
+  }, post);
+  await Promise.all([page.reload(), other.goto(url)]);
+  await other.evaluate(() => {
+    const key = 'mangesh-blog-reactions-v1';
+    const snapshot = localStorage.getItem(key);
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (name) {
+      return name === key ? snapshot : get.call(this, name);
+    };
+  });
+  await page.locator('[data-reaction="clap"]').press('Enter');
+  await other.locator('[data-reaction="bookmark"]').press('Enter');
+  await page.locator('[data-reaction="insight"]').press('Enter');
+  await page.reload();
+  for (const id of ['clap', 'bookmark']) {
+    await expect(page.locator(`[data-reaction="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(page.locator('[data-reaction="insight"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-count-for="insight"]')).toHaveText('3');
 });
