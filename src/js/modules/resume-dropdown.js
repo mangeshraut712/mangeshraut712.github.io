@@ -227,11 +227,11 @@ export function initResumeDropdown() {
     activeIndex = 0;
     setItemTabIndexes(true);
     schedulePosition();
-    // Focus first item after paint so screen readers announce the menu
+    // Keep any keyboard selection made before the first paint.
     requestAnimationFrame(() => {
       positionMenu();
       openScrollY = window.scrollY;
-      items[0]?.focus({ preventScroll: true });
+      items[activeIndex]?.focus({ preventScroll: true });
     });
   }
 
@@ -369,8 +369,8 @@ export function initResumeDropdown() {
       event.preventDefault();
       focusItem(items.length - 1);
     } else if (event.key === 'Tab') {
-      // Keep focus inside menu while open; close on leave
-      closeMenu();
+      // Let native Tab traversal start at the trigger, not the detached menu at the end of body.
+      closeMenu({ restoreFocus: menu.contains(event.target) });
     }
   });
 

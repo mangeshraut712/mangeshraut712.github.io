@@ -78,14 +78,14 @@ function repairShareToggle() {
 }
 
 const createShareMarkup = () => `
-  <div id="website-share-dialog" class="website-share-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="website-share-title" aria-hidden="true" tabindex="-1" style="display:none">
+  <dialog id="website-share-dialog" class="website-share-dialog hidden" aria-labelledby="website-share-title" aria-describedby="website-share-description" aria-hidden="true" style="display:none">
     <div class="website-share-backdrop" data-share-close></div>
-    <div class="website-share-card" aria-describedby="website-share-description">
+    <div class="website-share-card">
       <div class="website-share-card-top">
-        <div class="website-share-mirrors" role="tablist" aria-label="Select website mirror">
+        <div class="website-share-mirrors">
           <p class="website-share-origin">Live on GitHub Pages</p>
         </div>
-        <button class="website-share-close" type="button" aria-label="Close share options" data-share-close>
+        <button class="website-share-close" type="button" aria-label="Close share options" autofocus data-share-close>
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
@@ -131,7 +131,7 @@ const createShareMarkup = () => `
 
       <p id="website-share-status" class="website-share-status" role="status" aria-live="polite"></p>
     </div>
-  </div>
+  </dialog>
 `;
 
 function setDialogState(dialog, trigger, isOpen) {
@@ -259,12 +259,18 @@ async function initShareWidget() {
 
   const closeDialog = () => {
     const trigger = document.getElementById(SHARE_TOGGLE_ID);
+    dialog.close();
     setDialogState(dialog, trigger, false);
     if (trigger) {
       trigger.focus({ preventScroll: true });
-      requestAnimationFrame(() => {
-        trigger.focus({ preventScroll: true });
-      });
+      // WebKit may drop focus while the hidden launcher returns to layout.
+      if (document.activeElement !== trigger) {
+        requestAnimationFrame(() => {
+          if (!dialog.open && document.activeElement === document.body) {
+            trigger.focus({ preventScroll: true });
+          }
+        });
+      }
     }
   };
 
@@ -272,7 +278,7 @@ async function initShareWidget() {
     const trigger = document.getElementById(SHARE_TOGGLE_ID);
     status.textContent = '';
     setDialogState(dialog, trigger, true);
-    dialog.focus({ preventScroll: true });
+    dialog.showModal();
   };
 
   const handleShareToggle = async event => {
@@ -307,9 +313,23 @@ async function initShareWidget() {
     event.stopPropagation();
   });
 
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && dialog.classList.contains('active')) {
-      closeDialog();
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeDialog();
+  });
+
+  const closeButton = dialog.querySelector('.website-share-close');
+  const email = dialog.querySelector('[data-social="Email"]');
+  dialog.addEventListener('keydown', event => {
+    // Keep page shortcuts from activating a second overlay behind the modal.
+    event.stopPropagation();
+    if (event.key !== 'Tab') return;
+    if (event.shiftKey && document.activeElement === closeButton) {
+      event.preventDefault();
+      email.focus();
+    } else if (!event.shiftKey && document.activeElement === email) {
+      event.preventDefault();
+      closeButton.focus();
     }
   });
 

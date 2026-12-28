@@ -101,6 +101,8 @@ const BLESSING_CONFIG = {
 };
 
 let activeModalEl = null;
+let opener = null;
+let previousOverflow = '';
 let activeKeyHandler = null;
 let closeTimerId = null;
 
@@ -133,7 +135,6 @@ function removeActiveModalImmediately() {
   document.querySelectorAll('.blessing-modal-overlay').forEach(el => el.remove());
 
   activeModalEl = null;
-  document.body.style.overflow = '';
 }
 
 function renderLyrics(lines) {
@@ -153,7 +154,7 @@ export function initBlessingMediaModal() {
     const key = trigger.dataset.blessing;
     if (key && BLESSING_CONFIG[key]) {
       e.preventDefault();
-      openBlessingModal(key);
+      openBlessingModal(key, trigger);
     }
   });
 
@@ -165,15 +166,17 @@ export function initBlessingMediaModal() {
     const key = trigger.dataset.blessing;
     if (key && BLESSING_CONFIG[key]) {
       e.preventDefault();
-      openBlessingModal(key);
+      openBlessingModal(key, trigger);
     }
   });
 }
 
-export function openBlessingModal(key) {
+export function openBlessingModal(key, trigger = document.activeElement) {
   const config = BLESSING_CONFIG[key];
   if (!config) return;
 
+  if (!activeModalEl) previousOverflow = document.body.style.overflow;
+  if (!activeModalEl?.contains(trigger)) opener = trigger;
   removeActiveModalImmediately();
 
   const overlay = document.createElement('div');
@@ -245,7 +248,7 @@ export function openBlessingModal(key) {
     .catch(() => {});
 
   requestAnimationFrame(() => {
-    overlay.classList.add('is-visible');
+    if (overlay === activeModalEl) overlay.classList.add('is-visible');
   });
 
   const closeBtn = overlay.querySelector('.blessing-modal-close');
@@ -265,14 +268,15 @@ export function openBlessingModal(key) {
 }
 
 export function closeBlessingModal() {
-  if (!activeModalEl) {
-    removeActiveModalImmediately();
-    return;
-  }
+  if (!activeModalEl) return;
 
   const current = activeModalEl;
   activeModalEl = null;
+  current.inert = true;
   current.classList.remove('is-visible');
+  document.body.style.overflow = previousOverflow;
+  const trigger = opener;
+  opener = null;
   stopSpeechIfNeeded();
 
   if (activeKeyHandler) {
@@ -284,8 +288,8 @@ export function closeBlessingModal() {
   closeTimerId = setTimeout(() => {
     current.remove();
     closeTimerId = null;
-    if (!activeModalEl) document.body.style.overflow = '';
   }, 220);
+  if (trigger?.isConnected) trigger.focus({ preventScroll: true });
 }
 
 if (typeof window !== 'undefined') {
