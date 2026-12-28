@@ -2,9 +2,27 @@
 
 This repository contains Mangesh Raut's portfolio website.
 
+## Automatic skill selection
+
+Match the task to the table before starting work. Read and apply the linked instructions for each relevant part of the request without waiting for the user to name a skill. Use only the skills that apply. A routine edit with no match needs no extra workflow.
+
+| When the task involves                                                             | Use                                                                  | Expected result                                                                                             |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| A decision about visual hierarchy, navigation, accessibility or feature continuity | [design-principles](.agents/skills/design-principles/SKILL.md)       | Preserve the existing design and visitor actions unless the user requests a change.                         |
+| Priorities, success measures or release readiness                                  | [project-goals](.agents/skills/project-goals/SKILL.md)               | Identify the visitor outcome, measurable target and verification method.                                    |
+| A bug report, comparison, experiment or uncertain performance claim                | [empirical-research](.agents/skills/empirical-research/SKILL.md)     | Reproduce the behavior and compare evidence under matched conditions.                                       |
+| A UI audit, critique or design handoff                                             | [improve-ui](.agents/skills/improve-ui/SKILL.md)                     | Keep the audit read-only on product source. Separate any requested implementation from the audit.           |
+| Writing or updating a Field Notes article                                          | [portfolio-blog](.agents/skills/portfolio-blog/SKILL.md)             | Follow the authoring guide below.                                                                           |
+| Installing, updating or reconfiguring the vendored anti-slop rules                 | [install-anti-slop](.agents/skills/install-anti-slop/SKILL.md)       | Use the existing-installation path for this repository. Ordinary lint fixes do not require an installation. |
+| Reviewing or removing redundant code comments                                      | [remove-dumb-comments](.agents/skills/remove-dumb-comments/SKILL.md) | Preserve explanations of intent and limit removal to the approved scope.                                    |
+
+For example, a report that Tab jumps away from Projects calls for empirical research and design principles. Reproduce the sequence, preserve the current layout and check the next keyboard action. Selecting a skill does not authorize unrelated edits, publishing or deployment.
+
+The first three skills adapt [Lauren’s proposal](https://x.com/poteto/status/2137630422595231887) for this repository.
+
 ## Blog changes
 
-Follow [Field Notes authoring](docs/BLOG_AUTHORING.md) for new articles and updates. New posts use `content/blog/<slug>.md` and the existing article renderer and design tokens. Keep primary-source evidence, media provenance, discovery, AssistMe knowledge, and relevant documentation synchronized. The local `portfolio-blog` skill points to the same guide.
+Follow [Field Notes authoring](docs/BLOG_AUTHORING.md) for new articles and updates. New posts use `content/blog/<slug>.md` and the existing article renderer and design tokens. Keep primary-source evidence, media provenance, discovery, AssistMe knowledge, and relevant documentation synchronized.
 
 ## Repository documentation
 
