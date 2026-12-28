@@ -5,34 +5,60 @@
 
 const STORAGE_KEY = 'mangesh-blog-reactions-v1';
 
+const HINT = 'Reactions stay on this device — a quiet clap for useful writing.';
+
 const REACTIONS = [
   { id: 'clap', label: 'Useful', icon: 'fa-hands-clapping' },
   { id: 'insight', label: 'Insightful', icon: 'fa-lightbulb' },
   { id: 'bookmark', label: 'Save', icon: 'fa-bookmark' },
 ];
 
-function readStore() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
-  } catch {
-    return {};
-  }
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function writeStore(store) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    /* private mode / quota — ignore */
-  }
+// Each reaction has an independent write record. Concurrent tabs can
+// update different controls without relying on a shared read-modify-write.
+function reactionKey(postId, id) {
+  return `mangesh-blog-reactions-v2:${postId}:${id}`;
+}
+
+function applyChoice(entry, id, desired) {
+  const previous = Boolean(entry.mine[id]);
+  entry.counts[id] = Math.max(
+    0,
+    Number(entry.counts[id] || 0) + Number(desired) - Number(previous)
+  );
+  entry.mine[id] = desired;
 }
 
 function getPostState(postId) {
-  const store = readStore();
-  const entry = store[postId] || { counts: {}, mine: {} };
-  entry.counts = entry.counts || {};
-  entry.mine = entry.mine || {};
-  return { store, entry };
+  const unavailable = { writable: false, entry: { counts: {}, mine: {} } };
+  try {
+    const store = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    if (!isRecord(store)) return unavailable;
+    const entry = store[postId] ?? { counts: {}, mine: {} };
+    if (!isRecord(entry) || !isRecord(entry.counts) || !isRecord(entry.mine)) return unavailable;
+    const revisions = {};
+    for (const { id } of REACTIONS) {
+      const choice = localStorage.getItem(reactionKey(postId, id));
+      if (choice === null) continue;
+      const saved = JSON.parse(choice);
+      if (typeof saved === 'boolean') {
+        applyChoice(entry, id, saved);
+        continue;
+      }
+      if (!Number.isSafeInteger(saved?.revision) || typeof saved.active !== 'boolean')
+        return unavailable;
+      revisions[id] = saved.revision;
+      // A matching revision means the shared copy includes our last save.
+      // An older tab may since have edited that copy, keeping its revision.
+      if (entry.revisions?.[id] !== saved.revision) applyChoice(entry, id, saved.active);
+    }
+    return { writable: true, entry, store, revisions };
+  } catch {
+    return unavailable;
+  }
 }
 
 function renderBar(root, postId) {
@@ -56,19 +82,35 @@ function renderBar(root, postId) {
           </button>`;
       }).join('')}
     </div>
-    <p class="article-reactions__hint">Reactions stay on this device — a quiet clap for useful writing.</p>
+    <p class="article-reactions__hint" role="status">${HINT}</p>
   `;
 }
 
-function toggleReaction(postId, reactionId) {
-  const { store, entry } = getPostState(postId);
-  const wasMine = Boolean(entry.mine[reactionId]);
-  const next = Math.max(0, Number(entry.counts[reactionId] || 0) + (wasMine ? -1 : 1));
-  entry.counts[reactionId] = next;
-  if (wasMine) delete entry.mine[reactionId];
-  else entry.mine[reactionId] = true;
-  store[postId] = entry;
-  writeStore(store);
+function toggleReaction(postId, reactionId, desired) {
+  const { writable, entry, store, revisions } = getPostState(postId);
+  if (!writable) return null;
+  if (Boolean(entry.mine[reactionId]) === desired) return entry;
+  revisions[reactionId] = (revisions[reactionId] ?? 0) + 1;
+  try {
+    localStorage.setItem(
+      reactionKey(postId, reactionId),
+      JSON.stringify({
+        active: desired,
+        revision: revisions[reactionId],
+      })
+    );
+  } catch {
+    return null;
+  }
+  applyChoice(entry, reactionId, desired);
+  // Keep already-open older clients compatible. If this larger write fails,
+  // the independent record still preserves the confirmed choice on reload.
+  try {
+    store[postId] = { ...entry, revisions };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    // The shared copy is optional for current clients.
+  }
   return entry;
 }
 
@@ -92,10 +134,21 @@ export function mountArticleReactions(container, postId) {
     if (!btn) return;
     const reactionId = btn.getAttribute('data-reaction');
     if (!reactionId) return;
-    const entry = toggleReaction(postId, reactionId);
-    renderBar(root, postId);
-    const live = root.querySelector(`[data-count-for="${reactionId}"]`);
-    if (live) live.textContent = String(entry.counts[reactionId] || 0);
+    const entry = toggleReaction(postId, reactionId, btn.getAttribute('aria-pressed') !== 'true');
+    const status = root.querySelector('.article-reactions__hint');
+    if (!entry) {
+      status.textContent = 'Could not save this reaction on this device. Try again.';
+      return;
+    }
+    status.textContent = HINT;
+    // Keep the focused button mounted when the reaction changes.
+    for (const button of root.querySelectorAll('[data-reaction]')) {
+      const id = button.dataset.reaction;
+      const active = Boolean(entry.mine[id]);
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+      button.querySelector('[data-count-for]').textContent = String(entry.counts[id] || 0);
+    }
   };
 }
 

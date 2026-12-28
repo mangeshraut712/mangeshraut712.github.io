@@ -131,6 +131,8 @@ For owner updates, run the release checks and push directly to `main`. The weekl
 
 ### 5.1 Coding agent and purpose
 
+On 2026-12-27, Codex updated Field Notes reactions to keep keyboard focus, respect the action shown in each tab and report when the browser cannot save a change.
+
 On 2026-12-26, GPT-6 / Codex preserved native Ctrl+Home and Ctrl+End behavior in the contact form and checked that page shortcuts still work outside the fields.
 
 On 2026-12-16, GPT-6 / Codex researched and added the December OpenAI Skydive and Google Gemini Agent Field Notes, canonical Markdown authoring, publisher media provenance, and synchronized journal and AssistMe discovery. Exact model variant, reasoning mode, and token usage are unavailable.
