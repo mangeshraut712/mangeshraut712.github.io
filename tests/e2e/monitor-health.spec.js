@@ -11,10 +11,12 @@ async function openMonitor(page) {
 
 for (const failure of ['offline', 'http', 'empty', 'malformed']) {
   test(`Run Checks recovers from ${failure} health data`, async ({ page }) => {
+    let probes = 0;
     let mode = failure === 'offline' ? 'offline' : 'initial';
     await page.route('**/api/**', route => {
       const path = new URL(route.request().url()).pathname;
       if (mode !== 'offline' && path === '/api/monitor/status') {
+        probes++;
         return route.fulfill({ json: { status: 'ok', checks: [] } });
       }
       if (path !== '/api/monitor/health' || ['http', 'offline'].includes(mode)) {
@@ -48,9 +50,11 @@ for (const failure of ['offline', 'http', 'empty', 'malformed']) {
       );
       await expect(run).toBeFocused({ timeout: 1500 });
     }
+    const previousProbes = probes;
     mode = 'recovered';
     await run.press('Enter');
     await expect(grid).toContainText('recovered', { timeout: 4000 });
+    if (failure === 'http') expect(probes).toBeGreaterThan(previousProbes);
     await expect(run).toBeFocused({ timeout: 1500 });
     await expect(run).toBeEnabled();
   });
@@ -184,4 +188,45 @@ test('a late failed discovery cannot undo a successful retry', async ({ page }) 
   await expect(page.locator('#monitor-summary-text')).not.toContainText(
     'unavailable from this deployment'
   );
+});
+
+test('a refresh cannot republish old checks while the manual result is pending', async ({
+  page,
+}) => {
+  let calls = 0,
+    releaseMetrics,
+    releaseManual;
+  const metrics = new Promise(resolve => {
+    releaseMetrics = resolve;
+  });
+  const manual = new Promise(resolve => {
+    releaseManual = resolve;
+  });
+  await page.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/monitor/status')
+      return route.fulfill({ json: { status: 'ok', checks: [] } });
+    if (path === '/api/monitor/metrics') await metrics;
+    if (path !== '/api/monitor/health') return route.fulfill({ status: 503, json: {} });
+    const id = ++calls;
+    if (id === 2) await manual;
+    return route.fulfill({
+      json: { status: 'healthy', checks: [{ name: 'check-' + id, status: 'healthy' }] },
+    });
+  });
+  await openMonitor(page);
+  await page.getByRole('tab', { name: 'Diagnostics', exact: true }).click();
+  const grid = page.locator('#health-checks');
+  try {
+    await expect(grid).toContainText('check-1');
+    await page.locator('#btn-run-health-checks').press('Enter');
+    await expect.poll(() => calls).toBe(2);
+    releaseMetrics();
+    await expect(page.locator('.status-refresh').first()).toBeEnabled();
+    await expect(grid).toContainText('Checking', { timeout: 1800 });
+  } finally {
+    releaseMetrics();
+    releaseManual();
+  }
+  await expect(grid).toContainText('check-2');
 });

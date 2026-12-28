@@ -2312,6 +2312,8 @@ async function fetchRealTimeMetrics() {
 
 // Health can be refreshed independently while the other panels are loading.
 let healthRequestId = 0;
+let pendingManualHealth = null;
+let retryHealthDiscovery = false;
 let refreshInFlight = null;
 let diagnosticsLoaded = false;
 function refreshData(options = {}) {
@@ -2377,7 +2379,10 @@ async function performRefreshData(options = {}) {
     requestId === null
       ? Promise.resolve(null)
       : fetchHealth().then(h => {
-          if (h && requestId === healthRequestId) renderHealthChecks(h);
+          if (requestId === healthRequestId) {
+            retryHealthDiscovery = !h?.checks.length;
+            if (h) renderHealthChecks(h);
+          }
           return h;
         });
   const metricsPromise = fetchMetrics().then(m => {
@@ -2434,7 +2439,7 @@ async function performRefreshData(options = {}) {
     portfolioCatalog,
   };
 
-  renderHealthChecks(health);
+  if (pendingManualHealth !== healthRequestId) renderHealthChecks(health);
   renderMetrics(metrics);
   renderOverview(metrics);
   renderExternalServices(integrations);
@@ -2494,13 +2499,17 @@ async function runHealthChecks() {
   if (document.querySelector(selector)?.getAttribute('aria-disabled') === 'true') return;
   setButtonLoading(selector, true, 'Checking...', { keepFocus: true });
   showToast('Running health checks...', 'info');
+  const requestId = ++healthRequestId;
+  pendingManualHealth = requestId;
+  mergeMonitorSnapshot({ health: null });
+  document.getElementById('health-checks').textContent = 'Checking health…';
   try {
-    // Retry discovery if the page first loaded without a reachable monitor.
-    const requestId = ++healthRequestId;
-    if (!monitorApiAvailable) await ensureApiOrigin({ force: true });
+    // A successful probe can outlive the endpoint it selected.
+    if (!monitorApiAvailable || retryHealthDiscovery) await ensureApiOrigin({ force: true });
     if (requestId !== healthRequestId) return;
     const health = await fetchHealth();
     if (requestId !== healthRequestId) return;
+    retryHealthDiscovery = !health?.checks.length;
     renderHealthChecks(health);
     mergeMonitorSnapshot({ health });
     refreshControlCenterFromSnapshot();
@@ -2510,6 +2519,7 @@ async function runHealthChecks() {
       showToast('Health checks failed', 'error');
     }
   } finally {
+    pendingManualHealth = null;
     setButtonLoading(selector, false, '', { keepFocus: true });
   }
 }
