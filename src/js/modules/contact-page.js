@@ -183,6 +183,7 @@ function initContactForm() {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn?.disabled) return;
     const originalText = submitBtn ? submitBtn.innerHTML : 'Send Message';
 
     if (submitBtn) {
@@ -190,10 +191,13 @@ function initContactForm() {
       submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Sending…';
     }
 
-    const name = form.querySelector('#name, #contact-name')?.value || '';
-    const email = form.querySelector('#email, #contact-email')?.value || '';
-    const subject = form.querySelector('#subject, #contact-subject')?.value || '';
-    const message = form.querySelector('#message, #contact-message')?.value || '';
+    const readDraft = () => ({
+      name: form.querySelector('#name, #contact-name')?.value || '',
+      email: form.querySelector('#email, #contact-email')?.value || '',
+      subject: form.querySelector('#subject, #contact-subject')?.value || '',
+      message: form.querySelector('#message, #contact-message')?.value || '',
+    });
+    const submitted = readDraft();
 
     try {
       if (!form.checkValidity()) {
@@ -202,21 +206,25 @@ function initContactForm() {
       }
       const result = await submitStoredForm('/api/contact', {
         confirmExternalNotification: true,
-        name,
-        email,
-        subject,
-        message,
+        ...submitted,
         website: form.elements.website?.value || '',
         ...getSubmissionContext({ source: 'github_pages_contact' }),
       });
-      showToast(result.message || 'Message saved. Mangesh will get back to you soon.', 'success');
+      const current = readDraft();
+      const changed = Object.keys(submitted).some(key => current[key] !== submitted[key]);
+      if (!changed) form.reset();
+      showToast(
+        changed
+          ? 'Original message saved. Your latest edits were not submitted.'
+          : result.message || 'Message saved. Mangesh will get back to you soon.',
+        'success'
+      );
       if (typeof window.trackPortfolioEvent === 'function') {
         window.trackPortfolioEvent('lead_generated', {
           channel: 'contact_form',
-          subject: subject ? subject.slice(0, 50) : 'general',
+          subject: submitted.subject ? submitted.subject.slice(0, 50) : 'general',
         });
       }
-      form.reset();
     } catch (error) {
       showToast(
         `${error.message || 'Message could not be saved.'} Email mraut712@gmail.com if this continues.`,
