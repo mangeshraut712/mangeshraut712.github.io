@@ -130,17 +130,17 @@ async function selectApiOrigin(config) {
   for (const candidate of candidates) {
     try {
       const data = await fetchJsonFromOrigin(candidate, MONITOR_API_PROBE_PATH);
-      monitorApiAvailable = true;
-      monitorApiIssue = '';
-      return { origin: candidate, probe: data };
+      return { origin: candidate, probe: data, issue: '' };
     } catch (error) {
       lastError = error;
     }
   }
 
-  monitorApiAvailable = false;
-  monitorApiIssue = lastError?.message || 'API probe failed';
-  return { origin: candidates[0] || '', probe: null };
+  return {
+    origin: candidates[0] || '',
+    probe: null,
+    issue: lastError?.message || 'API probe failed',
+  };
 }
 
 async function ensureApiOrigin(options = {}) {
@@ -149,10 +149,15 @@ async function ensureApiOrigin(options = {}) {
   }
 
   if (!apiOriginReady) {
-    apiOriginReady = selectApiOrigin(monitorConfig).then(result => {
+    const discovery = selectApiOrigin(monitorConfig).then(result => {
+      // A newer retry owns the origin and availability for all waiting panels.
+      if (discovery !== apiOriginReady) return apiOriginReady;
+      monitorApiAvailable = !result.issue;
+      monitorApiIssue = result.issue;
       apiOrigin = result.origin;
       return result;
     });
+    apiOriginReady = discovery;
   }
 
   return apiOriginReady;
@@ -188,7 +193,24 @@ async function fetchMonitorJson(path, label) {
 }
 
 async function fetchHealth() {
-  return fetchMonitorJson('/api/monitor/health', 'Health check');
+  const data = await fetchMonitorJson('/api/monitor/health', 'Health check');
+  if (!monitorApiAvailable && !data) return null;
+  // An unavailable monitor returns a degraded response with no individual checks.
+  if (
+    !Array.isArray(data?.checks) ||
+    !data.checks.length ||
+    !data.checks.every(
+      check =>
+        typeof check?.name === 'string' &&
+        check.name.trim() &&
+        typeof check.status === 'string' &&
+        check.status.trim()
+    )
+  ) {
+    const status = ['critical', 'unhealthy'].includes(data?.status) ? data.status : 'degraded';
+    return { status, checks: [] };
+  }
+  return data;
 }
 
 async function fetchMetrics() {
@@ -655,7 +677,11 @@ function renderSummary(statusData, metricsData, healthData, servicesData, hostin
   const onEdge =
     String(apiOrigin || '').includes('workers.dev') ||
     String(statusData?.host || metricsData?.host || '').includes('cloudflare');
-  if (degradedChecks > 0 || degradedSurfaces > 0) {
+  if (!healthData?.checks?.length) {
+    summaryText.textContent =
+      'Backend health checks unavailable. Retry in Diagnostics.' +
+      (degradedSurfaces ? ' Hosting checks needing attention: ' + degradedSurfaces + '.' : '');
+  } else if (degradedChecks > 0 || degradedSurfaces > 0) {
     summaryText.textContent = `Checks needing attention · backend ${degradedChecks} · hosting ${degradedSurfaces}.`;
   } else if (onEdge) {
     summaryText.textContent =
@@ -1319,7 +1345,7 @@ function renderDeploymentSurfaces(data) {
 
 function renderHealthChecks(data) {
   const container = document.getElementById('health-checks');
-  if (!data || !data.checks) {
+  if (!data?.checks?.length) {
     container.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-exclamation-circle"></i>
@@ -2231,11 +2257,12 @@ function refreshControlCenterFromSnapshot() {
   renderBackendSystemDashboard(snapshot);
 }
 
-function setButtonLoading(btnSelector, isLoading, loadingText = '') {
+function setButtonLoading(btnSelector, isLoading, loadingText = '', { keepFocus = false } = {}) {
   const btn = document.querySelector(btnSelector);
   if (!btn) return;
 
-  btn.disabled = isLoading;
+  if (keepFocus) btn.setAttribute('aria-disabled', String(isLoading));
+  else btn.disabled = isLoading;
   const icon = btn.querySelector('i');
   const textSpan = btn.querySelector('span') || btn;
 
@@ -2283,6 +2310,10 @@ async function fetchRealTimeMetrics() {
   return fetchMonitorJson('/api/monitor/real-time', 'Real-time metrics');
 }
 
+// Health can be refreshed independently while the other panels are loading.
+let healthRequestId = 0;
+let pendingManualHealth = null;
+let retryHealthDiscovery = false;
 let refreshInFlight = null;
 let diagnosticsLoaded = false;
 function refreshData(options = {}) {
@@ -2308,6 +2339,7 @@ async function performRefreshData(options = {}) {
     showToast('Refreshing data...', 'info');
     setButtonLoading('.control-center-actions button:first-child', true, 'Refreshing...');
   }
+  const healthAtStart = healthRequestId;
   const historyRequest = refreshPersistentHistory();
   const { probe } = await ensureApiOrigin({ force: true });
   renderPublicStatus(probe);
@@ -2341,10 +2373,18 @@ async function performRefreshData(options = {}) {
     edgeBanner.hidden = !onEdge;
   }
 
-  const healthPromise = fetchHealth().then(h => {
-    if (h) renderHealthChecks(h);
-    return h;
-  });
+  // A manual check started during discovery or history loading takes precedence.
+  const requestId = healthAtStart === healthRequestId ? ++healthRequestId : null;
+  const healthPromise =
+    requestId === null
+      ? Promise.resolve(null)
+      : fetchHealth().then(h => {
+          if (requestId === healthRequestId) {
+            retryHealthDiscovery = !h?.checks.length;
+            if (h) renderHealthChecks(h);
+          }
+          return h;
+        });
   const metricsPromise = fetchMetrics().then(m => {
     if (m) {
       renderMetrics(m);
@@ -2354,7 +2394,7 @@ async function performRefreshData(options = {}) {
   });
 
   const [
-    health,
+    fetchedHealth,
     metrics,
     integrations,
     oauthStatus,
@@ -2382,6 +2422,8 @@ async function performRefreshData(options = {}) {
     fetchEvents(),
   ]);
 
+  // A manual check may have finished while Promise.all awaited other panels.
+  const health = requestId === healthRequestId ? fetchedHealth : lastMonitorSnapshot?.health;
   lastRefreshIso = new Date().toISOString();
   lastMonitorSnapshot = {
     health,
@@ -2397,7 +2439,7 @@ async function performRefreshData(options = {}) {
     portfolioCatalog,
   };
 
-  renderHealthChecks(health);
+  if (pendingManualHealth !== healthRequestId) renderHealthChecks(health);
   renderMetrics(metrics);
   renderOverview(metrics);
   renderExternalServices(integrations);
@@ -2453,18 +2495,33 @@ async function performRefreshData(options = {}) {
 }
 
 async function runHealthChecks() {
-  setButtonLoading('#btn-run-health-checks', true, 'Checking...');
+  const selector = '#btn-run-health-checks';
+  if (document.querySelector(selector)?.getAttribute('aria-disabled') === 'true') return;
+  setButtonLoading(selector, true, 'Checking...', { keepFocus: true });
   showToast('Running health checks...', 'info');
-  const health = await fetchHealth();
-  if (health) {
+  const requestId = ++healthRequestId;
+  pendingManualHealth = requestId;
+  mergeMonitorSnapshot({ health: null });
+  document.getElementById('health-checks').textContent = 'Checking health…';
+  try {
+    // A successful probe can outlive the endpoint it selected.
+    if (!monitorApiAvailable || retryHealthDiscovery) await ensureApiOrigin({ force: true });
+    if (requestId !== healthRequestId) return;
+    const health = await fetchHealth();
+    if (requestId !== healthRequestId) return;
+    retryHealthDiscovery = !health?.checks.length;
     renderHealthChecks(health);
     mergeMonitorSnapshot({ health });
     refreshControlCenterFromSnapshot();
-    showToast('Health checks complete', 'success');
-  } else {
-    showToast('Health checks failed', 'error');
+    if (health?.checks.length) {
+      showToast('Health checks complete', 'success');
+    } else {
+      showToast('Health checks failed', 'error');
+    }
+  } finally {
+    pendingManualHealth = null;
+    setButtonLoading(selector, false, '', { keepFocus: true });
   }
-  setButtonLoading('#btn-run-health-checks', false);
 }
 
 function selectLogTab(button) {
