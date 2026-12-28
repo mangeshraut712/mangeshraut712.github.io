@@ -594,7 +594,7 @@ export class CalendarWidget {
       } finally {
         this.syncPending = false;
       }
-      if (!controller.signal.aborted) this.render();
+      if (!controller.signal.aborted) this.render({ sync: true });
     };
     this.syncVisibility = () => {
       clearInterval(this.syncTimer);
@@ -799,7 +799,19 @@ export class CalendarWidget {
     return `<div class="ios-weekdays">${days.map(day => `<span>${day}</span>`).join('')}</div><div class="ios-grid ${this.viewMode === 'week' ? 'week-view' : ''}">${cells.join('')}</div>`;
   }
 
-  render() {
+  render({ searchOnly = false, sync = false } = {}) {
+    // A calendar refresh must not detach the live IME composition target.
+    if (this.composingSearch && this.composingSearch === document.activeElement) {
+      this.refreshAfterComposition = true;
+      return;
+    }
+    const refreshCalendar = sync || this.refreshAfterComposition;
+    this.refreshAfterComposition = false;
+    const input = this.container.querySelector('.reminders-search-input');
+    const selection =
+      input && document.activeElement === input
+        ? [input.selectionStart, input.selectionEnd, input.selectionDirection]
+        : null;
     const monthNames = [
       'January',
       'February',
@@ -1095,9 +1107,47 @@ export class CalendarWidget {
       </div>
     `;
 
+    if ((searchOnly || sync) && input) {
+      // Replacing the active search input discards the browser's undo history.
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      if (refreshCalendar) {
+        // Replay sync data without detaching the input or its next focus target.
+        for (const selector of [
+          '.ios-grid, .calendar-year-view, .calendar-day-view',
+          '.year-progress-widget',
+        ]) {
+          this.container
+            .querySelector(selector)
+            .replaceWith(template.content.querySelector(selector));
+        }
+        this.container.querySelectorAll('.filter-tab').forEach(tab => {
+          const updated = template.content.querySelector(`[data-filter="${tab.dataset.filter}"]`);
+          tab.replaceChildren(...updated.childNodes);
+        });
+        if (!this.aiBriefData) this.container.querySelector('.ai-daily-brief-hud')?.remove();
+      }
+      const previousClear = this.container.querySelector('.calendar-search-clear');
+      const clear = template.content.querySelector('.calendar-search-clear');
+      if (!clear) previousClear?.remove();
+      else if (!previousClear) input.after(clear);
+      this.container.querySelector('.reminders-more-button')?.remove();
+      const list = this.container.querySelector('#reminders-list-container');
+      const results = template.content.querySelector('#reminders-list-container');
+      const more = template.content.querySelector('.reminders-more-button');
+      list.replaceWith(results);
+      if (more) results.after(more);
+      this.bindEvents();
+      return;
+    }
     this.container.innerHTML = html;
     initContactTime();
     this.bindEvents();
+    if (selection) {
+      const next = this.container.querySelector('.reminders-search-input');
+      next.focus({ preventScroll: true });
+      next.setSelectionRange(...selection);
+    }
   }
 
   bindEvents() {
@@ -1133,16 +1183,28 @@ export class CalendarWidget {
 
     // Search input
     const searchInput = this.container.querySelector('.reminders-search-input');
-    if (searchInput) {
+    if (searchInput && !searchInput.oninput) {
+      const commitSearch = () => {
+        this.composingSearch = null;
+        if (
+          !searchInput.isConnected ||
+          (this.searchQuery === searchInput.value && !this.refreshAfterComposition)
+        )
+          return;
+        this.searchQuery = searchInput.value;
+        this.render({ searchOnly: true });
+      };
+      searchInput.addEventListener('compositionstart', () => {
+        this.composingSearch = searchInput;
+      });
+      searchInput.addEventListener('compositionend', commitSearch);
+      searchInput.addEventListener('blur', () => {
+        if (this.composingSearch === searchInput) commitSearch();
+      });
       searchInput.oninput = e => {
-        this.searchQuery = e.target.value;
-        this.render();
-        const nextInput = this.container.querySelector('.reminders-search-input');
-        if (nextInput) {
-          nextInput.focus();
-          const len = nextInput.value.length;
-          nextInput.setSelectionRange(len, len);
-        }
+        // Some keyboards omit compositionstart or commit without compositionend.
+        if (e.isComposing) this.composingSearch = searchInput;
+        else commitSearch();
       };
     }
     const searchClear = this.container.querySelector('.calendar-search-clear');
@@ -1150,6 +1212,7 @@ export class CalendarWidget {
       searchClear.onclick = () => {
         this.searchQuery = '';
         this.render();
+        this.container.querySelector('.reminders-search-input').focus();
       };
     }
 
