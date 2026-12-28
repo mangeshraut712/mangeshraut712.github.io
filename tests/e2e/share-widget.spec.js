@@ -122,3 +122,102 @@ test.describe('Share widget mobile layout', () => {
     }
   });
 });
+
+test('share options wrap from the first reverse Tab and restore the opener', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 320 });
+  await gotoSite(page);
+  await openShareDialog(page);
+  const dialog = page.locator('#website-share-dialog');
+  const close = dialog.getByRole('button', { name: 'Close share options' });
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  const email = dialog.locator('[data-social="Email"]');
+  await expect(email).toBeFocused();
+  await expect(email).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await expect(close).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#website-share-toggle')).toBeFocused();
+});
+
+test('background controls cannot take focus from an open share dialog', async ({ page }) => {
+  await gotoSite(page);
+  await openShareDialog(page);
+  await page.locator('#home-heading').focus();
+  await expect(page.locator('#website-share-dialog :focus')).toHaveCount(1);
+  await page.locator('.website-share-close').click();
+  await page.locator('#home-heading').focus();
+  await expect(page.locator('#home-heading')).toBeFocused();
+});
+
+test('a page shortcut cannot open a second overlay behind Share', async ({ page }) => {
+  await gotoSite(page);
+  await expect(page.locator('#search-toggle')).toHaveAttribute('data-lazy-module-bound', 'true');
+  await openShareDialog(page);
+  // Detect the capture-phase lazy loader synchronously, before it queues a click.
+  const intercepted = await page.evaluate(
+    () =>
+      !document.activeElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })
+      )
+  );
+  expect(intercepted).toBe(false);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.locator('#search-input')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await openShareDialog(page);
+  await page.keyboard.press('ControlOrMeta+k');
+  const search = page.locator('#search-overlay');
+  await expect(search).toHaveCount(1);
+  expect(await search.evaluate(node => node.classList.contains('active'))).toBe(false);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#website-share-toggle')).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.locator('#search-input')).toBeFocused();
+});
+
+for (const source of ['shortcut', 'button']) {
+  for (const closeEarly of [true, false]) {
+    test(`a delayed search ${source} stays closed ${closeEarly ? 'after Share closes' : 'while Share is open'}`, async ({
+      page,
+    }) => {
+      let release;
+      const held = new Promise(resolve => {
+        release = resolve;
+      });
+      await page.route('**/modules/search.js*', async r => {
+        await held;
+        await r.fallback();
+      });
+      await gotoSite(page);
+      const share = page.locator('#website-share-toggle');
+      await expect(share).toBeVisible();
+      await expect(page.locator('#search-toggle')).toHaveAttribute(
+        'data-lazy-module-bound',
+        'true'
+      );
+      const load = page.waitForRequest('**/modules/search.js*', { timeout: 2500 });
+      if (source === 'shortcut') await page.keyboard.press('ControlOrMeta+k');
+      else await page.locator('#search-toggle').click();
+      await load;
+      await openShareDialog(page);
+      await expect(page.locator('.website-share-close')).toBeFocused();
+      if (closeEarly) {
+        await page.keyboard.press('Escape');
+        await expect(share).toBeFocused();
+      }
+      release();
+      await expect(page.locator('#search-overlay')).toHaveCount(1);
+      // Allow the deferred shortcut timer and its animation frame to run.
+      await page.waitForTimeout(500);
+      await expect(page.locator('#search-overlay')).not.toHaveClass(/active/);
+      if (!closeEarly) await page.locator('.website-share-close').click();
+      await expect(share).toBeFocused();
+      await expect(page.locator('#search-input')).toBeHidden({ timeout: 1000 });
+      await page.keyboard.press('ControlOrMeta+k');
+      await expect(page.locator('#search-input')).toBeFocused({ timeout: 1800 });
+    });
+  }
+}

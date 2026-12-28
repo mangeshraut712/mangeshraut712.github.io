@@ -825,6 +825,8 @@ function bindInteractionStyleLoader(elementId, styleKeys, replay = true, documen
   );
 }
 
+let shareVisits = 0;
+
 function bindInteractionModuleLoader(
   elementId,
   moduleLoader,
@@ -848,6 +850,7 @@ function bindInteractionModuleLoader(
       event.stopImmediatePropagation();
       event.stopPropagation();
 
+      const visitsAtClick = shareVisits;
       const isAssistant = elementId === 'chatbot-toggle';
       if (isAssistant) element.setAttribute('aria-busy', 'true');
       const moduleLoaded = await runLazyInteraction(`module:${elementId}`, async () => {
@@ -865,6 +868,12 @@ function bindInteractionModuleLoader(
         setTimeout(() => {
           requestAnimationFrame(() => {
             delete element.dataset.lazyReplayScheduled;
+            if (
+              elementId === 'search-toggle' &&
+              (visitsAtClick !== shareVisits ||
+                documentRef.body?.classList?.contains('share-dialog-open'))
+            )
+              return;
             // AssistMe: open directly. Replaying click() bubbles to the document
             // outside-click handler and can flash open→close on first launch.
             if (
@@ -895,17 +904,25 @@ function bindSearchShortcutLoader(moduleLoader, documentRef = document, styleKey
     documentRef.body.dataset.searchShortcutBound = 'true';
   }
 
+  // Opening and dismissing Share while Search loads supersedes the earlier shortcut.
+  documentRef.addEventListener('focusin', event => {
+    if (event.target?.closest?.('#website-share-dialog')) shareVisits += 1;
+  });
+
   documentRef.addEventListener(
     'keydown',
     async event => {
       const isShortcut =
         (event.key === 'k' || event.key === 'K') && (event.metaKey || event.ctrlKey);
+      // This capture listener runs before the share dialog can stop the shortcut.
+      if (isShortcut && documentRef.body?.classList?.contains('share-dialog-open')) return;
       if (!isShortcut || (moduleLoader.isLoaded() && areStyleKeysLoaded(styleKeys, documentRef))) {
         return;
       }
 
       event.preventDefault();
 
+      const visitsAtShortcut = shareVisits;
       const loaded = await runLazyInteraction('search-shortcut', async () => {
         const stylesLoaded = await loadDeferredStyles(styleKeys, documentRef);
         if (!stylesLoaded) return false;
@@ -915,6 +932,11 @@ function bindSearchShortcutLoader(moduleLoader, documentRef = document, styleKey
 
       setTimeout(() => {
         requestAnimationFrame(() => {
+          if (
+            visitsAtShortcut !== shareVisits ||
+            documentRef.body?.classList?.contains('share-dialog-open')
+          )
+            return;
           documentRef.getElementById('search-toggle')?.click();
         });
       }, 100);
