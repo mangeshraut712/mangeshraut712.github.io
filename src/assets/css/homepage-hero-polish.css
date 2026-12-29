@@ -744,6 +744,40 @@ html.dark body #home.hero-section .hero-actions .hero-cta.hero-cta-secondary:hov
   }
 }
 
+/* Keep both actions above the utility row when the browser bars reduce portrait height. */
+@media (max-width: 480px) and (min-height: 640px) and (max-height: 735px) and (orientation: portrait) {
+  section#home.hero-section.home-hero {
+    padding-block: 0.25rem calc(var(--fab-bottom) + var(--fab-size) + 1rem) !important;
+  }
+  #home.hero-section .hero-layout-wrapper {
+    top: 0 !important;
+    gap: 0.25rem !important;
+  }
+  #home.hero-section .hero-text-block.home-hero-text {
+    gap: 0.4rem !important;
+  }
+  #home.hero-section .hero-header {
+    gap: 0 !important;
+  }
+  #home.hero-section .hero-title,
+  body #home.hero-section #music-card {
+    margin-block: 0 !important;
+  }
+  html body #home.hero-section .hero-actions .hero-cta {
+    height: auto !important;
+    min-height: 44px !important;
+  }
+}
+
+@media (max-width: 480px) and (min-height: 640px) and (max-height: 660px) and (orientation: portrait) {
+  body #home.hero-section .profile-image-wrapper {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+  }
+}
+
 /* Resume choices are a solid, bottom-opening Apple menu. */
 .resume-dropdown-menu {
   min-width: min(280px, calc(100vw - 24px)) !important;

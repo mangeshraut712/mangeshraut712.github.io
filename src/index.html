@@ -1829,6 +1829,21 @@ html.dark #home .hero-name-text {
           return;
         }
 
+        // Move focus before the next Tab, even while WebKit is still loading section styles.
+        var shortcut = event.target.closest && event.target.closest(
+          '.hero-cta-secondary[href="#projects"], .skip-link[href="#main-content"]'
+        );
+        if (shortcut && event.detail === 0 && !event.defaultPrevented &&
+            !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+          var destination = shortcut.getAttribute('href');
+          if (jumpToSection(destination)) {
+            event.preventDefault();
+            document.getElementById(destination.slice(1)).focus({ preventScroll: true });
+            if (destination === '#projects') ensureProjectsShowcase();
+          }
+          return;
+        }
+
         var navLink = event.target.closest && event.target.closest('#global-nav a.nav-link[href^="#"]');
         if (navLink && !window.__smartNavbarHandlesDynamicIsland && navLink.dataset.navBound !== 'true') {
           var navHref = navLink.getAttribute('href');
@@ -2018,9 +2033,8 @@ html.dark #home .hero-name-text {
                               <div class="reach-realtime-chart-bars" id="reach-realtime-bars">—</div>
                             </div>
 
-                            <!-- Top 3 countries (GA real-time) -->
-                            <div class="reach-realtime-countries-block">
-                              <span class="reach-realtime-chart-label">TOP COUNTRIES · REAL-TIME</span>
+                            <div class="reach-realtime-countries-block" data-reach-block="countries">
+                              <span class="reach-realtime-chart-label" id="reach-countries-label">TOP COUNTRIES</span>
                               <div class="reach-realtime-countries" id="reach-realtime-countries" aria-live="polite">
                                 <!-- Populated dynamically by JS -->
                               </div>

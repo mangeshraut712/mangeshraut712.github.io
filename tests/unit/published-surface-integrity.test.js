@@ -12,12 +12,21 @@ import { resolveApiUrl } from '../e2e/helpers/postdeploy.js';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const liveSiteUrl = 'https://mangeshraut712.github.io/mangeshrautarchive';
 
-test('post-deploy API routing accepts only the portfolio Pages hostname', () => {
+test('post-deploy API routing accepts only the two static portfolio hosts', () => {
   assert.equal(
     resolveApiUrl(liveSiteUrl, '/api/health'),
     'https://assistme-chat.mangeshraut712.workers.dev/api/health'
   );
-  for (const host of ['notgithub.io', 'github.io.evil.example', 'other.github.io']) {
+  assert.equal(
+    resolveApiUrl('https://mangeshrautarchive.vercel.app/', '/api/health'),
+    'https://assistme-chat.mangeshraut712.workers.dev/api/health'
+  );
+  for (const host of [
+    'notgithub.io',
+    'github.io.evil.example',
+    'other.github.io',
+    'other.vercel.app',
+  ]) {
     assert.equal(resolveApiUrl(`https://${host}/`, '/api/health'), `https://${host}/api/health`);
   }
 });

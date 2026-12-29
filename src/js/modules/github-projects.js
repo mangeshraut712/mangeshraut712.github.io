@@ -1021,7 +1021,7 @@ class GitHubProjects {
     }
 
     const modalHTML = `
-      <div id="repo-preview-modal" class="blog-modal hidden" role="dialog" aria-modal="true" aria-labelledby="repo-modal-title" aria-hidden="true">
+      <div id="repo-preview-modal" hidden class="blog-modal hidden" role="dialog" aria-modal="true" aria-labelledby="repo-modal-title" aria-hidden="true">
         <div class="blog-modal-overlay" data-repo-close></div>
         <div class="blog-modal-container" tabindex="-1">
           <button class="blog-modal-close" type="button" aria-label="Close project preview" data-repo-close>
@@ -1212,6 +1212,7 @@ class GitHubProjects {
       </article>
     `;
 
+    this.previewModal.hidden = false;
     this.previewModal.classList.remove('hidden');
     void this.previewModal.offsetHeight;
     this.previewModal.classList.add('active');
@@ -1265,6 +1266,7 @@ class GitHubProjects {
 
     setTimeout(() => {
       if (!this.previewModal.classList.contains('active')) {
+        this.previewModal.hidden = true;
         this.previewModal.classList.add('hidden');
       }
       const currentTrigger = restoreRepoName
