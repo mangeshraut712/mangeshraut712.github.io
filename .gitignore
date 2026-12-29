@@ -45,6 +45,20 @@ CLAUDE.md
 .superpowers/
 .windsurf/
 skills/
+
+# Share the portfolio skills while keeping other agent state local.
+!/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/design-principles/
+!/.agents/skills/empirical-research/
+!/.agents/skills/improve-ui/
+!/.agents/skills/install-anti-slop/
+!/.agents/skills/portfolio-blog/
+!/.agents/skills/project-goals/
+!/.agents/skills/remove-dumb-comments/
+
 *.swp
 *.swo
 
