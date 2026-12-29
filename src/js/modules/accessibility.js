@@ -798,9 +798,8 @@ export class AccessibilityEnhancer {
       mutations.forEach(mutation => {
         mutation.addedNodes.forEach(node => {
           if (node.nodeType !== 1) return;
-          // Shortcuts dialog traps focus on its panel explicitly — skip the outer shell
-          // so Tab handlers are not attached twice.
-          if (node.classList?.contains('shortcuts-modal')) return;
+          // These dialogs manage focus on open and bind their own Tab handlers.
+          if (node.matches('.shortcuts-modal, #repo-preview-modal')) return;
           if (node.matches('[role="dialog"]') || node.classList?.contains('modal')) {
             this.trapFocus(node);
           }
@@ -840,8 +839,8 @@ export class AccessibilityEnhancer {
 
     element.addEventListener('keydown', handleTabKey);
 
-    // Focus first element
-    if (firstFocusable) {
+    // A newly mounted dialog may still be closed while its stylesheet loads.
+    if (firstFocusable && !element.matches('.hidden, [hidden], [inert], [aria-hidden="true"]')) {
       firstFocusable.focus();
     }
   }

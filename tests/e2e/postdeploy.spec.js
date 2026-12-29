@@ -31,9 +31,7 @@ test.describe('Post-deploy Chrome checks', () => {
     const payload = await response.json();
     expect(payload.success).toBe(true);
     if (!payload.available) {
-      console.warn(
-        'Realtime voice is not configured in production (set AI_GATEWAY_API_KEY and redeploy).'
-      );
+      console.warn('The deployed API reports that realtime voice is unavailable.');
     }
   });
 

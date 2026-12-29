@@ -64,19 +64,21 @@ test.describe('Apple Music Card — Permanent Compact Player & UX Polish', () =>
     await safeScreenshot(page, 'music_card_permanent_light.png');
 
     await expect(spotifyLink.locator('i')).toHaveCSS('color', 'rgb(30, 215, 96)');
-    await spotifyLink.hover();
-    await page.waitForTimeout(400);
-
-    const spotifyIconColor = await spotifyLink.locator('i').evaluate(el => {
-      return window.getComputedStyle(el).color;
-    });
-    await expect(spotifyLink.locator('.music-control-face')).toHaveCSS(
-      'background-color',
-      'rgb(30, 215, 96)'
+    const hasHover = await page.evaluate(
+      () => matchMedia('(hover: hover) and (pointer: fine)').matches
     );
-    expect(spotifyIconColor).toBe('rgb(0, 0, 0)');
-
-    await safeScreenshot(page, 'music_card_spotify_hover.png');
+    if (hasHover) {
+      await spotifyLink.hover();
+      await expect(spotifyLink.locator('.music-control-face')).toHaveCSS(
+        'background-color',
+        'rgb(30, 215, 96)'
+      );
+      await expect(spotifyLink.locator('i')).toHaveCSS('color', 'rgb(0, 0, 0)');
+      await safeScreenshot(page, 'music_card_spotify_hover.png');
+    } else {
+      await expect(spotifyLink).toHaveAttribute('href', /^https:\/\/open\.spotify\.com\//);
+      await spotifyLink.tap({ trial: true });
+    }
 
     // 5. Test Dark theme toggle
     const themeBtn = page.locator('#theme-toggle');
@@ -86,14 +88,14 @@ test.describe('Apple Music Card — Permanent Compact Player & UX Polish', () =>
     await expect(musicCard).toBeVisible();
     await safeScreenshot(page, 'music_card_permanent_dark.png');
 
-    // Test Spotify hover state in dark mode
-    await spotifyLink.hover();
-    await page.waitForTimeout(400);
-    const darkSpotifyIconColor = await spotifyLink.locator('i').evaluate(el => {
-      return window.getComputedStyle(el).color;
-    });
-    expect(darkSpotifyIconColor).toBe('rgb(0, 0, 0)');
-    await safeScreenshot(page, 'music_card_spotify_hover_dark.png');
+    if (hasHover) {
+      await spotifyLink.hover();
+      await expect(spotifyLink.locator('i')).toHaveCSS('color', 'rgb(0, 0, 0)');
+      await safeScreenshot(page, 'music_card_spotify_hover_dark.png');
+    } else {
+      await expect(spotifyLink.locator('i')).toHaveCSS('color', 'rgb(30, 215, 96)');
+      await spotifyLink.tap({ trial: true });
+    }
   });
 
   test('permanent compact player renders cleanly on mobile viewports with no overflow', async ({

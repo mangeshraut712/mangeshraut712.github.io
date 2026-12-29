@@ -325,6 +325,33 @@ test.describe('Mobile viewport fit', () => {
     expect(layout.textGap).toBeGreaterThanOrEqual(12);
   });
 
+  test('short portrait screens keep the hero buttons above the utility row', async ({ page }) => {
+    await gotoSite(page);
+    await page.waitForLoadState('load');
+    await page.locator('.a11y-toolbar__main').waitFor();
+    for (const [width, height] of [
+      [390, 664],
+      [375, 667],
+      [360, 640],
+      [390, 701],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const bottom = document
+                .querySelector('#resume-dropdown-toggle')
+                .getBoundingClientRect().bottom;
+              const top = document.querySelector('.a11y-toolbar__main').getBoundingClientRect().top;
+              return top - bottom;
+            }),
+          { message: `Clearance at ${width} × ${height}` }
+        )
+        .toBeGreaterThanOrEqual(0);
+    }
+  });
+
   test('short mobile hero uses natural scrolling below the navigation', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 680 });
     await gotoSite(page);
@@ -606,6 +633,11 @@ test('reach stays clear of mobile controls and displays only fresh minute counts
         total_reach: 42,
         insights: {
           realtime_fresh: fresh,
+          top_countries: [{ country: 'India', users: 195 }],
+          realtime_countries: [
+            { country: 'Canada', users: 3 },
+            { country: 'Japan', users: 1 },
+          ],
           active_users_last_30_mins: 4,
           active_users_per_minute: route.request().url().includes('minutes=1')
             ? [2, ...Array(13).fill(0), 4]
@@ -620,6 +652,9 @@ test('reach stays clear of mobile controls and displays only fresh minute counts
   const panel = page.locator('#reach-flyout');
   const bars = panel.locator('#reach-realtime-bars');
   await Promise.all([page.waitForRequest('**/analytics/reach?minutes=1'), toggle.click()]);
+  const countries = panel.locator('.reach-realtime-countries-block');
+  await expect(countries).toContainText('TOP COUNTRIES · REAL-TIME');
+  await expect(countries).toContainText('Canada');
   await expect(bars.locator('span')).toHaveCount(15);
   await expect(bars.locator('span').nth(1)).toHaveCSS('height', '0px');
   for (const [width, height] of [
@@ -653,5 +688,8 @@ test('reach stays clear of mobile controls and displays only fresh minute counts
   fresh = false;
   await toggle.click();
   await expect(bars).toHaveText('No minute data');
+  await expect(countries).toContainText('TOP COUNTRIES · LAST 30 DAYS');
+  await expect(countries).toContainText('India');
+  await expect(countries).not.toContainText('Canada');
   await expect(panel.locator('#reach-realtime-value')).toHaveText('—');
 });

@@ -21,10 +21,45 @@ test('keyboard shortcuts move focus into main content and projects', async ({ pa
   await page.locator('a.skip-link[href="#main-content"]').press('Enter');
   await expect(page.locator('#main-content')).toBeFocused();
   await page.locator('.hero-cta-secondary').press('Enter');
+  await expect(page.locator('#projects')).toBeFocused();
   await expect(page).toHaveURL(/#projects$/);
   await expect(page.locator('#projects-heading')).toBeInViewport();
   await page.keyboard.press('Tab');
   await expect(page.locator('#projects :focus')).toHaveCount(1);
+});
+
+test('the closed project preview cannot take focus before its stylesheet loads', async ({
+  page,
+}) => {
+  let releaseStyles;
+  const pending = new Promise(resolve => {
+    releaseStyles = resolve;
+  });
+  await page.route('**/projects-showcase-2026.css*', async route => {
+    await pending;
+    await route.continue();
+  });
+  await gotoSite(page);
+  await page.waitForLoadState('load');
+  const projects = page.locator('#projects');
+  try {
+    await page.locator('.hero-cta-secondary').press('Enter');
+    await expect(projects).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#repo-preview-modal')).toBeAttached();
+    await expect(page.locator('#repo-preview-modal')).toBeHidden();
+    await expect(projects.locator(':focus')).toHaveCount(1);
+  } finally {
+    releaseStyles();
+  }
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Boolean(document.querySelector('link[data-lazy-style-key="projects"]').sheet)
+      )
+    )
+    .toBe(true);
+  await expect(projects.locator(':focus')).toHaveCount(1);
 });
 
 test('page shortcuts leave Ctrl+Home and Ctrl+End to contact fields', async ({ page }) => {
@@ -54,7 +89,13 @@ test('page shortcuts leave Ctrl+Home and Ctrl+End to contact fields', async ({ p
 test('homepage navigation loads a focused writing preview', async ({ page }) => {
   await gotoSite(page, '/');
   await expect(page.locator('main')).toBeAttached();
-  await page.locator('a.nav-link[href="#blog"]').click();
+  const menu = page.getByRole('button', { name: 'Open navigation menu' });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.locator('#overlay-menu a[href="#blog"]').click();
+  } else {
+    await page.locator('a.nav-link[href="#blog"]').click();
+  }
   await expect(page).toHaveURL(/#blog$/);
   await expect(page.locator('#blog .blog-card')).toHaveCount(4);
   await expect(page.locator('#blog .blog-card--featured-home')).toHaveCount(1);
