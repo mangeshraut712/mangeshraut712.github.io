@@ -11,6 +11,15 @@ test.describe('portfolio page navigation', () => {
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     ).toBeLessThanOrEqual(1);
   });
+  test('FAQ takes visitors directly to GitHub activity', async ({ page }) => {
+    await gotoSite(page, '/');
+    const item = page.locator('.faq-item').filter({ hasText: 'Where can I review' });
+    await item.locator('summary').click();
+    await item.getByRole('link', { name: 'GitHub Operating View' }).click();
+    await expect(page.locator('#projects-refresh-btn')).toBeEnabled();
+    await expect(page.locator('#stat-repos')).toHaveText(/^[1-9]/);
+    await expect(page.locator('#stat-repos')).toBeInViewport();
+  });
   test('Systems separates profiles and switches between model and cache data', async ({ page }) => {
     await gotoSite(page, '/systems.html#tokenization');
     await expect(page.locator('[data-usage-profiles] a')).toHaveCount(2);

@@ -823,16 +823,20 @@ export async function initProjectShowcase({ username = DEFAULT_USERNAME } = {}) 
       }
     };
 
-    const realignProjectsSection = () => {
-      if (window.location.hash !== '#projects') return;
+    const projectsTarget = () => {
+      const { hash } = window.location;
+      if (hash !== '#projects' && hash !== '#projects-github-page') return null;
+      return document.getElementById(hash.slice(1));
+    };
 
-      const section = document.getElementById('projects');
+    const realignProjectsSection = () => {
+      const section = projectsTarget();
       if (!section) return;
 
       const nav = document.getElementById('global-nav') || document.querySelector('.global-nav');
       const expectedTop = (nav?.offsetHeight || 60) + 12;
       const delta = section.getBoundingClientRect().top - expectedTop;
-      if (delta <= 18) return;
+      if (Math.abs(delta) <= 18 || (section.id === 'projects' && delta < 0)) return;
 
       const root = document.documentElement;
       const body = document.body;
@@ -852,7 +856,7 @@ export async function initProjectShowcase({ username = DEFAULT_USERNAME } = {}) 
     };
 
     const scheduleProjectsRealignment = () => {
-      if (didInitialRealign || window.location.hash !== '#projects') return;
+      if (didInitialRealign || !projectsTarget()) return;
       didInitialRealign = true;
       requestAnimationFrame(() => realignProjectsSection());
       window.setTimeout(() => realignProjectsSection(), 280);

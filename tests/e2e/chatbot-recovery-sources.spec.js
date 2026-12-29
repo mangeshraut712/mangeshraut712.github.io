@@ -47,9 +47,11 @@ for (const width of [375, 768, 1440]) {
       await expect(link).toHaveAttribute('href', 'https://example.com/research');
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
       await expect(link).toBeVisible();
-      const box = await link.boundingBox();
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      await expect(async () => {
+        const box = await link.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }).toPass({ timeout: 2000 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true
       );
