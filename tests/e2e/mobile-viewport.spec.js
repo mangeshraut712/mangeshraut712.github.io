@@ -590,3 +590,68 @@ test.describe('Mobile viewport fit', () => {
     expect(state.widgetBg).toMatch(/rgb/);
   });
 });
+
+test('reach stays clear of mobile controls and displays only fresh minute counts', async ({
+  page,
+}) => {
+  let fresh = true;
+  let offline = false;
+  await page.route('**/analytics/reach*', route => {
+    if (offline) return route.fulfill({ status: 503, body: '' });
+    return route.fulfill({
+      json: {
+        success: true,
+        ga_enabled: true,
+        source: 'google_analytics',
+        total_reach: 42,
+        insights: {
+          realtime_fresh: fresh,
+          active_users_last_30_mins: 4,
+          active_users_per_minute: route.request().url().includes('minutes=1')
+            ? [2, ...Array(13).fill(0), 4]
+            : undefined,
+        },
+      },
+    });
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await gotoSite(page);
+  const toggle = page.locator('#portfolio-reach');
+  const panel = page.locator('#reach-flyout');
+  const bars = panel.locator('#reach-realtime-bars');
+  await Promise.all([page.waitForRequest('**/analytics/reach?minutes=1'), toggle.click()]);
+  await expect(bars.locator('span')).toHaveCount(15);
+  await expect(bars.locator('span').nth(1)).toHaveCSS('height', '0px');
+  for (const [width, height] of [
+    [320, 568],
+    [667, 375],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const rect = id => document.getElementById(id).getBoundingClientRect();
+          const flyout = rect('reach-flyout');
+          return (
+            flyout.height > 0 &&
+            flyout.top >= rect('global-nav').bottom &&
+            flyout.bottom <= rect('chatbot-toggle').top
+          );
+        })
+      )
+      .toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  offline = true;
+  await toggle.click();
+  await expect(bars).toHaveText('No minute data');
+  await expect(panel.locator('#reach-realtime-value')).toHaveText('—');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  offline = false;
+  fresh = false;
+  await toggle.click();
+  await expect(bars).toHaveText('No minute data');
+  await expect(panel.locator('#reach-realtime-value')).toHaveText('—');
+});

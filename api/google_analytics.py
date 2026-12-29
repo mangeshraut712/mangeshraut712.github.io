@@ -300,6 +300,25 @@ class GoogleAnalyticsDataClient:
             "realtime_fresh": True,
         }
 
+    async def fetch_minute_counts(self) -> Optional[List[int]]:
+        """Return 15 active-user counts, oldest first, independently of country totals."""
+        try:
+            report = await asyncio.wait_for(
+                self.run_realtime_report(
+                    metrics=["activeUsers"], dimensions=["minutesAgo"], limit=30
+                ),
+                timeout=1.0,
+            )
+            counts = [0] * 15
+            for row in report.get("rows") or []:
+                age = int(self._dimension_value(row, 0))
+                if 0 <= age < len(counts):
+                    counts[-1 - age] = self._metric_value(row, 0)
+            return counts
+        except Exception as error:
+            logger.warning("Minute counts unavailable (%s)", type(error).__name__)
+            return None
+
     async def fetch_realtime_metrics(self) -> Dict[str, Any]:
         """Always hit GA4 realtime — never reuse cached/stale live counts."""
         empty = {

@@ -231,6 +231,11 @@ async def get_portfolio_reach(request: Request):
         "cache_ttl_seconds": 15 if source == "google_analytics" else 0,
         "timestamp": timestamp,
     }
+    if request.query_params.get("minutes") == "1" and ga_enabled and payload["insights"]["realtime_fresh"]:
+        counts = await google_analytics_client.fetch_minute_counts()
+        if counts is not None:
+            payload["insights"]["active_users_per_minute"] = counts
+
     # Short CDN TTL so stale realtime country rows cannot linger at the edge.
     cache_ttl = 15 if source == "google_analytics" else 10
     return JSONResponse(
