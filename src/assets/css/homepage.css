@@ -1383,6 +1383,7 @@ html.dark .reach-realtime-value {
 }
 
 .reach-realtime-chart-bars {
+  font-size: 0.75rem;
   display: flex;
   align-items: flex-end;
   height: 28px;
@@ -1404,66 +1405,6 @@ html.dark .reach-realtime-chart-bars {
   border-radius: 1px 1px 0 0;
   transition: height 0.4s ease;
   min-height: 2px;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='12'] {
-  height: 12%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='25'] {
-  height: 25%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='30'] {
-  height: 30%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='32'] {
-  height: 32%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='38'] {
-  height: 38%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='40'] {
-  height: 40%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='45'] {
-  height: 45%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='48'] {
-  height: 48%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='52'] {
-  height: 52%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='55'] {
-  height: 55%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='60'] {
-  height: 60%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='65'] {
-  height: 65%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='75'] {
-  height: 75%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='85'] {
-  height: 85%;
-}
-
-.reach-realtime-chart-bars .reach-bar[data-h='95'] {
-  height: 95%;
 }
 
 html.dark .reach-realtime-chart-bars span {

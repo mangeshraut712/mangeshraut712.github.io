@@ -198,7 +198,10 @@
     if (!cached?.type || !cached?.data) return false;
 
     if (cached.type === 'reach') {
-      updateDisplayFromReach(cached.data);
+      updateDisplayFromReach({
+        ...cached.data,
+        insights: { ...cached.data.insights, realtime_fresh: false },
+      });
     } else if (cached.type === 'views') {
       updateDisplayFromViews(cached.data);
     } else {
@@ -536,21 +539,36 @@
       }
     });
 
-    // Realtime active users (GA4 real-time report aggregate)
+    const live = insights.realtime_fresh === true;
+    const activeNow = insights.active_users_last_30_mins;
     if (reachPanelEls.realtimeValue) {
-      const activeNow = Number(insights.active_users_last_30_mins);
-      reachPanelEls.realtimeValue.textContent = Number.isFinite(activeNow)
-        ? formatNumber(activeNow)
-        : '--';
+      reachPanelEls.realtimeValue.textContent =
+        live && Number.isFinite(activeNow) ? formatNumber(activeNow) : '—';
     }
 
-    // Shuffle active users per minute bars slightly to feel alive
-    if (reachPanelEls.realtimeBars) {
-      const bars = reachPanelEls.realtimeBars.querySelectorAll('span');
-      bars.forEach(bar => {
-        const h = Math.floor(Math.random() * 85) + 12;
-        bar.style.height = `${h}%`;
-      });
+    const chart = reachPanelEls.realtimeBars;
+    if (chart) {
+      const samples = insights.active_users_per_minute;
+      const valid =
+        live &&
+        Array.isArray(samples) &&
+        samples.length === 15 &&
+        samples.every(value => Number.isInteger(value) && value >= 0);
+      if (valid) {
+        const max = Math.max(1, ...samples);
+        chart.replaceChildren(
+          ...samples.map((value, i) => {
+            const bar = document.createElement('span');
+            bar.className = 'reach-bar';
+            bar.title = i === 14 ? `Current minute: ${value}` : `${14 - i} min ago: ${value}`;
+            bar.style.height = `${(100 * value) / max}%`;
+            if (!value) bar.style.minHeight = '0';
+            return bar;
+          })
+        );
+      } else {
+        chart.textContent = 'No minute data';
+      }
     }
 
     // Countries: realtime when live; otherwise last-30-days GA top countries
@@ -687,7 +705,8 @@
     if (!apiBase) return null;
 
     try {
-      const res = await fetchWithTimeout(`${apiBase}/analytics/reach`, {
+      const query = reachFlyout?.classList.contains('is-open') ? '?minutes=1' : '';
+      const res = await fetchWithTimeout(`${apiBase}/analytics/reach${query}`, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
       });
@@ -763,11 +782,15 @@
     }
   }
 
+  // Opening the panel can finish before the initial page-view request.
+  let latestRefresh = 0;
   async function refreshReach({ track = false } = {}) {
+    const requestId = ++latestRefresh;
     try {
       const trackPromise = track ? trackSharedVisit().catch(() => null) : Promise.resolve(null);
       const fetchPromise = fetchReach();
       const [, result] = await Promise.all([trackPromise, fetchPromise]);
+      if (requestId !== latestRefresh) return;
 
       if (!result) {
         if (!hydrateReachFromCache()) {
@@ -784,6 +807,7 @@
         updateDisplayFromViews(result.data);
       }
     } catch (error) {
+      if (requestId !== latestRefresh) return;
       console.warn('[Portfolio Reach]', error.message);
       if (!hydrateReachFromCache()) {
         setUnavailableState();

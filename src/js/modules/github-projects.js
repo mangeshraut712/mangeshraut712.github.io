@@ -67,7 +67,7 @@ class GitHubProjects {
     this.cacheTime = null;
     this.cacheDuration = 10 * 60 * 1000;
     this.localCacheKey = `github_repos_${username}`;
-    this.repoSchemaVersion = 4;
+    this.repoSchemaVersion = 5;
     this.catalogStatus = { source: 'bundled', timestamp: null, partial: true };
 
     this.activityCacheDuration = 15 * 60 * 1000;
@@ -185,8 +185,12 @@ class GitHubProjects {
           if (!response.ok || response.headers.get('x-github-proxy-degraded')) continue;
           const payload = await response.json();
           if (payload.success === false) continue;
-          repos = this.extractRepoList(payload);
-          if (repos) break;
+          // The legacy proxy can return HTTP 200 with [] during an upstream outage.
+          const candidates = this.extractRepoList(payload);
+          if (candidates?.length) {
+            repos = candidates;
+            break;
+          }
         } catch {
           /* Try the next configured source. */
         }

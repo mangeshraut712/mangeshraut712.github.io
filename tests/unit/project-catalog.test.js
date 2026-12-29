@@ -120,3 +120,13 @@ test('GitHub release notes survive the project website filter', () => {
     assert.equal(release(other).htmlUrl, '');
   }
 });
+
+test('an empty proxy response cannot erase the bundled portfolio during an outage', async t => {
+  const g = catalog('empty-proxy');
+  t.mock.method(globalThis, 'fetch', async url =>
+    String(url).includes('edge.test') ? new Response('[]') : new Response('', { status: 503 })
+  );
+  const repos = await g.fetchRepositories(true);
+  assert.ok(repos.length > 0);
+  assert.equal(g.catalogStatus.source, 'bundled');
+});

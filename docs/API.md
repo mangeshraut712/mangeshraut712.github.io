@@ -33,6 +33,10 @@ Routers are mounted in `api/index.py`:
 
 Many monitor and GitHub paths are duplicated with and without the `/api` prefix for legacy clients.
 
+## Portfolio reach
+
+The open Reach panel requests `GET /api/analytics/reach?minutes=1`. When fresh GA4 data is available, `insights.active_users_per_minute` contains 15 counts ordered from 14 minutes ago through the current minute. The optional report has a one-second timeout. The panel keeps aggregate data available if the report fails and shows an unavailable state for missing minute data. The regular homepage request skips this report.
+
 ## Chat flow
 
 1. Frontend chat modules POST to the configured API base with message history and optional tool results. GitHub Pages uses the Worker; local development proxies `/api/*` to FastAPI.

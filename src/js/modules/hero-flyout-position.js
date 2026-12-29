@@ -51,7 +51,14 @@
 
     const badgeRect = anchor.getBoundingClientRect();
     const viewportW = window.innerWidth;
-    const viewportH = window.innerHeight;
+    let viewportH = window.innerHeight;
+    let topInset = MARGIN;
+    if (flyout.id === 'reach-flyout' && viewportW <= 768) {
+      const nav = document.getElementById('global-nav')?.getBoundingClientRect();
+      const dock = document.getElementById('chatbot-toggle')?.getBoundingClientRect();
+      if (nav?.height) topInset = Math.max(MARGIN, nav.bottom + GAP);
+      if (dock?.height && dock.top > topInset + 120) viewportH = Math.min(viewportH, dock.top);
+    }
     const slot = getMusicSlotRect();
     const isReach = flyout.id === 'reach-flyout';
     const hasMusicSlot = Boolean(slot && slot.width > 40 && slot.height > 24);
@@ -102,7 +109,7 @@
       top = Math.max(MARGIN, viewportH - MARGIN - panelHeight);
     }
 
-    top = clamp(top, MARGIN, Math.max(MARGIN, viewportH - 120));
+    top = clamp(top, topInset, Math.max(topInset, viewportH - 120));
 
     flyout.style.left = `${left}px`;
     flyout.style.top = `${top}px`;

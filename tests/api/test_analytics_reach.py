@@ -260,3 +260,39 @@ def test_portfolio_reach_does_not_conflate_zero_visitors_with_page_views(monkeyp
     assert payload["insights"]["unique_visitors"] == 0
     assert payload["insights"]["unique_visitors_this_week"] == 0
     assert payload["total_reach"] == 500
+
+
+def test_reach_minute_counts_are_optional_and_ordered(monkeypatch):
+    from api.google_analytics import GoogleAnalyticsDataClient
+
+    analytics = GoogleAnalyticsDataClient()
+    calls = []
+
+    async def snapshot():
+        return {"source": "google_analytics", "realtime_fresh": True, "active_users_last_30_mins": 7}
+
+    async def report(**options):
+        calls.append(options)
+        return {"rows": [
+            {"dimensionValues": [{"value": age}], "metricValues": [{"value": users}]}
+            for age, users in [("00", "3"), ("14", "2"), ("15", "1")]
+        ]}
+
+    monkeypatch.setattr(analytics, "get_reach_snapshot", snapshot)
+    monkeypatch.setattr(analytics, "run_realtime_report", report)
+    monkeypatch.setattr("api.routes.analytics.google_analytics_client", analytics)
+    client = TestClient(app)
+    client.get("/api/analytics/reach")
+    assert calls == []
+    url = "/api/analytics/reach?minutes=1"
+    insights = client.get(url).json()["insights"]
+    assert calls == [{"metrics": ["activeUsers"], "dimensions": ["minutesAgo"], "limit": 30}]
+    assert insights["active_users_per_minute"] == [2] + [0] * 13 + [3]
+
+    async def unavailable(**options):
+        raise TimeoutError()
+
+    monkeypatch.setattr(analytics, "run_realtime_report", unavailable)
+    fallback = client.get(url).json()["insights"]
+    assert "active_users_per_minute" not in fallback
+    assert fallback["active_users_last_30_mins"] == 7
