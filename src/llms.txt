@@ -30,6 +30,7 @@
 - [RSS feed](https://mangeshraut712.github.io/mangeshrautarchive/rss.xml)
 - [Sitemap](https://mangeshraut712.github.io/mangeshrautarchive/sitemap.xml)
 - [Expanded llms-full.txt](https://mangeshraut712.github.io/mangeshrautarchive/llms-full.txt)
+- [Project and article catalog](https://mangeshraut712.github.io/mangeshrautarchive/catalog.json)
 
 ## What this site is
 

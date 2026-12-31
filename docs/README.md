@@ -23,6 +23,7 @@ For journal changes, use [Field Notes authoring](BLOG_AUTHORING.md): canonical M
 | [Engineering practices](BEST_PRACTICES.md)                           | Architecture, testing, and maintenance guidance                      |
 | [Agent instructions](../AGENTS.md)                                   | Shared contributor constraints and attribution                       |
 | [Security](../SECURITY.md)                                           | Private reporting and implemented boundaries                         |
+| [Grok Bot and Web Bot Auth](grok-bot-web-bot-auth.md)                | Catalog discovery and signed-agent verification notes                |
 | [Tools](../scripts/README.md) / [configuration](../config/README.md) | Development and QA script ownership                                  |
 | [Status](../PROGRESS.md) / [roadmap](../TASKS.md)                    | Current state and remaining verification work                        |
 | [Environment template](../.env.example)                              | Optional local service configuration; never commit credentials       |

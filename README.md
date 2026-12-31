@@ -249,7 +249,7 @@ The [November 9 responsive audit](docs/qa/responsive-feature-audit-2026-11-09.md
 
 ## 6. Documentation
 
-[Documentation index](docs/README.md) · [API](docs/API.md) · [Design](docs/DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Tests](tests/README.md) · [Roadmap](TASKS.md) · [Status](PROGRESS.md)
+[Documentation index](docs/README.md) · [API](docs/API.md) · [Design](docs/DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Tests](tests/README.md) · [Roadmap](TASKS.md) · [Status](PROGRESS.md) · [Grok Bot and Web Bot Auth](docs/grok-bot-web-bot-auth.md)
 
 Current guides and dated historical audits are indexed separately. Generated output, local reports, environments, and credentials stay out of source control. Website screenshots live under `docs/screenshots/` and do not add assets to the production bundle.
 

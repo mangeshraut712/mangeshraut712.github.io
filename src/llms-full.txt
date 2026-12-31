@@ -21,6 +21,10 @@
 - [Privacy and site analytics](https://mangeshraut712.github.io/mangeshrautarchive/privacy.html)
 - [Text size, contrast and motion](https://mangeshraut712.github.io/mangeshrautarchive/accessibility.html)
 
+## Catalog
+
+- [Project and article catalog](https://mangeshraut712.github.io/mangeshrautarchive/catalog.json)
+
 ## Case studies
 
 - [Search projects and open-source fixes](https://mangeshraut712.github.io/mangeshrautarchive/case-studies/)
