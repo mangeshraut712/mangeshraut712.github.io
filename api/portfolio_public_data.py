@@ -33,10 +33,10 @@ LIGHTHOUSE_PAGES_GATES: Dict[str, Dict[str, int]] = {
     "mobile": {"performance": 85, "accessibility": 90, "best_practices": 90, "seo": 90},
 }
 
-# Verified December 17, 2026 against pytest (241) and npm run test:e2e:critical -- --list (90).
+# Verified January 1, 2027 against pytest (246) and npm run test:e2e:critical -- --list (94).
 TEST_COUNTS = {
-    "pytest": 241,
-    "critical_browser": 90,
+    "pytest": 246,
+    "critical_browser": 94,
     "playwright_projects": 16,
 }
 

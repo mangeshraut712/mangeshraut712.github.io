@@ -1,12 +1,60 @@
 {
   "username": "mangeshraut712",
-  "lastSyncedAt": "2026-12-29T05:33:41.560Z",
-  "publicReposCount": 235,
+  "lastSyncedAt": "2026-12-31T21:33:36.864Z",
+  "publicReposCount": 250,
   "followersCount": 28,
-  "followingCount": 0,
+  "followingCount": 1,
   "totalStars": 15,
   "totalForks": 5,
   "repositories": [
+    {
+      "name": "pawpledge",
+      "fullName": "mangeshraut712/pawpledge",
+      "description": "PawPledge: zero-API-cost ML donation optimizer & sponsor-pool bot guard for animal shelters (Kaggle PetFinder.my – AI Fur Good, MIT)",
+      "url": "https://github.com/mangeshraut712/pawpledge",
+      "homepage": null,
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "topics": [],
+      "updatedAt": "2026-12-30T11:39:50Z"
+    },
+    {
+      "name": "terms-in-transit",
+      "fullName": "mangeshraut712/terms-in-transit",
+      "description": "An offline review of Hindi and Marathi software transcripts with replayable Knolo receipts. Synthetic examples, no external model required.",
+      "url": "https://github.com/mangeshraut712/terms-in-transit",
+      "homepage": null,
+      "stars": 0,
+      "forks": 0,
+      "language": "HTML",
+      "topics": [],
+      "updatedAt": "2026-12-30T11:38:59Z"
+    },
+    {
+      "name": "receipts-room",
+      "fullName": "mangeshraut712/receipts-room",
+      "description": "Auditable multi-agent AP & procurement approval workspace backed by YugabyteDB Meko (ContextCon Challenge 07)",
+      "url": "https://github.com/mangeshraut712/receipts-room",
+      "homepage": null,
+      "stars": 0,
+      "forks": 0,
+      "language": "TypeScript",
+      "topics": [],
+      "updatedAt": "2026-12-30T10:47:54Z"
+    },
+    {
+      "name": "onceonly",
+      "fullName": "mangeshraut712/onceonly",
+      "description": "Personal Fly.io Sprite agent that turns one bug-fix patch or GitHub PR into a permanent regression rule via zero-secret Sprites connectors",
+      "url": "https://github.com/mangeshraut712/onceonly",
+      "homepage": "https://onceonly-cas33.sprites.app",
+      "stars": 0,
+      "forks": 0,
+      "language": "TypeScript",
+      "topics": [],
+      "updatedAt": "2026-12-30T09:37:57Z"
+    },
     {
       "name": "UIDAI-Data-Hackathon-2026",
       "fullName": "mangeshraut712/UIDAI-Data-Hackathon-2026",
@@ -172,107 +220,6 @@
         "typescript"
       ],
       "updatedAt": "2026-12-21T17:36:01Z"
-    },
-    {
-      "name": "agent-console",
-      "fullName": "mangeshraut712/agent-console",
-      "description": "Replay a recorded incident investigation and inspect each tool call without a model key.",
-      "url": "https://github.com/mangeshraut712/agent-console",
-      "homepage": "https://mangeshraut712.github.io/agent-console/",
-      "stars": 0,
-      "forks": 0,
-      "language": "TypeScript",
-      "topics": [
-        "ai-agents",
-        "incident-response",
-        "nextjs",
-        "observability",
-        "react",
-        "tool-calling",
-        "typescript",
-        "websocket",
-        "websockets"
-      ],
-      "updatedAt": "2026-12-21T17:35:58Z"
-    },
-    {
-      "name": "ai-ml-portfolio",
-      "fullName": "mangeshraut712/ai-ml-portfolio",
-      "description": "Compare retrieval rankings on the same FAQ questions and test speech detection under noise.",
-      "url": "https://github.com/mangeshraut712/ai-ml-portfolio",
-      "homepage": "https://mangeshraut712.github.io/ai-ml-portfolio/",
-      "stars": 0,
-      "forks": 0,
-      "language": "Python",
-      "topics": [
-        "from-scratch",
-        "llm-evaluation",
-        "machine-learning",
-        "model-evaluation",
-        "monorepo",
-        "numpy",
-        "portfolio",
-        "python",
-        "rag",
-        "speech-processing",
-        "vad"
-      ],
-      "updatedAt": "2026-12-21T17:35:51Z"
-    },
-    {
-      "name": "codex-insights",
-      "fullName": "mangeshraut712/codex-insights",
-      "description": "Inspect local Codex sessions, report coverage and delegated token use. Community continuation of cosformula’s Codex Session Insights.",
-      "url": "https://github.com/mangeshraut712/codex-insights",
-      "homepage": "https://mangeshraut712.github.io/codex-insights/",
-      "stars": 0,
-      "forks": 0,
-      "language": "JavaScript",
-      "topics": [
-        "agent-skills",
-        "ai-coding",
-        "analytics",
-        "claude-code",
-        "cli",
-        "codex",
-        "codex-cli",
-        "codex-plugin",
-        "developer-productivity",
-        "developer-tools",
-        "github-pages",
-        "html-report",
-        "insights",
-        "local-first",
-        "nodejs",
-        "npm",
-        "openai",
-        "openai-codex",
-        "privacy",
-        "session-analysis"
-      ],
-      "updatedAt": "2026-12-21T17:35:49Z"
-    },
-    {
-      "name": "actions-nurse",
-      "fullName": "mangeshraut712/actions-nurse",
-      "description": "Find the first useful error in a failed GitHub Actions job and replay a sanitized log offline.",
-      "url": "https://github.com/mangeshraut712/actions-nurse",
-      "homepage": "https://mangeshraut712.github.io/mangeshs-merge-guide/actions-nurse/",
-      "stars": 0,
-      "forks": 0,
-      "language": "Python",
-      "topics": [
-        "ci-cd",
-        "debugging",
-        "developer-tools",
-        "gemma",
-        "github-actions",
-        "hackathon",
-        "pune",
-        "python",
-        "triage"
-      ],
-      "updatedAt": "2026-12-21T17:35:45Z"
     }
   ]
 }

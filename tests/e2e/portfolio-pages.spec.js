@@ -11,6 +11,13 @@ test.describe('portfolio page navigation', () => {
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     ).toBeLessThanOrEqual(1);
   });
+  test('homepage footer follows the visitor’s year', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2028-01-01T12:00:00Z'));
+    await gotoSite(page, '/');
+    await expect(page.locator('.footer-copy')).toContainText(
+      'Copyright © 2028 Mangesh Raut Archive'
+    );
+  });
   test('FAQ takes visitors directly to GitHub activity', async ({ page }) => {
     await gotoSite(page, '/');
     const item = page.locator('.faq-item').filter({ hasText: 'Where can I review' });
