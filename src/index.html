@@ -53,6 +53,7 @@
   <link rel="alternate" hreflang="x-default" href="https://mangeshraut712.github.io/mangeshrautarchive/" />
   <link rel="alternate" type="application/rss+xml" title="Mangesh Raut Technical Writings RSS" href="https://mangeshraut712.github.io/mangeshrautarchive/rss.xml" />
   <link rel="alternate" type="application/atom+xml" title="Mangesh Raut Technical Writings Atom" href="https://mangeshraut712.github.io/mangeshrautarchive/feed.xml" />
+  <link rel="alternate" type="application/json" title="Project and article catalog" href="catalog.json">
 
   <!-- IndieWeb Identity Verification -->
   <link rel="me" href="https://github.com/mangeshraut712" />
@@ -1119,6 +1120,218 @@ html.dark #home .hero-name-text {
         }
       ]
     }]
+  </script>
+
+  <script type="application/ld+json" id="case-study-itemlist">
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Case studies",
+      "description": "Public project and open-source case studies by Mangesh Raut.",
+      "numberOfItems": 20,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "IBM Carbon: the calendar that wouldn’t reopen",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/carbon-datepicker.html",
+            "description": "The calendar disappeared on Enter, but the next click revealed what its state still said."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "AWS Labs: the test that aged while it waited",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/aws-audit-clock.html",
+            "description": "An audit slot could appear expired before the test that created it had even started."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Google ADK-Go: carrying code history between models",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/adk-go-history.html",
+            "description": "A conversation that worked in Gemini stopped at the next OpenAI request."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Microsoft Semantic Kernel: checking the destination before sending",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/semantic-kernel-url-policy.html",
+            "description": "An allowlist check and its HTTP client disagreed about where a request would go."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "AWS Labs: keeping a PostgreSQL pool on the serving loop",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/postgres-mcp-event-loop.html",
+            "description": "Startup validation succeeded, but the first query could still fail."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "IBM Alchemy Logging: aligning goroutine IDs",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/alchemy-go-log-headers.html",
+            "description": "One extra digit in a goroutine ID shifted the start of the log message."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Salesforce AgentScript: restoring a missing topic handoff",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/agentscript-topic-handoff.html",
+            "description": "A valid transition compiled without an error, yet the agent stayed on the same topic."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Agentic Portfolio",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/portfolio.html",
+            "description": "Production AI products with Apple-level engineering quality."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "HindAI — Grounded Philosophy Assistant",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/hindai.html",
+            "description": "Show RAG, don’t claim RAG."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "CES Energy Analytics Platform",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/ces-energy.html",
+            "description": "Measurable impact at enterprise scale."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "AssistMe (portfolio assistant)",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/assistme-va.html",
+            "description": "Voice + chat assistant shipping inside the live portfolio stack."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Bug Reporting System",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/bug-tracker.html",
+            "description": "Full-stack product engineering — historical portfolio case study."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Gravity SaaS Agent",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/gravity.html",
+            "description": "What happens when a customer sends the hundredth message?"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Voice activity detection",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/ai-ml-portfolio.html",
+            "description": "How much speech detection accuracy survives background noise?"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Incident Desk",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/agent-console.html",
+            "description": "Follow a checkout slowdown from a service alert to the evidence behind a diagnosis."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Training a small language model",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/cs336-training.html",
+            "description": "Two self-study runs show why a loss number needs the training configuration beside it."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "PR triage in the Merge Guide",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/merge-guide.html",
+            "description": "Decide whether a pull request needs a fix, another review or time."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "Repair Proof",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/repair-proof.html",
+            "description": "Separate a policy decision from proof that a patch works."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "VoteDine",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/votedine.html",
+            "description": "Keep a group dinner vote understandable while several people are choosing."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "AssistMe voice sessions",
+            "url": "https://mangeshraut712.github.io/mangeshrautarchive/case-studies/assistme-voice.html",
+            "description": "What if microphone permission arrives after the user closes the voice panel?"
+          }
+        }
+      ]
+    }
   </script>
 
   <script>

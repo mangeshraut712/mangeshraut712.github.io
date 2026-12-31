@@ -13,6 +13,7 @@ import { generateBlogPages } from './generate-blog-pages.mjs';
 import { allStudies, generateCaseStudyPages } from './generate-case-study-pages.mjs';
 import { ASSET_VER } from './asset-version.mjs';
 import { rewriteDiscoveryHosts } from './discovery-hosts.mjs';
+import { buildCaseStudyItemList, writeCatalog } from './generate-catalog.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -523,6 +524,7 @@ export const retiredBlogPosts = ${JSON.stringify(retiredBlogPosts)};
   console.log(`🔖 Cache-bust version: ${version}`);
   await cacheBustJsModules(distDir, version);
 
+  await injectCaseStudyJsonLd(distDir);
   await finalizeHtmlFiles(distDir, version);
 
   await Promise.all([
@@ -533,6 +535,7 @@ export const retiredBlogPosts = ${JSON.stringify(retiredBlogPosts)};
     generateAiTxt(distDir),
     generateAgentMaps(distDir),
     generateFeeds(distDir),
+    writeCatalog(distDir),
   ]);
 
   if (accountSite) {
@@ -547,6 +550,7 @@ export const retiredBlogPosts = ${JSON.stringify(retiredBlogPosts)};
       'favicon-32x32.png',
       'robots.txt',
       'security.txt',
+      'llms.txt',
     ]) {
       await copyFile(resolve(distDir, asset), resolve(outputRoot, asset));
     }
@@ -606,6 +610,28 @@ async function syncServiceWorkerCacheVersion(distDir) {
     await writeFile(swPath, content, 'utf8');
     console.log(`🔧 Service worker CACHE_VERSION → portfolio-shell-v${ASSET_VER}`);
   }
+}
+
+async function injectCaseStudyJsonLd(distDir) {
+  const indexPath = resolve(distDir, 'index.html');
+  const html = await readFile(indexPath, 'utf8');
+  const payload = JSON.stringify(buildCaseStudyItemList(), null, 2)
+    .split('\n')
+    .map(line => `    ${line}`)
+    .join('\n');
+  const block = `  <script type="application/ld+json" id="case-study-itemlist">\n${payload}\n  </script>\n`;
+  const existing =
+    /<script type="application\/ld\+json" id="case-study-itemlist">[\s\S]*?<\/script>\n?/;
+  const next = existing.test(html)
+    ? html.replace(existing, block)
+    : html.replace(
+        '  <!-- JSON-LD Structured Data for SEO (Multi-Schema) -->',
+        `${block}\n  <!-- JSON-LD Structured Data for SEO (Multi-Schema) -->`
+      );
+  if (next === html && !html.includes('id="case-study-itemlist"')) {
+    throw new Error('Unable to insert case study JSON-LD into index.html');
+  }
+  await writeFile(indexPath, next, 'utf8');
 }
 
 async function generateFeeds(distDir) {
