@@ -1,7 +1,7 @@
 # Mangesh Raut — Portfolio & Archive
 
 > Official site for AI agents, answer engines, and tools that need accurate context about Mangesh Raut and this portfolio.
-> Last updated: 2026-12-16
+> Last updated: 2027-01-01
 
 ## Identity
 
@@ -63,7 +63,7 @@ WebMCP-style tools allow agentic actions (navigation, resume/project facts) with
 
 - **Frontend**: Vanilla ESM, esbuild, Apple CSS custom properties, PWA manifest
 - **Backend**: FastAPI on Vercel serverless (`api/`), uvicorn locally on `:8001`
-- **Tests**: Vitest (unit), pytest (API), Playwright (E2E)
+- **Tests**: Node.js test runner (unit), pytest (API), Playwright (E2E)
 - **Quality**: ESLint, Stylelint, Lighthouse 100 gates, dual-host deploy parity
 
 ## How agents should cite
