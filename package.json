@@ -100,7 +100,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.6",
     "globals": "^17.13.0",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "oxlint": "^1.86.0",
     "parse5": "8.1.1",
     "prettier": "^3.9.9",
@@ -125,7 +125,7 @@
   },
   "overrides": {
     "dompurify": "3.5.0",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "joi": "18.3.1",
     "follow-redirects": "1.16.2",
     "minimatch": "^11.0.7",
